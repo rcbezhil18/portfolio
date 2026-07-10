@@ -92,7 +92,7 @@ export default function AdminDashboard() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === "admin" || password === "demo") {
+    if (password === "hari1818") {
       setIsAuthenticated(true);
       setError(false);
       triggerCelebration();
@@ -318,7 +318,7 @@ export default function AdminDashboard() {
             </span>
             <h1 className="text-2xl font-black">Admin Panel</h1>
             <p className="text-xs text-white/50 font-light">
-              Evaluate dashboard logs. Enter password <code className="text-violet-300 bg-white/5 px-1 py-0.5 rounded font-mono">admin</code> or <code className="text-violet-300 bg-white/5 px-1 py-0.5 rounded font-mono">demo</code>.
+              Log in to manage database records, skills, and enquiries.
             </p>
           </div>
 
@@ -338,7 +338,7 @@ export default function AdminDashboard() {
             {error && (
               <p className="text-xs text-red-400 flex items-center gap-1">
                 <ShieldAlert className="w-3.5 h-3.5" />
-                Invalid code credential. Use &apos;admin&apos; or &apos;demo&apos;.
+                Invalid administrator code credential.
               </p>
             )}
             <button
