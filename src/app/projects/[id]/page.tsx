@@ -37,7 +37,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       {/* Case Study Header Banner */}
       <div className="relative rounded-3xl overflow-hidden border border-white/10 aspect-[21/9] w-full">
         <img
-          src={project.image}
+          src={project.image || "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80"}
           alt={project.title}
           className="object-cover w-full h-full"
         />

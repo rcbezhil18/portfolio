@@ -26,13 +26,13 @@ export default function Resume() {
             <Printer className="w-3.5 h-3.5" />
             Print Resume
           </button>
-          <a
-            href="#"
-            className="px-4 py-2 rounded-full bg-violet-600 hover:bg-violet-500 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-violet-500/20"
+          <button
+            onClick={handlePrint}
+            className="px-4 py-2 rounded-full bg-violet-600 hover:bg-violet-500 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-violet-500/20 animate-pulse-glow"
           >
             <Download className="w-3.5 h-3.5" />
             Download ATS Resume
-          </a>
+          </button>
         </div>
       </div>
 

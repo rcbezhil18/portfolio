@@ -129,6 +129,16 @@ export default function AdminDashboard() {
     downloadAnchor.remove();
   };
 
+  const handleResetData = () => {
+    if (confirm("Reset all local database tables to original resume settings? This will restore original project image URLs.")) {
+      localStorage.removeItem("projects");
+      localStorage.removeItem("skills");
+      localStorage.removeItem("education");
+      localStorage.removeItem("bio");
+      window.location.reload();
+    }
+  };
+
   // --- CRUD HANDLERS ---
 
   // Projects CRUD
@@ -143,13 +153,17 @@ export default function AdminDashboard() {
       ? (editingProject.tags as string).split(",").map((t) => t.trim()).filter(Boolean)
       : (editingProject.tags || []);
 
+    const galleryArray = typeof editingProject.gallery === "string"
+      ? (editingProject.gallery as string).split(",").map((g) => g.trim()).filter(Boolean)
+      : (editingProject.gallery || []);
+
     const projectToSave: Project = {
       id: editingProject.id,
       title: editingProject.title,
       category: editingProject.category || "Full Stack Development",
       tags: tagsArray,
-      image: editingProject.image || "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80",
-      gallery: editingProject.gallery || [],
+      image: editingProject.image || "",
+      gallery: galleryArray,
       description: editingProject.description || "",
       problem: editingProject.problem || "",
       solution: editingProject.solution || "",
@@ -352,13 +366,21 @@ export default function AdminDashboard() {
             Review live metrics, site inquiries, and manage database resources.
           </p>
         </div>
-        <button
-          onClick={() => setIsAuthenticated(false)}
-          className="px-4 py-2 rounded-full bg-red-950/20 hover:bg-red-950/40 border border-red-500/25 text-xs font-semibold text-red-400 flex items-center gap-2 transition-colors cursor-pointer w-fit"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          Logout Console
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button
+            onClick={handleResetData}
+            className="px-4 py-2 rounded-full bg-amber-950/20 hover:bg-amber-950/40 border border-amber-500/25 text-xs font-semibold text-amber-400 flex items-center gap-2 transition-colors cursor-pointer w-fit"
+          >
+            Reset Local Data
+          </button>
+          <button
+            onClick={() => setIsAuthenticated(false)}
+            className="px-4 py-2 rounded-full bg-red-950/20 hover:bg-red-950/40 border border-red-500/25 text-xs font-semibold text-red-400 flex items-center gap-2 transition-colors cursor-pointer w-fit"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Logout Console
+          </button>
+        </div>
       </div>
 
       {/* Analytics Cards row */}
@@ -581,6 +603,29 @@ export default function AdminDashboard() {
                       value={editingProject.liveUrl || ""}
                       onChange={(e) => setEditingProject({ ...editingProject, liveUrl: e.target.value })}
                       placeholder="https://example.com"
+                      className="w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-white/60">Cover Image URL</label>
+                    <input
+                      type="text"
+                      value={editingProject.image || ""}
+                      onChange={(e) => setEditingProject({ ...editingProject, image: e.target.value })}
+                      placeholder="https://images.unsplash.com/photo-..."
+                      className="w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-white/60">Project Gallery (comma-separated URLs)</label>
+                    <input
+                      type="text"
+                      value={typeof editingProject.gallery === "string" ? editingProject.gallery : (editingProject.gallery || []).join(", ")}
+                      onChange={(e) => setEditingProject({ ...editingProject, gallery: e.target.value as any })}
+                      placeholder="https://images.unsplash.com/photo-1, https://images.unsplash.com/photo-2"
                       className="w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500"
                     />
                   </div>

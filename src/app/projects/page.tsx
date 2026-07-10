@@ -113,7 +113,7 @@ export default function Projects() {
                 {/* Project Image card */}
                 <div className="relative aspect-video w-full overflow-hidden border-b border-white/5">
                   <img
-                    src={project.image}
+                    src={project.image || "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80"}
                     alt={project.title}
                     className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
                   />
