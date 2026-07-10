@@ -114,9 +114,9 @@ const mockProjects: Project[] = [
     title: "Certificate Generator",
     category: "Developer Tool",
     tags: ["React", "Canvas API", "Supabase Storage", "Tailwind CSS", "Resend API"],
-    image: "https://images.unsplash.com/photo-1589330694653-ded6df53f7eb?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1569012871812-f38ee64cd54c?auto=format&fit=crop&w=800&q=80",
     gallery: [
-      "https://images.unsplash.com/photo-1589330694653-ded6df53f7eb?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1569012871812-f38ee64cd54c?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=800&q=80"
     ],
     description: "High-performance bulk certificate generation and distribution platform that automates PDF creation based on dynamic user input datasets.",
@@ -182,9 +182,9 @@ const mockProjects: Project[] = [
     title: "Heart Disease Predictor (AI/ML)",
     category: "Machine Learning / HealthTech",
     tags: ["Python", "Flask", "React", "Scikit-Learn", "Machine Learning"],
-    image: "https://images.unsplash.com/photo-1530026405186-ed1ea0ac7a63?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=800&q=80",
     gallery: [
-      "https://images.unsplash.com/photo-1530026405186-ed1ea0ac7a63?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=800&q=80"
     ],
     description: "An AI-powered diagnostic screening portal that runs a trained ML model to predict heart disease risk metrics.",
