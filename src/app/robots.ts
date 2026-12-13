@@ -1,12 +1,17 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+
+export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: "/admin" // Keep administrative dashboards hidden from search indexing
-    },
-    sitemap: "https://ezhilarasan.dev/sitemap.xml"
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/admin"],
+      },
+    ],
+    sitemap: "https://ezhil.tech/sitemap.xml",
+    host: "https://ezhil.tech",
   };
 }

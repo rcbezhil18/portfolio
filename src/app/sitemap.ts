@@ -1,48 +1,36 @@
-import { MetadataRoute } from "next";
-import { getProjects, getBlogs } from "@/lib/supabase";
+import type { MetadataRoute } from "next";
+import { PROJECTS_SEED } from "@/data/portfolio-seed";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://ezhilarasan.dev";
+export const dynamic = "force-static";
 
-  const staticPages = [
+export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl = "https://ezhil.tech";
+  const lastModified = new Date("2026-12-13");
+
+  const staticRoutes = [
     "",
-    "/about",
     "/projects",
     "/skills",
+    "/experience",
     "/certifications",
-    "/education",
     "/resume",
-    "/blog",
-    "/gallery",
-    "/contact"
+    "/contact",
+    "/privacy",
+    "/terms",
+    "/cookies",
   ].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
+    lastModified,
     changeFrequency: "weekly" as const,
-    priority: route === "" ? 1.0 : 0.8
+    priority: route === "" ? 1.0 : route.startsWith("/p") ? 0.85 : 0.8,
   }));
 
-  try {
-    // Dynamically retrieve case study and blog routes
-    const projects = await getProjects();
-    const projectPages = projects.map((p) => ({
-      url: `${baseUrl}/projects/${p.id}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.6
-    }));
+  const projectRoutes = PROJECTS_SEED.map((project) => ({
+    url: `${baseUrl}/projects/${project.id}`,
+    lastModified,
+    changeFrequency: "monthly" as const,
+    priority: project.featured ? 0.9 : 0.75,
+  }));
 
-    const blogs = await getBlogs();
-    const blogPages = blogs.map((b) => ({
-      url: `${baseUrl}/blog/${b.slug}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.5
-    }));
-
-    return [...staticPages, ...projectPages, ...blogPages];
-  } catch (e) {
-    console.error("Error generating sitemap routes, returning static only:", e);
-    return staticPages;
-  }
+  return [...staticRoutes, ...projectRoutes];
 }

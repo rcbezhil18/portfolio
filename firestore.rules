@@ -1,0 +1,641 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Portfolio 2.0 — Cloud Firestore)
+// ===============================================================
+//
+// Collection: profile/{docId} (Primary Document: main)
+//   Public read; Admin create/update/delete only.
+//   Fields:
+//     - id: string (required, 1..80, slug ^[a-z0-9-]+$, == docId)
+//     - name: string (required, 2..100)
+//     - registerNumber: string (required, 2..40)
+//     - programme: string (required, 2..120)
+//     - department: string (required, 2..120)
+//     - institution: string (required, 2..180)
+//     - studyPeriod: string (required, 2..60)
+//     - cgpa: string (required, 1..20)
+//     - location: string (required, 2..120)
+//     - emailPrimary: string (required, email <= 160)
+//     - emailAcademic: string (required, email <= 160)
+//     - phone: string (required, 5..24, ^[+0-9\s()-]+$)
+//     - githubUrl: string (required, http/https URL <= 300)
+//     - linkedinUrl: string (required, http/https URL <= 300)
+//     - ieeeMemberId: string (required, 2..40)
+//     - availabilityBadge: string (required, 2..120)
+//     - headline: string (required, 5..200)
+//     - subheadline: string (required, 5..300)
+//     - bio: string (required, 10..2000)
+//     - careerObjective: string (required, 10..2000)
+//     - lastUpdated: string (required, 4..60)
+//     - updatedAt: string (optional, ISO 8601 <= 64)
+//
+// Collection: projects/{projectId}
+//   Public read; Admin create/update/delete only.
+//   Fields:
+//     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == projectId)
+//     - title: string (required, 2..160)
+//     - subtitle: string (required, 2..200)
+//     - track: string (required, enum: industry | major-hackathon | academic-foundation)
+//     - category: string (required, 2..80)
+//     - period: string (required, 2..80)
+//     - organization: string (required, 2..160)
+//     - badge: string (optional, 0..80)
+//     - featured: bool (required)
+//     - sortOrder: int (required, 0..9999)
+//     - tags: list<string> (required, 1..12 items, non-empty strings)
+//     - techStack: list<string> (required, 1..20 items, non-empty strings)
+//     - description: string (required, 10..2000)
+//     - problem: string (required, 5..1500)
+//     - solution: string (required, 5..1500)
+//     - architecture: string (required, 5..1500)
+//     - features: list<string> (required, 0..15 items, non-empty strings)
+//     - outcomes: list<string> (required, 0..15 items, non-empty strings)
+//     - sdgs: list<string> (required, 0..8 items, non-empty strings)
+//     - liveUrl: string (optional, http(s) URL or /path <= 500)
+//     - githubUrl: string (optional, http(s) URL or /path <= 500)
+//     - previewImage: string (required, http(s) URL or /path <= 500)
+//     - evidenceImage: string (optional, http(s) URL or /path <= 500)
+//     - databaseSchema: string (optional, 0..1500)
+//     - flowDiagram: string (optional, 0..1000)
+//     - createdAt: string (optional, ISO 8601 <= 64)
+//     - updatedAt: string (optional, ISO 8601 <= 64)
+//
+// Collection: skills/{skillId}
+//   Public read; Admin create/update/delete only.
+//   Fields:
+//     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == skillId)
+//     - name: string (required, 1..100)
+//     - category: string (required, enum: languages | frontend-3d | backend-cloud | applied-ai | security-qa)
+//     - categoryLabel: string (required, 2..80)
+//     - proficiency: int (required, 1..100)
+//     - levelLabel: string (required, 2..40)
+//     - years: string (required, 1..40)
+//     - sortOrder: int (required, 0..9999)
+//     - createdAt: string (optional, ISO 8601 <= 64)
+//     - updatedAt: string (optional, ISO 8601 <= 64)
+//
+// Collection: certifications/{certId}
+//   Public read; Admin create/update/delete only.
+//   Fields:
+//     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == certId)
+//     - sNo: int (required, 1..9999)
+//     - title: string (required, 2..180)
+//     - issuer: string (required, 2..120)
+//     - period: string (required, 2..60)
+//     - duration: string (required, 1..60)
+//     - scoreOrLevel: string (optional, 0..80)
+//     - group: string (required, enum: nptel-swayam | cloud-ai | dev-dsa | enterprise-automation | workshop | membership)
+//     - sdgs: list<string> (required, 0..8 items, non-empty strings)
+//     - justification: string (required, 5..500)
+//     - credentialUrl: string (optional, http(s) URL or /path <= 500)
+//     - previewImage: string (optional, http(s) URL or /path <= 500)
+//     - pdfUrl: string (optional, http(s) URL or /path <= 500)
+//     - sortOrder: int (required, 0..9999)
+//     - createdAt: string (optional, ISO 8601 <= 64)
+//     - updatedAt: string (optional, ISO 8601 <= 64)
+//
+// Collection: experience/{expId}
+//   Public read; Admin create/update/delete only.
+//   Fields:
+//     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == expId)
+//     - type: string (required, enum: internship | education | hackathon | competition | leadership | peer-teaching | paper)
+//     - title: string (required, 2..180)
+//     - organization: string (required, 2..180)
+//     - location: string (required, 2..120)
+//     - period: string (required, 2..80)
+//     - highlight: string (optional, 0..120)
+//     - description: string (required, 10..1500)
+//     - skills: list<string> (required, 0..20 items, non-empty strings)
+//     - sdgs: list<string> (required, 0..8 items, non-empty strings)
+//     - evidenceImage: string (optional, http(s) URL or /path <= 500)
+//     - liveUrl: string (optional, http(s) URL or /path <= 500)
+//     - sortOrder: int (required, 0..9999)
+//     - createdAt: string (optional, ISO 8601 <= 64)
+//     - updatedAt: string (optional, ISO 8601 <= 64)
+//
+// Collection: competitive/{metricId}
+//   Public read; Admin create/update/delete only.
+//   Fields:
+//     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == metricId)
+//     - platform: string (required, 2..120)
+//     - headlineValue: string (required, 1..40)
+//     - headlineLabel: string (required, 2..80)
+//     - percentileOrBadge: string (required, 2..80)
+//     - profileUrl: string (optional, http(s) URL or /path <= 500)
+//     - breakdown: list<map{label: string 1..40, value: string 1..40}> (required, 1..8 items)
+//     - sortOrder: int (required, 0..9999)
+//     - updatedAt: string (optional, ISO 8601 <= 64)
+//
+// Collection: enquiries/{enquiryId} (Strictly Private PII Intake)
+//   Public create (validated, dpdpConsent == true, status == 'new');
+//   Admin read/update/delete only; admin updates restricted to status + updatedAt.
+//   Fields:
+//     - id: string (optional, 2..100, == enquiryId)
+//     - name: string (required, 2..80)
+//     - email: string (required, email <= 160)
+//     - subject: string (required, 3..140)
+//     - phone: string (optional, '' or 5..24 phone format)
+//     - message: string (required, 10..3000)
+//     - preferredMethod: string (optional, enum: email | whatsapp | phone)
+//     - dpdpConsent: bool (required, must be true)
+//     - company: string (optional, 0..120)
+//     - source: string (optional, 0..80)
+//     - utmSource: string (optional, 0..80)
+//     - utmMedium: string (optional, 0..80)
+//     - utmCampaign: string (optional, 0..80)
+//     - status: string (required, 'new' on create; 'new' | 'reviewed' | 'archived' on admin update)
+//     - createdAt: string (required, ISO 8601 <= 64, immutable)
+//     - updatedAt: string (optional on create, required on update, ISO 8601 <= 64)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && 'email_verified' in request.auth.token
+        && request.auth.token.email_verified == true
+        && 'email' in request.auth.token
+        && request.auth.token.email is string
+        && request.auth.token.email in [
+          'rcbezhil18@gmail.com',
+          'mu8754263278@gmail.com',
+          '953624104043@ritrjpm.ac.in'
+        ];
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function validOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data)
+        || validString(request.resource.data[field], minLen, maxLen);
+    }
+
+    function isValidSlug(val, minLen, maxLen) {
+      return validString(val, minLen, maxLen) && val.matches('^[a-z0-9-]+$');
+    }
+
+    function isValidEmail(val) {
+      return validString(val, 5, 160)
+        && val.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidHttpUrl(val, maxLen) {
+      return validString(val, 10, maxLen)
+        && val.matches('^https?://[^\\s/$.?#][^\\s]*$');
+    }
+
+    function isValidUrlOrPath(val) {
+      return val is string
+        && val.size() <= 500
+        && (
+          val == ''
+          || val.matches('^/[^/].*')
+          || val.matches('^https?://[^\\s/$.?#][^\\s]*$')
+        );
+    }
+
+    function validOptionalUrlOrPath(field) {
+      return !(field in request.resource.data)
+        || isValidUrlOrPath(request.resource.data[field]);
+    }
+
+    function isValidDateString(val) {
+      return validString(val, 10, 64)
+        && val.matches('^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})?)?$');
+    }
+
+    function validOptionalDateString(field) {
+      return !(field in request.resource.data)
+        || isValidDateString(request.resource.data[field]);
+    }
+
+    function validIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidPhone(val) {
+      return val is string
+        && (
+          val == ''
+          || (val.size() >= 5 && val.size() <= 24 && val.matches('^[+0-9\\s()-]{5,24}$'))
+        );
+    }
+
+    function validOptionalPhone(field) {
+      return !(field in request.resource.data)
+        || isValidPhone(request.resource.data[field]);
+    }
+
+    // List item type and size checks (prevents non-string injection & 1MB DoS)
+    function isStrAt(arr, idx) {
+      return idx >= arr.size() || arr[idx] is string;
+    }
+
+    function allStringsUpTo8(arr) {
+      return isStrAt(arr, 0) && isStrAt(arr, 1) && isStrAt(arr, 2) && isStrAt(arr, 3)
+        && isStrAt(arr, 4) && isStrAt(arr, 5) && isStrAt(arr, 6) && isStrAt(arr, 7);
+    }
+
+    function allStringsUpTo12(arr) {
+      return allStringsUpTo8(arr)
+        && isStrAt(arr, 8) && isStrAt(arr, 9) && isStrAt(arr, 10) && isStrAt(arr, 11);
+    }
+
+    function allStringsUpTo15(arr) {
+      return allStringsUpTo12(arr)
+        && isStrAt(arr, 12) && isStrAt(arr, 13) && isStrAt(arr, 14);
+    }
+
+    function allStringsUpTo20(arr) {
+      return allStringsUpTo15(arr)
+        && isStrAt(arr, 15) && isStrAt(arr, 16) && isStrAt(arr, 17) && isStrAt(arr, 18) && isStrAt(arr, 19);
+    }
+
+    function validStringList8(arr, minItems, maxItems, maxTotalChars) {
+      return arr is list
+        && arr.size() >= minItems
+        && arr.size() <= maxItems
+        && !('' in arr)
+        && allStringsUpTo8(arr)
+        && (arr.size() == 0 || arr.join('').size() <= maxTotalChars);
+    }
+
+    function validStringList12(arr, minItems, maxItems, maxTotalChars) {
+      return arr is list
+        && arr.size() >= minItems
+        && arr.size() <= maxItems
+        && !('' in arr)
+        && allStringsUpTo12(arr)
+        && (arr.size() == 0 || arr.join('').size() <= maxTotalChars);
+    }
+
+    function validStringList15(arr, minItems, maxItems, maxTotalChars) {
+      return arr is list
+        && arr.size() >= minItems
+        && arr.size() <= maxItems
+        && !('' in arr)
+        && allStringsUpTo15(arr)
+        && (arr.size() == 0 || arr.join('').size() <= maxTotalChars);
+    }
+
+    function validStringList20(arr, minItems, maxItems, maxTotalChars) {
+      return arr is list
+        && arr.size() >= minItems
+        && arr.size() <= maxItems
+        && !('' in arr)
+        && allStringsUpTo20(arr)
+        && (arr.size() == 0 || arr.join('').size() <= maxTotalChars);
+    }
+
+    function validBreakdownItemAt(arr, idx) {
+      return idx >= arr.size()
+        || (
+          arr[idx] is map
+          && arr[idx].keys().hasOnly(['label', 'value'])
+          && arr[idx].keys().hasAll(['label', 'value'])
+          && validString(arr[idx].label, 1, 40)
+          && validString(arr[idx].value, 1, 40)
+        );
+    }
+
+    function validBreakdownList(arr) {
+      return arr is list
+        && arr.size() >= 1
+        && arr.size() <= 8
+        && validBreakdownItemAt(arr, 0)
+        && validBreakdownItemAt(arr, 1)
+        && validBreakdownItemAt(arr, 2)
+        && validBreakdownItemAt(arr, 3)
+        && validBreakdownItemAt(arr, 4)
+        && validBreakdownItemAt(arr, 5)
+        && validBreakdownItemAt(arr, 6)
+        && validBreakdownItemAt(arr, 7);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function validProfile(docId) {
+      let d = request.resource.data;
+      return isValidSlug(docId, 1, 80)
+        && hasOnlyAllowedFields([
+          'id', 'name', 'registerNumber', 'programme', 'department',
+          'institution', 'studyPeriod', 'cgpa', 'location',
+          'emailPrimary', 'emailAcademic', 'phone', 'githubUrl', 'linkedinUrl',
+          'ieeeMemberId', 'availabilityBadge', 'headline', 'subheadline',
+          'bio', 'careerObjective', 'lastUpdated', 'updatedAt'
+        ])
+        && hasRequiredFields([
+          'id', 'name', 'registerNumber', 'programme', 'department',
+          'institution', 'studyPeriod', 'cgpa', 'location',
+          'emailPrimary', 'emailAcademic', 'phone', 'githubUrl', 'linkedinUrl',
+          'ieeeMemberId', 'availabilityBadge', 'headline', 'subheadline',
+          'bio', 'careerObjective', 'lastUpdated'
+        ])
+        && d.id is string && d.id == docId
+        && validString(d.name, 2, 100)
+        && validString(d.registerNumber, 2, 40)
+        && validString(d.programme, 2, 120)
+        && validString(d.department, 2, 120)
+        && validString(d.institution, 2, 180)
+        && validString(d.studyPeriod, 2, 60)
+        && validString(d.cgpa, 1, 20)
+        && validString(d.location, 2, 120)
+        && isValidEmail(d.emailPrimary)
+        && isValidEmail(d.emailAcademic)
+        && validString(d.phone, 5, 24) && d.phone.matches('^[+0-9\\s()-]+$')
+        && isValidHttpUrl(d.githubUrl, 300)
+        && isValidHttpUrl(d.linkedinUrl, 300)
+        && validString(d.ieeeMemberId, 2, 40)
+        && validString(d.availabilityBadge, 2, 120)
+        && validString(d.headline, 5, 200)
+        && validString(d.subheadline, 5, 300)
+        && validString(d.bio, 10, 2000)
+        && validString(d.careerObjective, 10, 2000)
+        && validString(d.lastUpdated, 4, 60)
+        && validOptionalDateString('updatedAt');
+    }
+
+    function validProject(projectId) {
+      let d = request.resource.data;
+      return isValidSlug(projectId, 2, 80)
+        && hasOnlyAllowedFields([
+          'id', 'title', 'subtitle', 'track', 'category', 'period', 'organization',
+          'badge', 'featured', 'sortOrder', 'tags', 'techStack',
+          'description', 'problem', 'solution', 'architecture',
+          'features', 'outcomes', 'sdgs',
+          'liveUrl', 'githubUrl', 'previewImage', 'evidenceImage',
+          'databaseSchema', 'flowDiagram', 'createdAt', 'updatedAt'
+        ])
+        && hasRequiredFields([
+          'id', 'title', 'subtitle', 'track', 'category', 'period', 'organization',
+          'featured', 'sortOrder', 'tags', 'techStack',
+          'description', 'problem', 'solution', 'architecture',
+          'features', 'outcomes', 'sdgs', 'previewImage'
+        ])
+        && d.id is string && d.id == projectId
+        && validString(d.title, 2, 160)
+        && validString(d.subtitle, 2, 200)
+        && d.track is string
+        && d.track in ['industry', 'major-hackathon', 'academic-foundation']
+        && validString(d.category, 2, 80)
+        && validString(d.period, 2, 80)
+        && validString(d.organization, 2, 160)
+        && validOptionalString('badge', 0, 80)
+        && d.featured is bool
+        && validIntRange(d.sortOrder, 0, 9999)
+        && validStringList12(d.tags, 1, 12, 480)
+        && validStringList20(d.techStack, 1, 20, 1200)
+        && validString(d.description, 10, 2000)
+        && validString(d.problem, 5, 1500)
+        && validString(d.solution, 5, 1500)
+        && validString(d.architecture, 5, 1500)
+        && validStringList15(d.features, 0, 15, 3600)
+        && validStringList15(d.outcomes, 0, 15, 3600)
+        && validStringList8(d.sdgs, 0, 8, 192)
+        && validOptionalUrlOrPath('liveUrl')
+        && validOptionalUrlOrPath('githubUrl')
+        && isValidUrlOrPath(d.previewImage)
+        && validOptionalUrlOrPath('evidenceImage')
+        && validOptionalString('databaseSchema', 0, 1500)
+        && validOptionalString('flowDiagram', 0, 1000)
+        && validOptionalDateString('createdAt')
+        && validOptionalDateString('updatedAt');
+    }
+
+    function validSkill(skillId) {
+      let d = request.resource.data;
+      return isValidSlug(skillId, 2, 80)
+        && hasOnlyAllowedFields([
+          'id', 'name', 'category', 'categoryLabel', 'proficiency',
+          'levelLabel', 'years', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && hasRequiredFields([
+          'id', 'name', 'category', 'categoryLabel', 'proficiency',
+          'levelLabel', 'years', 'sortOrder'
+        ])
+        && d.id is string && d.id == skillId
+        && validString(d.name, 1, 100)
+        && d.category is string
+        && d.category in ['languages', 'frontend-3d', 'backend-cloud', 'applied-ai', 'security-qa']
+        && validString(d.categoryLabel, 2, 80)
+        && validIntRange(d.proficiency, 1, 100)
+        && validString(d.levelLabel, 2, 40)
+        && validString(d.years, 1, 40)
+        && validIntRange(d.sortOrder, 0, 9999)
+        && validOptionalDateString('createdAt')
+        && validOptionalDateString('updatedAt');
+    }
+
+    function validCertification(certId) {
+      let d = request.resource.data;
+      return isValidSlug(certId, 2, 80)
+        && hasOnlyAllowedFields([
+          'id', 'sNo', 'title', 'issuer', 'period', 'duration', 'scoreOrLevel',
+          'group', 'sdgs', 'justification', 'credentialUrl', 'previewImage',
+          'pdfUrl', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && hasRequiredFields([
+          'id', 'sNo', 'title', 'issuer', 'period', 'duration',
+          'group', 'sdgs', 'justification', 'sortOrder'
+        ])
+        && d.id is string && d.id == certId
+        && validIntRange(d.sNo, 1, 9999)
+        && validString(d.title, 2, 180)
+        && validString(d.issuer, 2, 120)
+        && validString(d.period, 2, 60)
+        && validString(d.duration, 1, 60)
+        && validOptionalString('scoreOrLevel', 0, 80)
+        && d.group is string
+        && d.group in [
+          'nptel-swayam', 'cloud-ai', 'dev-dsa',
+          'enterprise-automation', 'workshop', 'membership'
+        ]
+        && validStringList8(d.sdgs, 0, 8, 192)
+        && validString(d.justification, 5, 500)
+        && validOptionalUrlOrPath('credentialUrl')
+        && validOptionalUrlOrPath('previewImage')
+        && validOptionalUrlOrPath('pdfUrl')
+        && validIntRange(d.sortOrder, 0, 9999)
+        && validOptionalDateString('createdAt')
+        && validOptionalDateString('updatedAt');
+    }
+
+    function validExperience(expId) {
+      let d = request.resource.data;
+      return isValidSlug(expId, 2, 80)
+        && hasOnlyAllowedFields([
+          'id', 'type', 'title', 'organization', 'location', 'period',
+          'highlight', 'description', 'skills', 'sdgs',
+          'evidenceImage', 'liveUrl', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && hasRequiredFields([
+          'id', 'type', 'title', 'organization', 'location', 'period',
+          'description', 'skills', 'sdgs', 'sortOrder'
+        ])
+        && d.id is string && d.id == expId
+        && d.type is string
+        && d.type in [
+          'internship', 'education', 'hackathon', 'competition',
+          'leadership', 'peer-teaching', 'paper'
+        ]
+        && validString(d.title, 2, 180)
+        && validString(d.organization, 2, 180)
+        && validString(d.location, 2, 120)
+        && validString(d.period, 2, 80)
+        && validOptionalString('highlight', 0, 120)
+        && validString(d.description, 10, 1500)
+        && validStringList20(d.skills, 0, 20, 1200)
+        && validStringList8(d.sdgs, 0, 8, 192)
+        && validOptionalUrlOrPath('evidenceImage')
+        && validOptionalUrlOrPath('liveUrl')
+        && validIntRange(d.sortOrder, 0, 9999)
+        && validOptionalDateString('createdAt')
+        && validOptionalDateString('updatedAt');
+    }
+
+    function validCompetitive(metricId) {
+      let d = request.resource.data;
+      return isValidSlug(metricId, 2, 80)
+        && hasOnlyAllowedFields([
+          'id', 'platform', 'headlineValue', 'headlineLabel',
+          'percentileOrBadge', 'profileUrl', 'breakdown', 'sortOrder', 'updatedAt'
+        ])
+        && hasRequiredFields([
+          'id', 'platform', 'headlineValue', 'headlineLabel',
+          'percentileOrBadge', 'breakdown', 'sortOrder'
+        ])
+        && d.id is string && d.id == metricId
+        && validString(d.platform, 2, 120)
+        && validString(d.headlineValue, 1, 40)
+        && validString(d.headlineLabel, 2, 80)
+        && validString(d.percentileOrBadge, 2, 80)
+        && validOptionalUrlOrPath('profileUrl')
+        && validBreakdownList(d.breakdown)
+        && validIntRange(d.sortOrder, 0, 9999)
+        && validOptionalDateString('updatedAt');
+    }
+
+    function validEnquiryBase(enquiryId) {
+      let d = request.resource.data;
+      return validString(enquiryId, 2, 100)
+        && enquiryId.matches('^[a-zA-Z0-9_-]+$')
+        && hasOnlyAllowedFields([
+          'id', 'name', 'email', 'subject', 'phone', 'message',
+          'preferredMethod', 'dpdpConsent', 'company', 'source',
+          'utmSource', 'utmMedium', 'utmCampaign', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && hasRequiredFields([
+          'name', 'email', 'subject', 'message',
+          'dpdpConsent', 'status', 'createdAt'
+        ])
+        && (!('id' in d) || (d.id is string && d.id == enquiryId))
+        && validString(d.name, 2, 80)
+        && isValidEmail(d.email)
+        && validString(d.subject, 3, 140)
+        && validOptionalPhone('phone')
+        && validString(d.message, 10, 3000)
+        && (
+          !('preferredMethod' in d)
+          || (d.preferredMethod is string && d.preferredMethod in ['email', 'whatsapp', 'phone'])
+        )
+        && d.dpdpConsent is bool && d.dpdpConsent == true
+        && validOptionalString('company', 0, 120)
+        && validOptionalString('source', 0, 80)
+        && validOptionalString('utmSource', 0, 80)
+        && validOptionalString('utmMedium', 0, 80)
+        && validOptionalString('utmCampaign', 0, 80)
+        && isValidDateString(d.createdAt)
+        && validOptionalDateString('updatedAt');
+    }
+
+    function validEnquiryCreate(enquiryId) {
+      return validEnquiryBase(enquiryId)
+        && request.resource.data.status is string
+        && request.resource.data.status == 'new';
+    }
+
+    function validEnquiryUpdate(enquiryId) {
+      return validEnquiryBase(enquiryId)
+        && request.resource.data.status is string
+        && request.resource.data.status in ['new', 'reviewed', 'archived']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && 'updatedAt' in request.resource.data
+        && isValidDateString(request.resource.data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /profile/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validProfile(docId);
+      allow delete: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validProject(projectId);
+      allow delete: if isAdmin();
+    }
+
+    match /skills/{skillId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validSkill(skillId);
+      allow delete: if isAdmin();
+    }
+
+    match /certifications/{certId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validCertification(certId);
+      allow delete: if isAdmin();
+    }
+
+    match /experience/{expId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validExperience(expId);
+      allow delete: if isAdmin();
+    }
+
+    match /competitive/{metricId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validCompetitive(metricId);
+      allow delete: if isAdmin();
+    }
+
+    match /enquiries/{enquiryId} {
+      allow read, delete: if isAdmin();
+      allow create: if validEnquiryCreate(enquiryId);
+      allow update: if isAdmin() && validEnquiryUpdate(enquiryId);
+    }
+
+    // Explicit catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
