@@ -1,17 +1,17 @@
 (function () {
   try {
     var root = document.documentElement;
-    var savedTheme = localStorage.getItem("ezhil-theme-mode");
-    var theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
+    var savedTheme = localStorage.getItem("ezhil-v21-theme");
+    var theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
     root.setAttribute("data-theme", theme);
-    if (theme === "light") {
+    if (theme === "dark") {
+      root.classList.add("dark");
+      root.classList.remove("light-theme");
+    } else {
       root.classList.add("light-theme");
       root.classList.remove("dark");
-    } else {
-      root.classList.remove("light-theme");
-      root.classList.add("dark");
     }
     var vp = window.innerWidth < 1024 ? "mobile" : "desktop";
     root.setAttribute("data-viewport", vp);
-  } catch (e) {}
+  } catch {}
 })();

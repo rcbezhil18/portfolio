@@ -44,7 +44,7 @@ export function InteractiveTerminal() {
   const runCommand = (raw: string) => {
     const trimmed = raw.trim();
     if (!trimmed) return;
-    append("cmd", `ezhil@obsidia:~$ ${trimmed}`);
+    append("cmd", `ezhil@ezhil.tech:~$ ${trimmed}`);
     const [cmd, ...args] = trimmed.toLowerCase().split(/\s+/);
 
     switch (cmd) {
@@ -115,70 +115,68 @@ export function InteractiveTerminal() {
 
   return (
     <div
-      className="no-print fixed inset-0 z-[105] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-[105] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Developer interactive terminal"
       onClick={() => setTerminalOpen(false)}
     >
       <div
-        className="bezel-outer w-full max-w-2xl shadow-2xl"
+        className="arch-card arch-enter w-full max-w-2xl overflow-hidden shadow-[var(--shadow-float)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bezel-inner overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 py-3">
-            <div className="flex items-center gap-2 font-mono text-xs text-[var(--text-secondary)]">
-              <Icons.TerminalWindow size={16} className="text-[var(--accent-primary)]" />
-              <span>ezhil.tech-shell</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setTerminalOpen(false)}
-              aria-label="Close developer terminal"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            >
-              <Icons.X size={15} />
-            </button>
+        <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2.5">
+          <div className="flex items-center gap-2 font-mono text-xs text-[var(--text-secondary)]">
+            <Icons.TerminalWindow size={16} className="text-[var(--text-muted)]" />
+            <span>ezhil.tech-shell</span>
           </div>
-
-          <div className="h-72 overflow-y-auto bg-[var(--bg-void)] p-4 font-mono text-xs leading-relaxed">
-            {lines.map((line) => (
-              <div
-                key={line.id}
-                className={`mb-2 break-words ${
-                  line.kind === "cmd"
-                    ? "text-[var(--accent-secondary)]"
-                    : line.kind === "err"
-                    ? "text-rose-400"
-                    : "text-[var(--text-secondary)]"
-                }`}
-              >
-                {line.text}
-              </div>
-            ))}
-            <div ref={endRef} />
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              runCommand(input);
-              setInput("");
-            }}
-            className="flex items-center gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 font-mono text-xs"
+          <button
+            type="button"
+            onClick={() => setTerminalOpen(false)}
+            aria-label="Close developer terminal"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
           >
-            <span className="text-[var(--accent-primary)]">$</span>
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Type command (help, whoami, metrics, open /projects)..."
-              aria-label="Terminal command input"
-              className="w-full bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
-            />
-          </form>
+            <Icons.X size={15} />
+          </button>
         </div>
+
+        <div className="h-72 overflow-y-auto bg-[var(--bg-canvas)] p-4 font-mono text-xs leading-relaxed">
+          {lines.map((line) => (
+            <div
+              key={line.id}
+              className={`mb-2 break-words ${
+                line.kind === "cmd"
+                  ? "font-medium text-[var(--accent-link)]"
+                  : line.kind === "err"
+                  ? "text-[var(--status-error-text)]"
+                  : "text-[var(--text-secondary)]"
+              }`}
+            >
+              {line.text}
+            </div>
+          ))}
+          <div ref={endRef} />
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            runCommand(input);
+            setInput("");
+          }}
+          className="flex items-center gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 font-mono text-xs"
+        >
+          <span className="font-medium text-[var(--accent-link)]">$</span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Type a command (help, whoami, metrics, open /projects)"
+            aria-label="Terminal command input"
+            className="w-full bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+          />
+        </form>
       </div>
     </div>
   );

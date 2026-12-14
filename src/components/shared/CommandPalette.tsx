@@ -79,7 +79,7 @@ export function CommandPalette() {
     const actionItems: PaletteItem[] = [
       {
         id: "act-theme",
-        label: `Switch to ${theme === "dark" ? "Light" : "Obsidian Dark"} Theme`,
+        label: `Switch to ${theme === "dark" ? "Light" : "Graphite Dark"} Theme`,
         subtitle: "Appearance preference",
         section: "Actions",
         onSelect: closeAnd(() => toggleTheme()),
@@ -142,84 +142,83 @@ export function CommandPalette() {
 
   return (
     <div
-      className="no-print fixed inset-0 z-[100] flex items-start justify-center bg-black/70 px-4 pt-20 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-[100] flex items-start justify-center bg-black/50 px-4 pt-20 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Command palette search"
       onClick={closePalette}
     >
       <div
-        className="bezel-outer w-full max-w-xl shadow-2xl"
+        className="arch-card arch-enter w-full max-w-xl overflow-hidden shadow-[var(--shadow-float)]"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        <div className="bezel-inner overflow-hidden">
-          <div className="flex items-center gap-3 border-b border-[var(--border-hairline)] px-4 py-3.5">
-            <Icons.MagnifyingGlass size={18} className="text-[var(--accent-primary)] shrink-0" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setSelectedIndex(0);
-              }}
-              placeholder="Jump to page, project, skill, or action..."
-              aria-label="Search commands"
-              className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={closePalette}
-              aria-label="Close command palette"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            >
-              <Icons.X size={15} />
-            </button>
-          </div>
+        <div className="flex items-center gap-3 border-b border-[var(--border-hairline)] px-4 py-3">
+          <Icons.MagnifyingGlass size={16} className="shrink-0 text-[var(--text-muted)]" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
+            }}
+            placeholder="Jump to page, project, skill, or action"
+            aria-label="Search commands"
+            className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={closePalette}
+            aria-label="Close command palette"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          >
+            <Icons.X size={15} />
+          </button>
+        </div>
 
-          <div className="max-h-80 overflow-y-auto p-2">
-            {filtered.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-[var(--text-muted)]">
-                No matching routes, builds, or actions found.
-              </p>
-            ) : (
-              <ul role="listbox" aria-label="Search results" className="space-y-1">
-                {filtered.map((item, idx) => {
-                  const active = idx === selectedIndex;
-                  return (
-                    <li key={item.id} role="option" aria-selected={active}>
-                      <button
-                        type="button"
-                        onClick={item.onSelect}
-                        onMouseEnter={() => setSelectedIndex(idx)}
-                        className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition-colors ${
-                          active
-                            ? "bg-[var(--accent-soft-bg)] text-[var(--text-primary)]"
-                            : "text-[var(--text-secondary)] hover:bg-[var(--bezel-outer-bg)]"
-                        }`}
-                      >
-                        <div className="min-w-0 pr-3">
-                          <div className="truncate text-sm font-medium">{item.label}</div>
-                          <div className="truncate text-xs text-[var(--text-muted)]">
-                            {item.subtitle}
-                          </div>
+        <div className="max-h-80 overflow-y-auto p-2">
+          {filtered.length === 0 ? (
+            <p className="px-4 py-8 text-center text-sm text-[var(--text-muted)]">
+              No matching routes, builds, or actions found.
+            </p>
+          ) : (
+            <ul role="listbox" aria-label="Search results" className="space-y-1">
+              {filtered.map((item, idx) => {
+                const active = idx === selectedIndex;
+                return (
+                  <li key={item.id} role="option" aria-selected={active}>
+                    <button
+                      type="button"
+                      onClick={item.onSelect}
+                      onMouseEnter={() => setSelectedIndex(idx)}
+                      className={`flex w-full items-center justify-between rounded-lg border px-3.5 py-2.5 text-left transition-colors duration-150 ${
+                        active
+                          ? "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                          : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                      }`}
+                    >
+                      <div className="min-w-0 pr-3">
+                        <div className="truncate text-sm font-medium">{item.label}</div>
+                        <div className="truncate text-xs text-[var(--text-muted)]">
+                          {item.subtitle}
                         </div>
-                        <span className="shrink-0 rounded-full border border-[var(--border-hairline)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                          {item.section}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+                      </div>
+                      <span className="arch-tag shrink-0">{item.section}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
 
-          <div className="flex items-center justify-between border-t border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 py-2 text-xs text-[var(--text-muted)]">
-            <span>Navigate with Arrow keys and Enter</span>
-            <span className="font-mono">ESC to close</span>
-          </div>
+        <div className="flex items-center justify-between border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2 text-xs text-[var(--text-muted)]">
+          <span>Navigate with Arrow keys and Enter</span>
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="arch-keycap">ESC</kbd>
+            <span>to close</span>
+          </span>
         </div>
       </div>
     </div>

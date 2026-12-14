@@ -68,7 +68,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKind, LegalDocumentData> = {
     sections: [
       {
         heading: "1. Essential Preference Storage",
-        body: "Keys 'ezhil-theme-mode' (dark/light theme) and 'ezhil-cookie-consent' are saved locally in your browser so your preference persists across page transitions.",
+        body: "Keys 'ezhil-v21-theme' (light/dark theme) and 'ezhil-cookie-consent' are saved locally in your browser so your preference persists across page transitions.",
       },
       {
         heading: "2. Consent-Gated Firebase Analytics",

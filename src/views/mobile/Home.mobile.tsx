@@ -3,16 +3,25 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAppRuntime } from "@/lib/viewport";
-import { ActionPill, Icons } from "@/components/shared/BrandIcons";
+import { ActionButton, Icons } from "@/components/shared/BrandIcons";
+import { getProjectRoute } from "@/views/desktop/Projects.desktop";
+
+const SHOWCASE_IDS = ["alamaari-interiors", "annapoorna-mithai", "medflix"] as const;
 
 export function HomeMobile() {
   const { bundle } = useAppRuntime();
   const [emailCopied, setEmailCopied] = useState(false);
 
-  const featuredProjects = useMemo(
-    () => bundle.projects.filter((p) => p.featured).slice(0, 6),
-    [bundle.projects]
-  );
+  const showcaseProjects = useMemo(() => {
+    const byId = new Map(bundle.projects.map((p) => [p.id, p]));
+    const primary = SHOWCASE_IDS.map((id) => byId.get(id)).filter(
+      (p): p is NonNullable<typeof p> => Boolean(p)
+    );
+    if (primary.length >= 3) return primary;
+    const picked = new Set(primary.map((p) => p.id));
+    const extras = bundle.projects.filter((p) => p.featured && !picked.has(p.id));
+    return [...primary, ...extras].slice(0, 3);
+  }, [bundle.projects]);
 
   const handleCopyEmail = async () => {
     try {
@@ -25,224 +34,307 @@ export function HomeMobile() {
   };
 
   return (
-    <div className="mobile-container space-y-8 pt-4">
-      {/* 1. Thumb-First Mobile Hero & Identity Card */}
+    <div className="mobile-container space-y-8 pt-5">
+      {/* 1. Compact Editorial Header & Integrated Identity */}
       <section className="space-y-5">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--status-live-border)] bg-[var(--status-live-bg)] px-3 py-1 text-[11px] font-medium text-[var(--status-live-text)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-          <span className="truncate">{bundle.profile.availabilityBadge}</span>
-        </div>
-
-        <h1 className="font-display text-3xl font-bold leading-[1.1] tracking-tight text-[var(--text-primary)] sm:text-4xl">
-          Full Stack, Mobile &amp; Applied AI Systems.
-        </h1>
-
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-          {bundle.profile.name} · 3rd-Year CSE at RIT ({bundle.profile.cgpa} CGPA). Building production web platforms and software tools.
-        </p>
-
-        {/* Compact Portrait Bezel Card */}
-        <div className="bezel-outer">
-          <div className="bezel-inner flex items-center gap-4 p-3.5">
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+          <div className="flex min-w-0 items-center gap-3.5">
             <img
               src="/images/ezhilarasan-portrait.jpg"
-              alt="Ezhilarasan M"
-              width={72}
-              height={72}
-              className="h-18 w-18 shrink-0 rounded-2xl object-cover object-top border border-[var(--border-strong)]"
+              alt="Ezhilarasan M studio portrait"
+              width={56}
+              height={56}
+              decoding="async"
+              className="h-14 w-14 shrink-0 rounded-lg border border-[var(--border-hairline)] object-cover object-top"
             />
-            <div className="min-w-0 flex-1 space-y-1">
-              <p className="truncate font-display text-base font-bold text-[var(--text-primary)]">
-                {bundle.profile.name}
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex items-center gap-2">
+                <p className="font-display text-base font-medium text-[var(--text-primary)]">
+                  {bundle.profile.name}
+                </p>
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full bg-[var(--status-live-text)]"
+                />
+              </div>
+              <p className="text-xs leading-snug text-[var(--text-secondary)]">
+                {bundle.profile.programme} CSE, RIT · {bundle.profile.cgpa} CGPA
               </p>
-              <p className="truncate font-mono text-xs text-[var(--accent-secondary)]">
-                222 LeetCode · Top 4.86%
-              </p>
-              <p className="truncate text-xs text-[var(--text-muted)]">
-                {bundle.projects.length} Builds · {bundle.certifications.length} Certs · IEEE
+              <p className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                222 LeetCode · Top 4.86% · IEEE
               </p>
             </div>
           </div>
         </div>
 
-        {/* Thumb-friendly CTA stack */}
-        <div className="flex flex-col gap-2.5 sm:flex-row">
-          <Link href="/projects" className="w-full sm:w-auto">
-            <ActionPill className="w-full justify-between">
-              Explore {bundle.projects.length} Builds
-            </ActionPill>
+        <div className="space-y-3">
+          <p className="text-xs font-medium text-[var(--status-live-text)]">
+            {bundle.profile.availabilityBadge}
+          </p>
+
+          <h1 className="font-display text-[32px] font-medium leading-[1.1] tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
+            Engineering web platforms and applied AI systems
+          </h1>
+
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            {bundle.profile.subheadline}
+          </p>
+        </div>
+
+        {/* 8px Rectangular Primary & Secondary CTAs (>=44px touch targets) */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link href="/projects" className="min-w-0 flex-1 sm:flex-initial">
+            <ActionButton className="w-full justify-between sm:w-auto">
+              Explore {bundle.projects.length} projects
+            </ActionButton>
           </Link>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:flex">
-            <Link
-              href="/resume"
-              className="mobile-touch-target inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--text-primary)]"
-            >
-              <Icons.FileText size={15} />
-              <span>Resume</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              className="mobile-touch-target inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 font-mono text-xs text-[var(--text-secondary)]"
-            >
-              {emailCopied ? <Icons.Check size={15} className="text-emerald-400" /> : <Icons.Copy size={15} />}
-              <span>{emailCopied ? "Copied!" : "Copy Mail"}</span>
-            </button>
-          </div>
+          <Link href="/resume" className="shrink-0">
+            <ActionButton variant="secondary" icon={<Icons.FileText size={16} />}>
+              Resume
+            </ActionButton>
+          </Link>
         </div>
+
+        {/* 1-line Stack Summary */}
+        <p className="border-t border-[var(--border-hairline)] pt-3 text-xs text-[var(--text-muted)]">
+          Next.js · React · TypeScript · Firebase · PostgreSQL · Python ML
+        </p>
       </section>
 
-      {/* 2. Quick Stat Strip */}
-      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="surface-recessed rounded-2xl p-3.5">
-          <p className="font-display text-2xl font-bold tabular-nums text-[var(--text-primary)]">
-            {bundle.projects.length}
-          </p>
-          <p className="text-xs text-[var(--text-muted)]">Projects Built</p>
-        </div>
-        <div className="surface-recessed rounded-2xl p-3.5">
-          <p className="font-display text-2xl font-bold tabular-nums text-[var(--text-primary)]">
-            100%
-          </p>
-          <p className="text-xs text-[var(--text-muted)]">Gradious Rank #1</p>
-        </div>
-        <div className="surface-recessed rounded-2xl p-3.5">
-          <p className="font-display text-2xl font-bold tabular-nums text-[var(--text-primary)]">
-            {bundle.certifications.length}
-          </p>
-          <p className="text-xs text-[var(--text-muted)]">Certifications</p>
-        </div>
-        <div className="surface-recessed rounded-2xl p-3.5">
-          <p className="font-display text-2xl font-bold tabular-nums text-[var(--text-primary)]">
-            {bundle.profile.cgpa}
-          </p>
-          <p className="text-xs text-[var(--text-muted)]">B.E. CSE CGPA</p>
-        </div>
-      </section>
-
-      {/* 3. Featured Builds Swipeable Mobile Strip / Grid */}
+      {/* 2. Live Project Showcase (01 Alamaari Interiors, 02 Annapoorna Mithai, 03 Medflix) */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
-            Featured Live Work
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-display text-xl font-medium text-[var(--text-primary)]">
+            Live project showcase
           </h2>
-          <Link href="/projects" className="text-xs font-semibold text-[var(--accent-secondary)]">
-            View all &rarr;
+          <Link
+            href="/projects"
+            className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-[var(--accent-link)] hover:underline"
+          >
+            <span>All {bundle.projects.length} builds</span>
+            <Icons.ArrowRight size={14} />
           </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {featuredProjects.map((project) => (
-            <article key={project.id} className="bezel-outer">
-              <div className="bezel-inner flex flex-col justify-between p-4">
+          {showcaseProjects.map((project, index) => {
+            const indexLabel = String(index + 1).padStart(2, "0");
+            const isLead = index === 0;
+            return (
+              <article
+                key={project.id}
+                className={`arch-card flex flex-col justify-between p-4 ${
+                  isLead ? "sm:col-span-2" : ""
+                }`}
+              >
                 <div>
-                  <div className="relative mb-3 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)]">
-                    <img
-                      src={project.previewImage}
-                      alt={`${project.title} preview`}
-                      decoding="async"
-                      className="aspect-[16/9] w-full object-cover object-top"
-                    />
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-medium tabular-nums text-[var(--text-muted)]">
+                        {indexLabel}
+                      </span>
+                      <span className="font-mono text-xs text-[var(--text-muted)]">
+                        {project.period}
+                      </span>
+                    </div>
                     {project.liveUrl && (
-                      <span className="absolute top-2 left-2 rounded-full border border-emerald-500/40 bg-black/75 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] border border-[var(--status-live-border)] bg-[var(--status-live-bg)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--status-live-text)]">
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[var(--status-live-text)]"
+                        />
                         Live
                       </span>
                     )}
                   </div>
 
-                  <p className="font-mono text-[11px] text-[var(--accent-secondary)]">
-                    {project.category} · {project.period}
+                  <Link href={getProjectRoute(project.id)} className="block">
+                    <div className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                      <img
+                        src={project.previewImage}
+                        alt={`${project.title} preview`}
+                        decoding="async"
+                        className="aspect-[16/9] w-full object-cover object-top"
+                      />
+                    </div>
+                  </Link>
+
+                  <p className="mt-3 font-mono text-xs text-[var(--accent-link)]">
+                    {project.category}
                   </p>
-                  <h3 className="mt-0.5 font-display text-lg font-bold text-[var(--text-primary)]">
-                    {project.title}
+                  <h3 className="mt-1 font-display text-base font-medium text-[var(--text-primary)]">
+                    <Link
+                      href={getProjectRoute(project.id)}
+                      className="transition-colors duration-150 hover:text-[var(--accent-link)]"
+                    >
+                      {project.title}
+                    </Link>
                   </h3>
+
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {project.description}
                   </p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-[var(--border-hairline)] pt-3">
-                  <div className="flex flex-wrap gap-1">
-                    {project.techStack.slice(0, 2).map((t) => (
-                      <span
-                        key={t}
-                        className="rounded bg-[var(--bg-recessed)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
-                      >
-                        {t}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3">
+                  <div className="flex min-w-0 flex-wrap gap-1.5">
+                    {project.techStack.slice(0, isLead ? 3 : 2).map((tech) => (
+                      <span key={tech} className="arch-tag">
+                        {tech}
                       </span>
                     ))}
                   </div>
-                  <Link
-                    href={`/projects/${project.id}`}
-                    className="mobile-touch-target inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft-bg)] px-3.5 text-xs font-semibold text-[var(--accent-secondary)]"
-                  >
-                    <span>Case Study</span>
-                    <Icons.ArrowRight size={13} />
-                  </Link>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open live site for ${project.title}`}
+                        className="mobile-touch-target inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                      >
+                        <Icons.ArrowUpRight size={16} />
+                      </a>
+                    )}
+                    <Link
+                      href={getProjectRoute(project.id)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--text-muted)]"
+                    >
+                      <span>Case study</span>
+                      <Icons.ArrowRight size={14} />
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </section>
 
-      {/* 4. Competitive Metrics Cards */}
-      <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
-          Coding Benchmarks
-        </h2>
+      {/* 3. Tabular Benchmark Tiles */}
+      <section className="space-y-4 border-t border-[var(--border-hairline)] pt-6">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-display text-xl font-medium text-[var(--text-primary)]">
+            Engineering benchmarks
+          </h2>
+          <Link
+            href="/experience"
+            className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-[var(--accent-link)] hover:underline"
+          >
+            <span>Journey</span>
+            <Icons.ArrowRight size={14} />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="arch-card p-3.5">
+            <p className="font-display text-2xl font-medium tabular-nums text-[var(--text-primary)]">
+              {bundle.projects.length}
+            </p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">Shipped builds</p>
+          </div>
+          <div className="arch-card p-3.5">
+            <p className="font-display text-2xl font-medium tabular-nums text-[var(--text-primary)]">
+              222
+            </p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">LeetCode solved</p>
+          </div>
+          <div className="arch-card p-3.5">
+            <p className="font-display text-2xl font-medium tabular-nums text-[var(--text-primary)]">
+              {bundle.certifications.length}
+            </p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">Certifications</p>
+          </div>
+          <div className="arch-card p-3.5">
+            <p className="font-display text-2xl font-medium tabular-nums text-[var(--text-primary)]">
+              {bundle.profile.cgpa}
+            </p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">B.E. CSE CGPA</p>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {bundle.competitive.map((metric) => (
-            <div key={metric.id} className="bezel-outer">
-              <div className="bezel-inner p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-[var(--accent-secondary)]">
+            <div key={metric.id} className="arch-card flex flex-col justify-between space-y-3 p-4">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-medium text-[var(--text-secondary)]">
                     {metric.platform}
                   </span>
-                  <span className="rounded-full bg-[var(--status-live-bg)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--status-live-text)]">
+                  <span className="shrink-0 rounded-[4px] border border-[var(--status-live-border)] bg-[var(--status-live-bg)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--status-live-text)]">
                     {metric.percentileOrBadge}
                   </span>
                 </div>
                 <div>
-                  <p className="font-display text-3xl font-bold tabular-nums text-[var(--text-primary)]">
+                  <p className="font-display text-3xl font-medium tabular-nums text-[var(--text-primary)]">
                     {metric.headlineValue}
                   </p>
-                  <p className="text-xs text-[var(--text-muted)]">{metric.headlineLabel}</p>
+                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">{metric.headlineLabel}</p>
                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 border-t border-[var(--border-hairline)] pt-3">
+                {metric.breakdown.map((item) => (
+                  <div key={item.label} className="arch-subtle px-2.5 py-2">
+                    <p className="text-[11px] text-[var(--text-muted)]">{item.label}</p>
+                    <p className="font-mono text-xs font-medium tabular-nums text-[var(--text-primary)]">
+                      {item.value}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 5. Quick Contact Card */}
-      <section className="bezel-outer">
-        <div className="bezel-inner space-y-3 p-4">
-          <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
-            Hire or Collaborate
+      {/* 4. Quick Contact & CV Block */}
+      <section className="arch-card space-y-4 p-4 sm:p-5">
+        <div className="space-y-1">
+          <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
+            Hire or collaborate
           </h2>
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Available for SWE internships and full-stack product builds.
+            Open for software engineering internships and production web deliveries.
           </p>
-          <div className="flex gap-2.5">
-            <Link
-              href="/contact"
-              className="mobile-touch-target flex-1 inline-flex items-center justify-center rounded-full bg-[var(--accent-btn)] px-4 text-xs font-semibold text-[var(--accent-btn-text)]"
-            >
-              Send Message
-            </Link>
-            <a
-              href="/Resume_Ezhilarasan_M.pdf"
-              download="Resume_Ezhilarasan_M.pdf"
-              className="mobile-touch-target flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] px-4 text-xs font-semibold text-[var(--text-primary)]"
-            >
-              <Icons.DownloadSimple size={15} />
-              <span>PDF CV</span>
-            </a>
-          </div>
         </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link
+            href="/contact"
+            className="mobile-touch-target inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-btn)] px-4 text-xs font-medium text-[var(--accent-btn-text)] transition-colors duration-150 hover:bg-[var(--accent-btn-hover)]"
+          >
+            <Icons.ChatCircleText size={15} />
+            <span>Send message</span>
+          </Link>
+
+          <a
+            href="/Resume_Ezhilarasan_M.pdf"
+            download="Resume_Ezhilarasan_M.pdf"
+            className="mobile-touch-target inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
+          >
+            <Icons.DownloadSimple size={15} />
+            <span>Download CV</span>
+          </a>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleCopyEmail}
+          aria-label="Copy primary email address"
+          className="arch-subtle flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 font-mono text-xs text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+        >
+          <span className="truncate">
+            {emailCopied ? `Copied ${bundle.profile.emailPrimary}` : bundle.profile.emailPrimary}
+          </span>
+          {emailCopied ? (
+            <Icons.Check size={15} className="shrink-0 text-[var(--status-live-text)]" />
+          ) : (
+            <Icons.Copy size={15} className="shrink-0 text-[var(--text-muted)]" />
+          )}
+        </button>
       </section>
     </div>
   );

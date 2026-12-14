@@ -71,22 +71,22 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
         Skip to main content
       </a>
 
-      {/* Compact Mobile Header Bar */}
-      <header className="no-print mobile-top-bar sticky top-0 z-40 px-4 py-2.5">
+      {/* Clean Hairline Top Bar */}
+      <header className="no-print mobile-top-bar sticky top-0 z-40 px-4 py-2">
         <div className="mx-auto flex max-w-[760px] items-center justify-between gap-2">
           <Link href="/" className="flex min-w-0 items-center gap-2.5">
             <img
               src="/images/ezhilarasan-portrait.jpg"
               alt="Ezhilarasan M portrait"
-              width={32}
-              height={32}
-              className="h-8 w-8 shrink-0 rounded-full object-cover border border-[var(--border-strong)]"
+              width={28}
+              height={28}
+              className="h-7 w-7 shrink-0 rounded-[6px] border border-[var(--border-hairline)] object-cover object-top"
             />
             <div className="min-w-0">
-              <p className="truncate font-display text-sm font-semibold text-[var(--text-primary)]">
-                Ezhilarasan<span className="text-[var(--accent-primary)]">.tech</span>
+              <p className="truncate font-display text-sm font-medium text-[var(--text-primary)]">
+                Ezhilarasan.tech
               </p>
-              <p className="truncate font-mono text-[10px] text-[var(--text-muted)]">
+              <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
                 Full Stack &amp; AI Systems
               </p>
             </div>
@@ -97,7 +97,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
               aria-label="Open command search"
-              className="mobile-touch-target inline-flex items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[var(--text-secondary)]"
+              className="mobile-touch-target inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
               <Icons.MagnifyingGlass size={18} />
             </button>
@@ -106,7 +106,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-              className="mobile-touch-target inline-flex items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[var(--text-secondary)]"
+              className="mobile-touch-target inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
               {theme === "dark" ? <Icons.Sun size={18} /> : <Icons.Moon size={18} />}
             </button>
@@ -117,12 +117,12 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
       <main id="main-content" className="mobile-safe-bottom flex-1">
         {children}
 
-        {/* Mobile Compact Footer inside scroll flow above fixed bottom dock */}
+        {/* Mobile Compact Footer inside scroll flow above flush bottom nav */}
         <footer className="no-print mt-12 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-8">
           <div className="mx-auto max-w-[760px] space-y-5">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                <p className="font-display text-sm font-medium text-[var(--text-primary)]">
                   {bundle.profile.name}
                 </p>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -135,7 +135,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub profile"
-                  className="mobile-touch-target inline-flex items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--text-secondary)]"
+                  className="mobile-touch-target inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 >
                   <Icons.GithubLogo size={18} />
                 </a>
@@ -144,7 +144,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn profile"
-                  className="mobile-touch-target inline-flex items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--text-secondary)]"
+                  className="mobile-touch-target inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 >
                   <Icons.LinkedinLogo size={18} />
                 </a>
@@ -152,10 +152,14 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--text-secondary)]">
-              <Link href="/privacy">Privacy (DPDP)</Link>
-              <Link href="/terms">Terms</Link>
-              <Link href="/cookies">Cookies</Link>
-              <button type="button" onClick={resetCookieConsent} className="underline">
+              <Link href="/privacy" className="hover:text-[var(--accent-link)]">Privacy (DPDP)</Link>
+              <Link href="/terms" className="hover:text-[var(--accent-link)]">Terms</Link>
+              <Link href="/cookies" className="hover:text-[var(--accent-link)]">Cookies</Link>
+              <button
+                type="button"
+                onClick={resetCookieConsent}
+                className="underline text-[var(--accent-link)]"
+              >
                 Cookie Preferences
               </button>
             </div>
@@ -167,47 +171,46 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
         </footer>
       </main>
 
-      {/* Mobile Cookie Consent Banner (Compact single dock bar above bottom dock) */}
+      {/* Compact 8px Cookie Consent Bar above flush bottom dock */}
       {cookieConsent === "unset" && (
         <aside
           aria-label="Privacy and cookie notice"
-          className="no-print fixed bottom-18 left-3 right-3 z-50 mx-auto max-w-[540px]"
+          style={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom, 0px))" }}
+          className="no-print fixed left-3 right-3 z-50 mx-auto max-w-[540px]"
         >
-          <div className="bezel-outer shadow-2xl">
-            <div className="bezel-inner flex items-center justify-between gap-2 p-2.5 px-3">
-              <p className="min-w-0 flex-1 text-[11px] leading-snug text-[var(--text-secondary)]">
-                Cookies &amp; optional analytics.{" "}
-                <Link href="/cookies" className="underline text-[var(--accent-secondary)]">
-                  Policy
-                </Link>
-              </p>
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={acceptAllCookies}
-                  className="min-h-[36px] rounded-full bg-[var(--accent-btn)] px-3 text-[11px] font-semibold text-[var(--accent-btn-text)]"
-                >
-                  Accept
-                </button>
-                <button
-                  type="button"
-                  onClick={acceptEssentialOnly}
-                  className="min-h-[36px] rounded-full border border-[var(--border-strong)] px-3 text-[11px] font-medium text-[var(--text-primary)]"
-                >
-                  Essential Only
-                </button>
-              </div>
+          <div className="flex flex-col gap-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-float)] sm:flex-row sm:items-center sm:justify-between">
+            <p className="min-w-0 flex-1 text-xs leading-snug text-[var(--text-secondary)]">
+              Essential storage &amp; optional analytics.{" "}
+              <Link href="/cookies" className="underline text-[var(--accent-link)]">
+                Cookie Policy
+              </Link>
+            </p>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={acceptAllCookies}
+                className="min-h-[40px] flex-1 rounded-[6px] bg-[var(--accent-btn)] px-3 text-xs font-medium text-[var(--accent-btn-text)] transition-colors duration-150 hover:bg-[var(--accent-btn-hover)] sm:flex-initial"
+              >
+                Accept All
+              </button>
+              <button
+                type="button"
+                onClick={acceptEssentialOnly}
+                className="min-h-[40px] flex-1 rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)] sm:flex-initial"
+              >
+                Essential Only
+              </button>
             </div>
           </div>
         </aside>
       )}
 
-      {/* Thumb-First Bottom Navigation Dock (Max 5 Touch Slots) */}
+      {/* Flush Docked Mobile Bottom Navigation (44px Touch Targets & 8px Active Tiles) */}
       <nav
         aria-label="Primary Mobile Navigation"
-        className="no-print fixed bottom-2.5 left-3 right-3 z-50 mx-auto max-w-[540px]"
+        className="no-print mobile-bottom-dock fixed bottom-0 left-0 right-0 z-50"
       >
-        <div className="mobile-bottom-dock grid grid-cols-5 items-center rounded-2xl p-1">
+        <div className="mx-auto grid max-w-[760px] grid-cols-5 items-center gap-1 px-2 py-1.5">
           {DOCK_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =
@@ -219,13 +222,13 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setDrawerOpen(false)}
-                className={`mobile-touch-target flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors ${
+                className={`mobile-touch-target flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-medium leading-none transition-colors duration-150 ${
                   active
-                    ? "bg-[var(--accent-soft-bg)] text-[var(--accent-secondary)]"
+                    ? "bg-[var(--accent-soft-bg)] text-[var(--accent-link)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <Icon size={20} weight={active ? "fill" : "regular"} />
+                <Icon size={18} />
                 <span className="truncate">{item.label}</span>
               </Link>
             );
@@ -236,40 +239,40 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
             onClick={() => setDrawerOpen((prev) => !prev)}
             aria-expanded={drawerOpen}
             aria-label="Open more sections drawer"
-            className={`mobile-touch-target flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors ${
+            className={`mobile-touch-target flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-medium leading-none transition-colors duration-150 ${
               drawerOpen
-                ? "bg-[var(--accent-soft-bg)] text-[var(--accent-secondary)]"
+                ? "bg-[var(--accent-soft-bg)] text-[var(--accent-link)]"
                 : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
-            {drawerOpen ? <Icons.X size={20} /> : <Icons.List size={20} />}
+            {drawerOpen ? <Icons.X size={18} /> : <Icons.List size={18} />}
             <span>More</span>
           </button>
         </div>
       </nav>
 
-      {/* Full Mobile Navigation Drawer Sheet */}
+      {/* Crisp 12px Mobile Navigation Drawer Sheet */}
       {drawerOpen && (
         <div
-          className="no-print fixed inset-0 z-[60] flex flex-col justify-end bg-black/70 backdrop-blur-sm"
+          className="no-print fixed inset-0 z-[60] flex flex-col justify-end bg-black/50 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-label="Additional portfolio sections"
           onClick={() => setDrawerOpen(false)}
         >
           <div
-            className="mx-auto w-full max-w-[600px] rounded-t-3xl border-t border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 pb-8 shadow-2xl"
+            className="mx-auto w-full max-w-[600px] rounded-t-[12px] border-t border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 pb-8 shadow-[var(--shadow-float)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-display text-base font-semibold text-[var(--text-primary)]">
-                Explore Sections
+              <span className="font-display text-base font-medium text-[var(--text-primary)]">
+                Explore sections
               </span>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close drawer"
-                className="mobile-touch-target inline-flex items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--text-muted)]"
+                className="mobile-touch-target inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               >
                 <Icons.X size={18} />
               </button>
@@ -283,10 +286,10 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     onClick={() => setDrawerOpen(false)}
-                    className="surface-recessed flex flex-col gap-1 rounded-2xl p-3.5 transition-colors hover:border-[var(--accent-soft-border)]"
+                    className="flex flex-col gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 transition-colors duration-150 hover:border-[var(--border-strong)]"
                   >
-                    <Icon size={18} className="text-[var(--accent-primary)]" />
-                    <span className="text-sm font-semibold text-[var(--text-primary)]">
+                    <Icon size={18} className="text-[var(--text-secondary)]" />
+                    <span className="text-sm font-medium text-[var(--text-primary)]">
                       {item.label}
                     </span>
                     <span className="text-xs text-[var(--text-muted)]">{item.sub}</span>
@@ -302,16 +305,16 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                   setDrawerOpen(false);
                   setTerminalOpen(true);
                 }}
-                className="mobile-touch-target flex items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-recessed)] px-4 text-xs font-semibold text-[var(--text-primary)]"
+                className="mobile-touch-target flex items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
               >
-                <Icons.TerminalWindow size={16} className="text-[var(--accent-primary)]" />
+                <Icons.TerminalWindow size={16} className="text-[var(--text-secondary)]" />
                 <span>Open Terminal</span>
               </button>
 
               <a
                 href="/Resume_Ezhilarasan_M.pdf"
                 download="Resume_Ezhilarasan_M.pdf"
-                className="mobile-touch-target flex items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-4 text-xs font-semibold text-[var(--accent-btn-text)]"
+                className="mobile-touch-target flex items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-4 text-xs font-medium text-[var(--accent-btn-text)] transition-colors duration-150 hover:bg-[var(--accent-btn-hover)]"
               >
                 <Icons.DownloadSimple size={16} />
                 <span>Resume PDF</span>

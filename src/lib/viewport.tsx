@@ -54,7 +54,7 @@ const INITIAL_BUNDLE: PortfolioBundle = {
   source: "seed",
 };
 
-const THEME_STORAGE_KEY = "ezhil-theme-mode";
+const THEME_STORAGE_KEY = "ezhil-v21-theme";
 const COOKIE_STORAGE_KEY = "ezhil-cookie-consent";
 
 const AppRuntimeContext = createContext<AppRuntimeContextValue | null>(null);
@@ -93,12 +93,12 @@ export function ViewportProvider({ children }: { children: React.ReactNode }) {
     subscribeStorage,
     () => {
       try {
-        return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+        return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
       } catch {
-        return "dark";
+        return "light";
       }
     },
-    () => "dark"
+    () => "light"
   );
   const theme = themeOverride ?? storedTheme;
 
