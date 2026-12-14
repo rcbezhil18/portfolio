@@ -1,36 +1,43 @@
 import type { MetadataRoute } from "next";
-import { PROJECTS_SEED } from "@/data/portfolio-seed";
+import { CURATED_BLOGS, CURATED_PROJECTS } from "@/data/curated-v1-seed";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://ezhil.tech";
-  const lastModified = new Date("2026-12-13");
+  const lastModified = new Date("2026-12-14");
 
-  const staticRoutes = [
+  const staticPages = [
     "",
+    "/about",
     "/projects",
     "/skills",
-    "/experience",
     "/certifications",
+    "/education",
     "/resume",
+    "/blog",
+    "/gallery",
     "/contact",
-    "/privacy",
-    "/terms",
-    "/cookies",
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified,
     changeFrequency: "weekly" as const,
-    priority: route === "" ? 1.0 : route.startsWith("/p") ? 0.85 : 0.8,
+    priority: route === "" ? 1.0 : 0.8,
   }));
 
-  const projectRoutes = PROJECTS_SEED.map((project) => ({
-    url: `${baseUrl}/projects/${project.id}`,
+  const projectPages = CURATED_PROJECTS.map((p) => ({
+    url: `${baseUrl}/projects/${p.id}`,
     lastModified,
     changeFrequency: "monthly" as const,
-    priority: project.featured ? 0.9 : 0.75,
+    priority: 0.7,
   }));
 
-  return [...staticRoutes, ...projectRoutes];
+  const blogPages = CURATED_BLOGS.map((b) => ({
+    url: `${baseUrl}/blog/${b.slug}`,
+    lastModified,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  return [...staticPages, ...projectPages, ...blogPages];
 }

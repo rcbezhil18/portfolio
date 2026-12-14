@@ -1,33 +1,17 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model (Portfolio 2.0 — Cloud Firestore)
+// Assumed Data Model (Cosmic Portfolio + Firebase Spark)
 // ===============================================================
 //
-// Collection: profile/{docId} (Primary Document: main)
-//   Public read; Admin create/update/delete only.
+// Collection: bio/{docId} (Primary Document: main)
+//   Public read; Admin (verified allowlisted email) create/update/delete only.
 //   Fields:
 //     - id: string (required, 1..80, slug ^[a-z0-9-]+$, == docId)
-//     - name: string (required, 2..100)
-//     - registerNumber: string (required, 2..40)
-//     - programme: string (required, 2..120)
-//     - department: string (required, 2..120)
-//     - institution: string (required, 2..180)
-//     - studyPeriod: string (required, 2..60)
-//     - cgpa: string (required, 1..20)
-//     - location: string (required, 2..120)
-//     - emailPrimary: string (required, email <= 160)
-//     - emailAcademic: string (required, email <= 160)
-//     - phone: string (required, 5..24, ^[+0-9\s()-]+$)
-//     - githubUrl: string (required, http/https URL <= 300)
-//     - linkedinUrl: string (required, http/https URL <= 300)
-//     - ieeeMemberId: string (required, 2..40)
-//     - availabilityBadge: string (required, 2..120)
-//     - headline: string (required, 5..200)
-//     - subheadline: string (required, 5..300)
-//     - bio: string (required, 10..2000)
-//     - careerObjective: string (required, 10..2000)
-//     - lastUpdated: string (required, 4..60)
+//     - name: string (optional, 2..100)
+//     - objective: string (required, 10..2000)
+//     - biography: string (required, 10..4000)
+//     - gpaValue: string (required, 1..20)
 //     - updatedAt: string (optional, ISO 8601 <= 64)
 //
 // Collection: projects/{projectId}
@@ -35,29 +19,26 @@ rules_version = '2';
 //   Fields:
 //     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == projectId)
 //     - title: string (required, 2..160)
-//     - subtitle: string (required, 2..200)
-//     - track: string (required, enum: industry | major-hackathon | academic-foundation)
 //     - category: string (required, 2..80)
-//     - period: string (required, 2..80)
-//     - organization: string (required, 2..160)
-//     - badge: string (optional, 0..80)
-//     - featured: bool (required)
-//     - sortOrder: int (required, 0..9999)
-//     - tags: list<string> (required, 1..12 items, non-empty strings)
-//     - techStack: list<string> (required, 1..20 items, non-empty strings)
-//     - description: string (required, 10..2000)
+//     - tags: list<string> (required, 1..15 items, non-empty strings, <= 600 total chars)
+//     - image: string (required, '' or /path or http(s) URL <= 500)
+//     - gallery: list<string> (required, 0..12 items, each '' or /path or http(s) URL <= 500)
+//     - videoUrl: string (optional, '' or /path or http(s) URL <= 500)
+//     - description: string (required, 10..2500)
 //     - problem: string (required, 5..1500)
 //     - solution: string (required, 5..1500)
 //     - architecture: string (required, 5..1500)
-//     - features: list<string> (required, 0..15 items, non-empty strings)
-//     - outcomes: list<string> (required, 0..15 items, non-empty strings)
-//     - sdgs: list<string> (required, 0..8 items, non-empty strings)
-//     - liveUrl: string (optional, http(s) URL or /path <= 500)
-//     - githubUrl: string (optional, http(s) URL or /path <= 500)
-//     - previewImage: string (required, http(s) URL or /path <= 500)
-//     - evidenceImage: string (optional, http(s) URL or /path <= 500)
+//     - features: list<string> (required, 0..20 items, non-empty strings, <= 4800 total chars)
+//     - techStack: list<string> (required, 1..20 items, non-empty strings, <= 1200 total chars)
+//     - challenges: string (required, 0..1500)
+//     - learningOutcomes: list<string> (required, 0..15 items, non-empty strings, <= 3600 total chars)
+//     - githubUrl: string (required, '' or /path or http(s) URL <= 500)
+//     - liveUrl: string (required, '' or /path or http(s) URL <= 500)
+//     - futureScope: string (required, 0..1500)
 //     - databaseSchema: string (optional, 0..1500)
 //     - flowDiagram: string (optional, 0..1000)
+//     - timeline: string (required, 2..80)
+//     - sortOrder: int (optional, 0..9999)
 //     - createdAt: string (optional, ISO 8601 <= 64)
 //     - updatedAt: string (optional, ISO 8601 <= 64)
 //
@@ -66,87 +47,82 @@ rules_version = '2';
 //   Fields:
 //     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == skillId)
 //     - name: string (required, 1..100)
-//     - category: string (required, enum: languages | frontend-3d | backend-cloud | applied-ai | security-qa)
-//     - categoryLabel: string (required, 2..80)
-//     - proficiency: int (required, 1..100)
-//     - levelLabel: string (required, 2..40)
+//     - level: int (required, 1..100)
+//     - status: string (required, 1..60)
 //     - years: string (required, 1..40)
-//     - sortOrder: int (required, 0..9999)
+//     - category: string (required, 2..80)
+//     - sortOrder: int (optional, 0..9999)
 //     - createdAt: string (optional, ISO 8601 <= 64)
 //     - updatedAt: string (optional, ISO 8601 <= 64)
 //
-// Collection: certifications/{certId}
+// Collection: education/{eduId}
+//   Public read; Admin create/update/delete only.
+//   Fields:
+//     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == eduId)
+//     - degree: string (required, 2..180)
+//     - institution: string (required, 2..180)
+//     - location: string (required, 2..120)
+//     - duration: string (required, 2..80)
+//     - score: string (required, 1..40)
+//     - scoreLabel: string (required, 1..60)
+//     - coursework: string (required, 0..800)
+//     - achievements: string (required, 0..800)
+//     - sortOrder: int (optional, 0..9999)
+//     - createdAt: string (optional, ISO 8601 <= 64)
+//     - updatedAt: string (optional, ISO 8601 <= 64)
+//
+// Collection: certificates/{certId}
 //   Public read; Admin create/update/delete only.
 //   Fields:
 //     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == certId)
-//     - sNo: int (required, 1..9999)
 //     - title: string (required, 2..180)
 //     - issuer: string (required, 2..120)
-//     - period: string (required, 2..60)
-//     - duration: string (required, 1..60)
+//     - date: string (required, 2..60)
+//     - credentialId: string (required, 1..120)
+//     - downloadUrl: string (required, '' or /path or http(s) URL <= 500)
+//     - previewUrl: string (required, '' or /path or http(s) URL <= 500)
+//     - verifyUrl: string (optional, '' or /path or http(s) URL <= 500)
 //     - scoreOrLevel: string (optional, 0..80)
-//     - group: string (required, enum: nptel-swayam | cloud-ai | dev-dsa | enterprise-automation | workshop | membership)
-//     - sdgs: list<string> (required, 0..8 items, non-empty strings)
-//     - justification: string (required, 5..500)
-//     - credentialUrl: string (optional, http(s) URL or /path <= 500)
-//     - previewImage: string (optional, http(s) URL or /path <= 500)
-//     - pdfUrl: string (optional, http(s) URL or /path <= 500)
-//     - sortOrder: int (required, 0..9999)
+//     - sortOrder: int (optional, 0..9999)
 //     - createdAt: string (optional, ISO 8601 <= 64)
 //     - updatedAt: string (optional, ISO 8601 <= 64)
 //
-// Collection: experience/{expId}
+// Collection: gallery/{itemId}
 //   Public read; Admin create/update/delete only.
 //   Fields:
-//     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == expId)
-//     - type: string (required, enum: internship | education | hackathon | competition | leadership | peer-teaching | paper)
-//     - title: string (required, 2..180)
-//     - organization: string (required, 2..180)
-//     - location: string (required, 2..120)
-//     - period: string (required, 2..80)
-//     - highlight: string (optional, 0..120)
-//     - description: string (required, 10..1500)
-//     - skills: list<string> (required, 0..20 items, non-empty strings)
-//     - sdgs: list<string> (required, 0..8 items, non-empty strings)
-//     - evidenceImage: string (optional, http(s) URL or /path <= 500)
-//     - liveUrl: string (optional, http(s) URL or /path <= 500)
-//     - sortOrder: int (required, 0..9999)
+//     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == itemId)
+//     - title: string (required, 2..160)
+//     - category: string (required, enum: project | certificate | achievement)
+//     - imageUrl: string (required, '' or /path or http(s) URL <= 500)
+//     - sortOrder: int (optional, 0..9999)
 //     - createdAt: string (optional, ISO 8601 <= 64)
 //     - updatedAt: string (optional, ISO 8601 <= 64)
 //
-// Collection: competitive/{metricId}
+// Collection: blogs/{slug}
 //   Public read; Admin create/update/delete only.
 //   Fields:
-//     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == metricId)
-//     - platform: string (required, 2..120)
-//     - headlineValue: string (required, 1..40)
-//     - headlineLabel: string (required, 2..80)
-//     - percentileOrBadge: string (required, 2..80)
-//     - profileUrl: string (optional, http(s) URL or /path <= 500)
-//     - breakdown: list<map{label: string 1..40, value: string 1..40}> (required, 1..8 items)
-//     - sortOrder: int (required, 0..9999)
+//     - slug: string (required, 2..120, slug ^[a-z0-9-]+$, == doc slug)
+//     - title: string (required, 2..200)
+//     - excerpt: string (required, 10..800)
+//     - content: string (required, 20..20000)
+//     - category: string (required, 2..80)
+//     - date: string (required, 2..60)
+//     - readTime: string (required, 2..40)
+//     - tags: list<string> (required, 1..12 items, each string 1..40)
 //     - updatedAt: string (optional, ISO 8601 <= 64)
 //
 // Collection: enquiries/{enquiryId} (Strictly Private PII Intake)
-//   Public create (validated, dpdpConsent == true, status == 'new');
-//   Admin read/update/delete only; admin updates restricted to status + updatedAt.
+//   Public create (strictly schema-validated);
+//   Admin read/update/delete only (update validates schema & preserves id/createdAt).
 //   Fields:
-//     - id: string (optional, 2..100, == enquiryId)
+//     - id: string (optional, 2..100, ^[a-zA-Z0-9_-]+$, == enquiryId)
 //     - name: string (required, 2..80)
-//     - email: string (required, email <= 160)
-//     - subject: string (required, 3..140)
-//     - phone: string (optional, '' or 5..24 phone format)
-//     - message: string (required, 10..3000)
-//     - preferredMethod: string (optional, enum: email | whatsapp | phone)
-//     - dpdpConsent: bool (required, must be true)
-//     - company: string (optional, 0..120)
-//     - source: string (optional, 0..80)
-//     - utmSource: string (optional, 0..80)
-//     - utmMedium: string (optional, 0..80)
-//     - utmCampaign: string (optional, 0..80)
-//     - status: string (required, 'new' on create; 'new' | 'reviewed' | 'archived' on admin update)
+//     - email: string (required, valid email 5..160)
+//     - subject: string (required, 2..140)
+//     - phone: string (optional, '' or 5..24 phone format ^[+0-9\s()-]{5,24}$)
+//     - message: string (required, 5..2000)
+//     - method: string (required, enum: email | whatsapp | phone)
 //     - createdAt: string (required, ISO 8601 <= 64, immutable)
-//     - updatedAt: string (optional on create, required on update, ISO 8601 <= 64)
 //
 // ===============================================================
 
@@ -157,12 +133,12 @@ service cloud.firestore {
     // Helper Functions
     // ===============================================================
 
-    function isSignedIn() {
+    function isAuthenticated() {
       return request.auth != null;
     }
 
     function isAdmin() {
-      return isSignedIn()
+      return isAuthenticated()
         && 'email_verified' in request.auth.token
         && request.auth.token.email_verified == true
         && 'email' in request.auth.token
@@ -182,6 +158,10 @@ service cloud.firestore {
       return request.resource.data.keys().hasOnly(fields);
     }
 
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
     function validString(val, minLen, maxLen) {
       return val is string && val.size() >= minLen && val.size() <= maxLen;
     }
@@ -198,11 +178,6 @@ service cloud.firestore {
     function isValidEmail(val) {
       return validString(val, 5, 160)
         && val.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
-    }
-
-    function isValidHttpUrl(val, maxLen) {
-      return validString(val, 10, maxLen)
-        && val.matches('^https?://[^\\s/$.?#][^\\s]*$');
     }
 
     function isValidUrlOrPath(val) {
@@ -234,6 +209,11 @@ service cloud.firestore {
       return val is int && val >= minVal && val <= maxVal;
     }
 
+    function validOptionalIntRange(field, minVal, maxVal) {
+      return !(field in request.resource.data)
+        || validIntRange(request.resource.data[field], minVal, maxVal);
+    }
+
     function isValidPhone(val) {
       return val is string
         && (
@@ -247,390 +227,354 @@ service cloud.firestore {
         || isValidPhone(request.resource.data[field]);
     }
 
-    // List item type and size checks (prevents non-string injection & 1MB DoS)
-    function isStrAt(arr, idx) {
-      return idx >= arr.size() || arr[idx] is string;
+    // List validation helpers (type-checked elements, bounded size & char limits)
+    function allStringItems15(arr) {
+      let n = arr.size();
+      return (n <= 0 || arr[0] is string)
+        && (n <= 1 || arr[1] is string)
+        && (n <= 2 || arr[2] is string)
+        && (n <= 3 || arr[3] is string)
+        && (n <= 4 || arr[4] is string)
+        && (n <= 5 || arr[5] is string)
+        && (n <= 6 || arr[6] is string)
+        && (n <= 7 || arr[7] is string)
+        && (n <= 8 || arr[8] is string)
+        && (n <= 9 || arr[9] is string)
+        && (n <= 10 || arr[10] is string)
+        && (n <= 11 || arr[11] is string)
+        && (n <= 12 || arr[12] is string)
+        && (n <= 13 || arr[13] is string)
+        && (n <= 14 || arr[14] is string);
     }
 
-    function allStringsUpTo8(arr) {
-      return isStrAt(arr, 0) && isStrAt(arr, 1) && isStrAt(arr, 2) && isStrAt(arr, 3)
-        && isStrAt(arr, 4) && isStrAt(arr, 5) && isStrAt(arr, 6) && isStrAt(arr, 7);
+    function allStringItems20(arr) {
+      let n = arr.size();
+      return allStringItems15(arr)
+        && (n <= 15 || arr[15] is string)
+        && (n <= 16 || arr[16] is string)
+        && (n <= 17 || arr[17] is string)
+        && (n <= 18 || arr[18] is string)
+        && (n <= 19 || arr[19] is string);
     }
 
-    function allStringsUpTo12(arr) {
-      return allStringsUpTo8(arr)
-        && isStrAt(arr, 8) && isStrAt(arr, 9) && isStrAt(arr, 10) && isStrAt(arr, 11);
-    }
-
-    function allStringsUpTo15(arr) {
-      return allStringsUpTo12(arr)
-        && isStrAt(arr, 12) && isStrAt(arr, 13) && isStrAt(arr, 14);
-    }
-
-    function allStringsUpTo20(arr) {
-      return allStringsUpTo15(arr)
-        && isStrAt(arr, 15) && isStrAt(arr, 16) && isStrAt(arr, 17) && isStrAt(arr, 18) && isStrAt(arr, 19);
-    }
-
-    function validStringList8(arr, minItems, maxItems, maxTotalChars) {
+    function validNonEmptyStringList15(arr, minItems, maxItems, maxTotalChars) {
       return arr is list
         && arr.size() >= minItems
         && arr.size() <= maxItems
         && !('' in arr)
-        && allStringsUpTo8(arr)
+        && allStringItems15(arr)
         && (arr.size() == 0 || arr.join('').size() <= maxTotalChars);
     }
 
-    function validStringList12(arr, minItems, maxItems, maxTotalChars) {
+    function validNonEmptyStringList20(arr, minItems, maxItems, maxTotalChars) {
       return arr is list
         && arr.size() >= minItems
         && arr.size() <= maxItems
         && !('' in arr)
-        && allStringsUpTo12(arr)
+        && allStringItems20(arr)
         && (arr.size() == 0 || arr.join('').size() <= maxTotalChars);
     }
 
-    function validStringList15(arr, minItems, maxItems, maxTotalChars) {
+    function allUrlOrPathItems12(arr) {
+      let n = arr.size();
+      return (n <= 0 || isValidUrlOrPath(arr[0]))
+        && (n <= 1 || isValidUrlOrPath(arr[1]))
+        && (n <= 2 || isValidUrlOrPath(arr[2]))
+        && (n <= 3 || isValidUrlOrPath(arr[3]))
+        && (n <= 4 || isValidUrlOrPath(arr[4]))
+        && (n <= 5 || isValidUrlOrPath(arr[5]))
+        && (n <= 6 || isValidUrlOrPath(arr[6]))
+        && (n <= 7 || isValidUrlOrPath(arr[7]))
+        && (n <= 8 || isValidUrlOrPath(arr[8]))
+        && (n <= 9 || isValidUrlOrPath(arr[9]))
+        && (n <= 10 || isValidUrlOrPath(arr[10]))
+        && (n <= 11 || isValidUrlOrPath(arr[11]));
+    }
+
+    function validUrlOrPathList12(arr, maxItems) {
+      return arr is list
+        && arr.size() <= maxItems
+        && allUrlOrPathItems12(arr);
+    }
+
+    function allExactStringItems12(arr, minItemLen, maxItemLen) {
+      let n = arr.size();
+      return (n <= 0 || validString(arr[0], minItemLen, maxItemLen))
+        && (n <= 1 || validString(arr[1], minItemLen, maxItemLen))
+        && (n <= 2 || validString(arr[2], minItemLen, maxItemLen))
+        && (n <= 3 || validString(arr[3], minItemLen, maxItemLen))
+        && (n <= 4 || validString(arr[4], minItemLen, maxItemLen))
+        && (n <= 5 || validString(arr[5], minItemLen, maxItemLen))
+        && (n <= 6 || validString(arr[6], minItemLen, maxItemLen))
+        && (n <= 7 || validString(arr[7], minItemLen, maxItemLen))
+        && (n <= 8 || validString(arr[8], minItemLen, maxItemLen))
+        && (n <= 9 || validString(arr[9], minItemLen, maxItemLen))
+        && (n <= 10 || validString(arr[10], minItemLen, maxItemLen))
+        && (n <= 11 || validString(arr[11], minItemLen, maxItemLen));
+    }
+
+    function validExactStringList12(arr, minItems, maxItems, minItemLen, maxItemLen) {
       return arr is list
         && arr.size() >= minItems
         && arr.size() <= maxItems
-        && !('' in arr)
-        && allStringsUpTo15(arr)
-        && (arr.size() == 0 || arr.join('').size() <= maxTotalChars);
-    }
-
-    function validStringList20(arr, minItems, maxItems, maxTotalChars) {
-      return arr is list
-        && arr.size() >= minItems
-        && arr.size() <= maxItems
-        && !('' in arr)
-        && allStringsUpTo20(arr)
-        && (arr.size() == 0 || arr.join('').size() <= maxTotalChars);
-    }
-
-    function validBreakdownItemAt(arr, idx) {
-      return idx >= arr.size()
-        || (
-          arr[idx] is map
-          && arr[idx].keys().hasOnly(['label', 'value'])
-          && arr[idx].keys().hasAll(['label', 'value'])
-          && validString(arr[idx].label, 1, 40)
-          && validString(arr[idx].value, 1, 40)
-        );
-    }
-
-    function validBreakdownList(arr) {
-      return arr is list
-        && arr.size() >= 1
-        && arr.size() <= 8
-        && validBreakdownItemAt(arr, 0)
-        && validBreakdownItemAt(arr, 1)
-        && validBreakdownItemAt(arr, 2)
-        && validBreakdownItemAt(arr, 3)
-        && validBreakdownItemAt(arr, 4)
-        && validBreakdownItemAt(arr, 5)
-        && validBreakdownItemAt(arr, 6)
-        && validBreakdownItemAt(arr, 7);
+        && allExactStringItems12(arr, minItemLen, maxItemLen);
     }
 
     // ===============================================================
-    // Domain Validators
+    // Domain Validators (Called in BOTH create and update rules)
     // ===============================================================
 
-    function validProfile(docId) {
+    function isValidBio(docId) {
       let d = request.resource.data;
       return isValidSlug(docId, 1, 80)
         && hasOnlyAllowedFields([
-          'id', 'name', 'registerNumber', 'programme', 'department',
-          'institution', 'studyPeriod', 'cgpa', 'location',
-          'emailPrimary', 'emailAcademic', 'phone', 'githubUrl', 'linkedinUrl',
-          'ieeeMemberId', 'availabilityBadge', 'headline', 'subheadline',
-          'bio', 'careerObjective', 'lastUpdated', 'updatedAt'
+          'id', 'name', 'objective', 'biography', 'gpaValue', 'updatedAt'
         ])
         && hasRequiredFields([
-          'id', 'name', 'registerNumber', 'programme', 'department',
-          'institution', 'studyPeriod', 'cgpa', 'location',
-          'emailPrimary', 'emailAcademic', 'phone', 'githubUrl', 'linkedinUrl',
-          'ieeeMemberId', 'availabilityBadge', 'headline', 'subheadline',
-          'bio', 'careerObjective', 'lastUpdated'
+          'id', 'objective', 'biography', 'gpaValue'
         ])
         && d.id is string && d.id == docId
-        && validString(d.name, 2, 100)
-        && validString(d.registerNumber, 2, 40)
-        && validString(d.programme, 2, 120)
-        && validString(d.department, 2, 120)
-        && validString(d.institution, 2, 180)
-        && validString(d.studyPeriod, 2, 60)
-        && validString(d.cgpa, 1, 20)
-        && validString(d.location, 2, 120)
-        && isValidEmail(d.emailPrimary)
-        && isValidEmail(d.emailAcademic)
-        && validString(d.phone, 5, 24) && d.phone.matches('^[+0-9\\s()-]+$')
-        && isValidHttpUrl(d.githubUrl, 300)
-        && isValidHttpUrl(d.linkedinUrl, 300)
-        && validString(d.ieeeMemberId, 2, 40)
-        && validString(d.availabilityBadge, 2, 120)
-        && validString(d.headline, 5, 200)
-        && validString(d.subheadline, 5, 300)
-        && validString(d.bio, 10, 2000)
-        && validString(d.careerObjective, 10, 2000)
-        && validString(d.lastUpdated, 4, 60)
+        && validOptionalString('name', 2, 100)
+        && validString(d.objective, 10, 2000)
+        && validString(d.biography, 10, 4000)
+        && validString(d.gpaValue, 1, 20)
         && validOptionalDateString('updatedAt');
     }
 
-    function validProject(projectId) {
+    function isValidProject(projectId) {
       let d = request.resource.data;
       return isValidSlug(projectId, 2, 80)
         && hasOnlyAllowedFields([
-          'id', 'title', 'subtitle', 'track', 'category', 'period', 'organization',
-          'badge', 'featured', 'sortOrder', 'tags', 'techStack',
-          'description', 'problem', 'solution', 'architecture',
-          'features', 'outcomes', 'sdgs',
-          'liveUrl', 'githubUrl', 'previewImage', 'evidenceImage',
-          'databaseSchema', 'flowDiagram', 'createdAt', 'updatedAt'
+          'id', 'title', 'category', 'tags', 'image', 'gallery', 'videoUrl',
+          'description', 'problem', 'solution', 'architecture', 'features',
+          'techStack', 'challenges', 'learningOutcomes', 'githubUrl', 'liveUrl',
+          'futureScope', 'databaseSchema', 'flowDiagram', 'timeline',
+          'sortOrder', 'createdAt', 'updatedAt'
         ])
         && hasRequiredFields([
-          'id', 'title', 'subtitle', 'track', 'category', 'period', 'organization',
-          'featured', 'sortOrder', 'tags', 'techStack',
-          'description', 'problem', 'solution', 'architecture',
-          'features', 'outcomes', 'sdgs', 'previewImage'
+          'id', 'title', 'category', 'tags', 'image', 'gallery',
+          'description', 'problem', 'solution', 'architecture', 'features',
+          'techStack', 'challenges', 'learningOutcomes', 'githubUrl', 'liveUrl',
+          'futureScope', 'timeline'
         ])
         && d.id is string && d.id == projectId
         && validString(d.title, 2, 160)
-        && validString(d.subtitle, 2, 200)
-        && d.track is string
-        && d.track in ['industry', 'major-hackathon', 'academic-foundation']
         && validString(d.category, 2, 80)
-        && validString(d.period, 2, 80)
-        && validString(d.organization, 2, 160)
-        && validOptionalString('badge', 0, 80)
-        && d.featured is bool
-        && validIntRange(d.sortOrder, 0, 9999)
-        && validStringList12(d.tags, 1, 12, 480)
-        && validStringList20(d.techStack, 1, 20, 1200)
-        && validString(d.description, 10, 2000)
+        && validNonEmptyStringList15(d.tags, 1, 15, 600)
+        && isValidUrlOrPath(d.image)
+        && validUrlOrPathList12(d.gallery, 12)
+        && validOptionalUrlOrPath('videoUrl')
+        && validString(d.description, 10, 2500)
         && validString(d.problem, 5, 1500)
         && validString(d.solution, 5, 1500)
         && validString(d.architecture, 5, 1500)
-        && validStringList15(d.features, 0, 15, 3600)
-        && validStringList15(d.outcomes, 0, 15, 3600)
-        && validStringList8(d.sdgs, 0, 8, 192)
-        && validOptionalUrlOrPath('liveUrl')
-        && validOptionalUrlOrPath('githubUrl')
-        && isValidUrlOrPath(d.previewImage)
-        && validOptionalUrlOrPath('evidenceImage')
+        && validNonEmptyStringList20(d.features, 0, 20, 4800)
+        && validNonEmptyStringList20(d.techStack, 1, 20, 1200)
+        && validString(d.challenges, 0, 1500)
+        && validNonEmptyStringList15(d.learningOutcomes, 0, 15, 3600)
+        && isValidUrlOrPath(d.githubUrl)
+        && isValidUrlOrPath(d.liveUrl)
+        && validString(d.futureScope, 0, 1500)
         && validOptionalString('databaseSchema', 0, 1500)
         && validOptionalString('flowDiagram', 0, 1000)
+        && validString(d.timeline, 2, 80)
+        && validOptionalIntRange('sortOrder', 0, 9999)
         && validOptionalDateString('createdAt')
         && validOptionalDateString('updatedAt');
     }
 
-    function validSkill(skillId) {
+    function isValidSkill(skillId) {
       let d = request.resource.data;
       return isValidSlug(skillId, 2, 80)
         && hasOnlyAllowedFields([
-          'id', 'name', 'category', 'categoryLabel', 'proficiency',
-          'levelLabel', 'years', 'sortOrder', 'createdAt', 'updatedAt'
+          'id', 'name', 'level', 'status', 'years', 'category',
+          'sortOrder', 'createdAt', 'updatedAt'
         ])
         && hasRequiredFields([
-          'id', 'name', 'category', 'categoryLabel', 'proficiency',
-          'levelLabel', 'years', 'sortOrder'
+          'id', 'name', 'level', 'status', 'years', 'category'
         ])
         && d.id is string && d.id == skillId
         && validString(d.name, 1, 100)
-        && d.category is string
-        && d.category in ['languages', 'frontend-3d', 'backend-cloud', 'applied-ai', 'security-qa']
-        && validString(d.categoryLabel, 2, 80)
-        && validIntRange(d.proficiency, 1, 100)
-        && validString(d.levelLabel, 2, 40)
+        && validIntRange(d.level, 1, 100)
+        && validString(d.status, 1, 60)
         && validString(d.years, 1, 40)
-        && validIntRange(d.sortOrder, 0, 9999)
+        && validString(d.category, 2, 80)
+        && validOptionalIntRange('sortOrder', 0, 9999)
         && validOptionalDateString('createdAt')
         && validOptionalDateString('updatedAt');
     }
 
-    function validCertification(certId) {
+    function isValidEducation(eduId) {
+      let d = request.resource.data;
+      return isValidSlug(eduId, 2, 80)
+        && hasOnlyAllowedFields([
+          'id', 'degree', 'institution', 'location', 'duration',
+          'score', 'scoreLabel', 'coursework', 'achievements',
+          'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && hasRequiredFields([
+          'id', 'degree', 'institution', 'location', 'duration',
+          'score', 'scoreLabel', 'coursework', 'achievements'
+        ])
+        && d.id is string && d.id == eduId
+        && validString(d.degree, 2, 180)
+        && validString(d.institution, 2, 180)
+        && validString(d.location, 2, 120)
+        && validString(d.duration, 2, 80)
+        && validString(d.score, 1, 40)
+        && validString(d.scoreLabel, 1, 60)
+        && validString(d.coursework, 0, 800)
+        && validString(d.achievements, 0, 800)
+        && validOptionalIntRange('sortOrder', 0, 9999)
+        && validOptionalDateString('createdAt')
+        && validOptionalDateString('updatedAt');
+    }
+
+    function isValidCertificate(certId) {
       let d = request.resource.data;
       return isValidSlug(certId, 2, 80)
         && hasOnlyAllowedFields([
-          'id', 'sNo', 'title', 'issuer', 'period', 'duration', 'scoreOrLevel',
-          'group', 'sdgs', 'justification', 'credentialUrl', 'previewImage',
-          'pdfUrl', 'sortOrder', 'createdAt', 'updatedAt'
+          'id', 'title', 'issuer', 'date', 'credentialId',
+          'downloadUrl', 'previewUrl', 'verifyUrl', 'scoreOrLevel',
+          'sortOrder', 'createdAt', 'updatedAt'
         ])
         && hasRequiredFields([
-          'id', 'sNo', 'title', 'issuer', 'period', 'duration',
-          'group', 'sdgs', 'justification', 'sortOrder'
+          'id', 'title', 'issuer', 'date', 'credentialId',
+          'downloadUrl', 'previewUrl'
         ])
         && d.id is string && d.id == certId
-        && validIntRange(d.sNo, 1, 9999)
         && validString(d.title, 2, 180)
         && validString(d.issuer, 2, 120)
-        && validString(d.period, 2, 60)
-        && validString(d.duration, 1, 60)
+        && validString(d.date, 2, 60)
+        && validString(d.credentialId, 1, 120)
+        && isValidUrlOrPath(d.downloadUrl)
+        && isValidUrlOrPath(d.previewUrl)
+        && validOptionalUrlOrPath('verifyUrl')
         && validOptionalString('scoreOrLevel', 0, 80)
-        && d.group is string
-        && d.group in [
-          'nptel-swayam', 'cloud-ai', 'dev-dsa',
-          'enterprise-automation', 'workshop', 'membership'
-        ]
-        && validStringList8(d.sdgs, 0, 8, 192)
-        && validString(d.justification, 5, 500)
-        && validOptionalUrlOrPath('credentialUrl')
-        && validOptionalUrlOrPath('previewImage')
-        && validOptionalUrlOrPath('pdfUrl')
-        && validIntRange(d.sortOrder, 0, 9999)
+        && validOptionalIntRange('sortOrder', 0, 9999)
         && validOptionalDateString('createdAt')
         && validOptionalDateString('updatedAt');
     }
 
-    function validExperience(expId) {
+    function isValidGalleryItem(itemId) {
       let d = request.resource.data;
-      return isValidSlug(expId, 2, 80)
+      return isValidSlug(itemId, 2, 80)
         && hasOnlyAllowedFields([
-          'id', 'type', 'title', 'organization', 'location', 'period',
-          'highlight', 'description', 'skills', 'sdgs',
-          'evidenceImage', 'liveUrl', 'sortOrder', 'createdAt', 'updatedAt'
+          'id', 'title', 'category', 'imageUrl',
+          'sortOrder', 'createdAt', 'updatedAt'
         ])
         && hasRequiredFields([
-          'id', 'type', 'title', 'organization', 'location', 'period',
-          'description', 'skills', 'sdgs', 'sortOrder'
+          'id', 'title', 'category', 'imageUrl'
         ])
-        && d.id is string && d.id == expId
-        && d.type is string
-        && d.type in [
-          'internship', 'education', 'hackathon', 'competition',
-          'leadership', 'peer-teaching', 'paper'
-        ]
-        && validString(d.title, 2, 180)
-        && validString(d.organization, 2, 180)
-        && validString(d.location, 2, 120)
-        && validString(d.period, 2, 80)
-        && validOptionalString('highlight', 0, 120)
-        && validString(d.description, 10, 1500)
-        && validStringList20(d.skills, 0, 20, 1200)
-        && validStringList8(d.sdgs, 0, 8, 192)
-        && validOptionalUrlOrPath('evidenceImage')
-        && validOptionalUrlOrPath('liveUrl')
-        && validIntRange(d.sortOrder, 0, 9999)
+        && d.id is string && d.id == itemId
+        && validString(d.title, 2, 160)
+        && d.category is string
+        && d.category in ['project', 'certificate', 'achievement']
+        && isValidUrlOrPath(d.imageUrl)
+        && validOptionalIntRange('sortOrder', 0, 9999)
         && validOptionalDateString('createdAt')
         && validOptionalDateString('updatedAt');
     }
 
-    function validCompetitive(metricId) {
+    function isValidBlog(slug) {
       let d = request.resource.data;
-      return isValidSlug(metricId, 2, 80)
+      return isValidSlug(slug, 2, 120)
         && hasOnlyAllowedFields([
-          'id', 'platform', 'headlineValue', 'headlineLabel',
-          'percentileOrBadge', 'profileUrl', 'breakdown', 'sortOrder', 'updatedAt'
+          'slug', 'title', 'excerpt', 'content', 'category',
+          'date', 'readTime', 'tags', 'updatedAt'
         ])
         && hasRequiredFields([
-          'id', 'platform', 'headlineValue', 'headlineLabel',
-          'percentileOrBadge', 'breakdown', 'sortOrder'
+          'slug', 'title', 'excerpt', 'content', 'category',
+          'date', 'readTime', 'tags'
         ])
-        && d.id is string && d.id == metricId
-        && validString(d.platform, 2, 120)
-        && validString(d.headlineValue, 1, 40)
-        && validString(d.headlineLabel, 2, 80)
-        && validString(d.percentileOrBadge, 2, 80)
-        && validOptionalUrlOrPath('profileUrl')
-        && validBreakdownList(d.breakdown)
-        && validIntRange(d.sortOrder, 0, 9999)
+        && d.slug is string && d.slug == slug
+        && validString(d.title, 2, 200)
+        && validString(d.excerpt, 10, 800)
+        && validString(d.content, 20, 20000)
+        && validString(d.category, 2, 80)
+        && validString(d.date, 2, 60)
+        && validString(d.readTime, 2, 40)
+        && validExactStringList12(d.tags, 1, 12, 1, 40)
         && validOptionalDateString('updatedAt');
     }
 
-    function validEnquiryBase(enquiryId) {
+    function isValidEnquiry(enquiryId) {
       let d = request.resource.data;
       return validString(enquiryId, 2, 100)
         && enquiryId.matches('^[a-zA-Z0-9_-]+$')
         && hasOnlyAllowedFields([
-          'id', 'name', 'email', 'subject', 'phone', 'message',
-          'preferredMethod', 'dpdpConsent', 'company', 'source',
-          'utmSource', 'utmMedium', 'utmCampaign', 'status',
-          'createdAt', 'updatedAt'
+          'id', 'name', 'email', 'subject', 'phone',
+          'message', 'method', 'createdAt'
         ])
         && hasRequiredFields([
-          'name', 'email', 'subject', 'message',
-          'dpdpConsent', 'status', 'createdAt'
+          'name', 'email', 'subject', 'message', 'method', 'createdAt'
         ])
-        && (!('id' in d) || (d.id is string && d.id == enquiryId))
+        && (
+          !('id' in d)
+          || (validString(d.id, 2, 100) && d.id.matches('^[a-zA-Z0-9_-]+$') && d.id == enquiryId)
+        )
         && validString(d.name, 2, 80)
         && isValidEmail(d.email)
-        && validString(d.subject, 3, 140)
+        && validString(d.subject, 2, 140)
         && validOptionalPhone('phone')
-        && validString(d.message, 10, 3000)
-        && (
-          !('preferredMethod' in d)
-          || (d.preferredMethod is string && d.preferredMethod in ['email', 'whatsapp', 'phone'])
-        )
-        && d.dpdpConsent is bool && d.dpdpConsent == true
-        && validOptionalString('company', 0, 120)
-        && validOptionalString('source', 0, 80)
-        && validOptionalString('utmSource', 0, 80)
-        && validOptionalString('utmMedium', 0, 80)
-        && validOptionalString('utmCampaign', 0, 80)
-        && isValidDateString(d.createdAt)
-        && validOptionalDateString('updatedAt');
-    }
-
-    function validEnquiryCreate(enquiryId) {
-      return validEnquiryBase(enquiryId)
-        && request.resource.data.status is string
-        && request.resource.data.status == 'new';
-    }
-
-    function validEnquiryUpdate(enquiryId) {
-      return validEnquiryBase(enquiryId)
-        && request.resource.data.status is string
-        && request.resource.data.status in ['new', 'reviewed', 'archived']
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
-        && 'updatedAt' in request.resource.data
-        && isValidDateString(request.resource.data.updatedAt);
+        && validString(d.message, 5, 2000)
+        && d.method is string
+        && d.method in ['email', 'whatsapp', 'phone']
+        && isValidDateString(d.createdAt);
     }
 
     // ===============================================================
     // Collection Rules
     // ===============================================================
 
-    match /profile/{docId} {
+    match /bio/{docId} {
       allow read: if true;
-      allow create, update: if isAdmin() && validProfile(docId);
+      allow create, update: if isAdmin() && isValidBio(docId);
       allow delete: if isAdmin();
     }
 
     match /projects/{projectId} {
       allow read: if true;
-      allow create, update: if isAdmin() && validProject(projectId);
+      allow create, update: if isAdmin() && isValidProject(projectId);
       allow delete: if isAdmin();
     }
 
     match /skills/{skillId} {
       allow read: if true;
-      allow create, update: if isAdmin() && validSkill(skillId);
+      allow create, update: if isAdmin() && isValidSkill(skillId);
       allow delete: if isAdmin();
     }
 
-    match /certifications/{certId} {
+    match /education/{eduId} {
       allow read: if true;
-      allow create, update: if isAdmin() && validCertification(certId);
+      allow create, update: if isAdmin() && isValidEducation(eduId);
       allow delete: if isAdmin();
     }
 
-    match /experience/{expId} {
+    match /certificates/{certId} {
       allow read: if true;
-      allow create, update: if isAdmin() && validExperience(expId);
+      allow create, update: if isAdmin() && isValidCertificate(certId);
       allow delete: if isAdmin();
     }
 
-    match /competitive/{metricId} {
+    match /gallery/{itemId} {
       allow read: if true;
-      allow create, update: if isAdmin() && validCompetitive(metricId);
+      allow create, update: if isAdmin() && isValidGalleryItem(itemId);
+      allow delete: if isAdmin();
+    }
+
+    match /blogs/{slug} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidBlog(slug);
       allow delete: if isAdmin();
     }
 
     match /enquiries/{enquiryId} {
+      allow create: if isValidEnquiry(enquiryId);
       allow read, delete: if isAdmin();
-      allow create: if validEnquiryCreate(enquiryId);
-      allow update: if isAdmin() && validEnquiryUpdate(enquiryId);
+      allow update: if isAdmin()
+        && isValidEnquiry(enquiryId)
+        && areImmutableFieldsUnchanged(['id', 'createdAt']);
     }
 
     // Explicit catch-all default deny

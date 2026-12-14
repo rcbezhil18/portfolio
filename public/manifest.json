@@ -1,17 +1,17 @@
 {
-  "name": "ezhil.tech | Ezhilarasan M — Full-Stack Developer",
+  "name": "ezhil.tech | Ezhilarasan M",
   "short_name": "ezhil.tech",
-  "description": "Personal developer portfolio of Ezhilarasan M — Computer Science & Engineering student building full-stack platforms and applied AI systems.",
+  "description": "Personal developer portfolio of Ezhilarasan M on ezhil.tech.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7f5f0",
-  "theme_color": "#f7f5f0",
+  "background_color": "#02040a",
+  "theme_color": "#02040a",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/photo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
     }
   ]
 }
