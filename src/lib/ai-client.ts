@@ -49,12 +49,16 @@ export interface AdminReplyDraft {
   replyDraft: string;
 }
 
+export const DEFAULT_AI_GATEWAY_URL =
+  "https://ezhil-tech-ai-gateway.ezhil-tech.workers.dev";
+
 export function getAiGatewayUrl(): string {
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
     if (host === "127.0.0.1" || host === "localhost") {
       try {
         const override = window.localStorage.getItem("ezhil_ai_gateway_override");
+        if (override === "off") return "";
         if (override && /^https?:\/\/(127\.0\.0\.1|localhost):\d+$/.test(override)) {
           return override.replace(/\/+$/, "");
         }
@@ -63,7 +67,9 @@ export function getAiGatewayUrl(): string {
       }
     }
   }
-  return (process.env.NEXT_PUBLIC_AI_GATEWAY_URL || "").trim().replace(/\/+$/, "");
+  const configured = (process.env.NEXT_PUBLIC_AI_GATEWAY_URL || DEFAULT_AI_GATEWAY_URL).trim();
+  if (!configured || configured === "off" || configured === "disabled") return "";
+  return configured.replace(/\/+$/, "");
 }
 
 export function isAiGatewayConfigured(): boolean {

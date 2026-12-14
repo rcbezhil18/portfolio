@@ -239,14 +239,27 @@ async function callGeminiStructured<T>(
 
     if (!res.ok) {
       const errSnippet = await res.text().catch(() => "");
-      console.error(`[ai-gateway] upstream ${res.status}: ${errSnippet.slice(0, 200)}`);
+      console.error(
+        JSON.stringify({
+          level: "error",
+          event: "gemini_upstream_error",
+          status: res.status,
+          snippet: errSnippet.slice(0, 200),
+        })
+      );
       throw new Error(`Upstream Gemini status ${res.status}`);
     }
 
     const data = (await res.json()) as InteractionResponse;
     const rawText = extractModelText(data);
     if (!rawText) {
-      console.error(`[ai-gateway] empty model response steps=${JSON.stringify(data.steps || []).slice(0, 200)}`);
+      console.error(
+        JSON.stringify({
+          level: "error",
+          event: "gemini_empty_output",
+          steps: (data.steps || []).map((s) => s?.type),
+        })
+      );
       throw new Error("Empty model response");
     }
     return JSON.parse(rawText) as T;
@@ -375,9 +388,18 @@ export async function handleGatewayRequest(
     return jsonResponse({ error: "Gateway API key not configured." }, 503, allowedOrigin);
   }
 
+  const contentLength = Number(request.headers.get("Content-Length") || "0");
+  if (contentLength > 65536) {
+    return jsonResponse({ error: "Payload too large (max 64KB)." }, 413, allowedOrigin);
+  }
+
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    const rawBody = await request.text();
+    if (rawBody.length > 65536) {
+      return jsonResponse({ error: "Payload too large (max 64KB)." }, 413, allowedOrigin);
+    }
+    body = JSON.parse(rawBody) as Record<string, unknown>;
   } catch {
     return jsonResponse({ error: "Invalid JSON payload." }, 400, allowedOrigin);
   }
@@ -494,7 +516,13 @@ ${portfolioContext}`,
 
       return jsonResponse({ ok: true, model: fastModel, data: result }, 200, allowedOrigin);
       } catch (err) {
-      console.error("[ai-gateway] /chat error:", err instanceof Error ? err.message : err);
+      console.error(
+        JSON.stringify({
+          level: "error",
+          event: "chat_failed",
+          message: err instanceof Error ? err.message : String(err),
+        })
+      );
       return jsonResponse({ error: "Gemini response unavailable." }, 502, allowedOrigin);
     }
   }
@@ -519,7 +547,13 @@ ${portfolioContext}`,
       });
       return jsonResponse({ ok: true, model: fastModel, data: result }, 200, allowedOrigin);
     } catch (err) {
-      console.error("[ai-gateway] /match-jd error:", err instanceof Error ? err.message : err);
+      console.error(
+        JSON.stringify({
+          level: "error",
+          event: "jd_match_failed",
+          message: err instanceof Error ? err.message : String(err),
+        })
+      );
       return jsonResponse({ error: "JD analysis temporarily unavailable." }, 502, allowedOrigin);
     }
   }
@@ -542,7 +576,13 @@ ${portfolioContext}`,
       });
       return jsonResponse({ ok: true, model: fastModel, data: result }, 200, allowedOrigin);
     } catch (err) {
-      console.error("[ai-gateway] /polish-contact error:", err instanceof Error ? err.message : err);
+      console.error(
+        JSON.stringify({
+          level: "error",
+          event: "polish_contact_failed",
+          message: err instanceof Error ? err.message : String(err),
+        })
+      );
       return jsonResponse({ error: "Brief polishing unavailable." }, 502, allowedOrigin);
     }
   }

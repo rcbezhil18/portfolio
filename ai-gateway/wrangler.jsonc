@@ -1,0 +1,21 @@
+{
+  "name": "ezhil-tech-ai-gateway",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-14",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "FIREBASE_PROJECT_ID": "ezhil-tech",
+    "GEMINI_FAST_MODEL": "gemini-3.5-flash-lite",
+    "GEMINI_REASONING_MODEL": "gemini-3.5-flash-lite",
+    "ALLOWED_ORIGINS": "https://ezhil.tech,https://www.ezhil.tech,https://ezhil-tech.web.app,https://ezhil-tech.firebaseapp.com,http://localhost:3000"
+  }
+}
