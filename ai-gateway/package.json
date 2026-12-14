@@ -1,0 +1,11 @@
+{
+  "name": "ezhil-tech-ai-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "deploy:cf": "npx wrangler deploy",
+    "secret:cf": "npx wrangler secret put GEMINI_API_KEY"
+  }
+}

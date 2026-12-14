@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Terminal as TerminalIcon, X, Maximize2, Minimize2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { askPortfolioAssistant } from "@/lib/ai-client";
 
 interface HistoryItem {
   command: string;
@@ -25,6 +26,7 @@ export default function InteractiveTerminal({
   ]);
   const [input, setInput] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [thinking, setThinking] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -38,22 +40,49 @@ export default function InteractiveTerminal({
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [history]);
 
-  const handleCommand = (cmd: string) => {
-    const trimmed = cmd.trim().toLowerCase();
+  const handleCommand = async (cmd: string) => {
+    const trimmed = cmd.trim();
+    const lower = trimmed.toLowerCase();
     let output = "";
     let isError = false;
 
-    switch (trimmed) {
+    if (lower.startsWith("ask ") || lower.startsWith("explain ")) {
+      const prompt = trimmed.replace(/^(ask|explain)\s+/i, "").trim();
+      setInput("");
+      if (!prompt) {
+        setHistory((prev) => [
+          ...prev,
+          { command: cmd, output: "Usage: ask <your question about Ezhil's projects, stack, or certs>", isError: true },
+        ]);
+        return;
+      }
+      setThinking(true);
+      try {
+        const res = await askPortfolioAssistant({ query: prompt });
+        const cleanReply = res.message.replace(/\*\*/g, "");
+        const tag = res.source === "gemini" ? "[Gemini AI]" : "[Portfolio Shell]";
+        setHistory((prev) => [
+          ...prev,
+          { command: cmd, output: `${tag}\n${cleanReply}` },
+        ]);
+      } finally {
+        setThinking(false);
+      }
+      return;
+    }
+
+    switch (lower) {
       case "help":
         output = `Available commands:
-  about       - Ezhilarasan M biography & background
-  projects    - List all 7 curated flagship projects
-  skills      - Primary technical capabilities
-  certs       - List 8 verified major certifications
-  education   - RIT CSE '28 study details & CGPA
-  contact     - ezhil.tech emails, WhatsApp & socials
-  clear       - Clear terminal screen
-  exit        - Close terminal`;
+  about           - Ezhilarasan M biography & background
+  projects        - List all 7 curated flagship projects
+  skills          - Primary technical capabilities
+  certs           - List 8 verified major certifications
+  education       - RIT CSE '28 study details & CGPA
+  contact         - ezhil.tech emails, WhatsApp & socials
+  ask <question>  - Ask AI assistant directly from shell
+  clear           - Clear terminal screen
+  exit            - Close terminal`;
         break;
       case "about":
         output =
@@ -118,8 +147,8 @@ export default function InteractiveTerminal({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      handleCommand(input);
+    if (e.key === "Enter" && !thinking) {
+      void handleCommand(input);
     }
   };
 
@@ -194,6 +223,12 @@ export default function InteractiveTerminal({
                 </div>
               ))}
 
+              {thinking && (
+                <div className="text-violet-300/80 text-xs animate-pulse">
+                  Querying portfolio assistant...
+                </div>
+              )}
+
               <div className="flex items-center gap-2 pt-1">
                 <span className="text-emerald-400 shrink-0">ezhil@ezhil.tech:~$</span>
                 <input
@@ -203,7 +238,7 @@ export default function InteractiveTerminal({
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   className="w-full bg-transparent text-white focus:outline-none placeholder-white/20"
-                  placeholder="Type command (e.g. help, projects, certs)..."
+                  placeholder="Type command (help, projects, ask <question>)..."
                   autoComplete="off"
                   spellCheck="false"
                 />

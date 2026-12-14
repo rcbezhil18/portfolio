@@ -135,3 +135,27 @@ export const ContactPayloadSchema = z
     method: z.enum(["email", "whatsapp", "phone"]).default("email"),
   })
   .strict();
+
+export const AiChatRequestSchema = z
+  .object({
+    query: z.string().trim().min(1, "Question cannot be empty").max(600),
+    projectFocus: z.string().trim().max(1500).optional(),
+  })
+  .strict();
+
+export const AiJdMatchRequestSchema = z
+  .object({
+    jobDescription: z
+      .string()
+      .trim()
+      .min(15, "Paste at least 15 characters from a job description")
+      .max(2800),
+  })
+  .strict();
+
+export const AiContactPolishSchema = z
+  .object({
+    notes: z.string().trim().min(5, "Enter at least a short note first").max(1000),
+  })
+  .strict();
+

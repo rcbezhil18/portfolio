@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Download, Printer, Briefcase, Mail, Phone, MapPin, Globe } from "lucide-react";
+import Link from "next/link";
+import { Download, Printer, Briefcase, Mail, Phone, MapPin, Globe, Sparkles, ArrowUpRight } from "lucide-react";
+import { matchResumeToJd, type JdMatchResult } from "@/lib/ai-client";
 import {
   getBio,
   getEducation,
@@ -19,6 +21,11 @@ export default function Resume() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [education, setEducation] = useState<EducationItem[]>([]);
+  const [showJdMatcher, setShowJdMatcher] = useState(false);
+  const [jdText, setJdText] = useState("");
+  const [jdLoading, setJdLoading] = useState(false);
+  const [jdError, setJdError] = useState<string | null>(null);
+  const [jdMatch, setJdMatch] = useState<{ source: string; result: JdMatchResult } | null>(null);
 
   useEffect(() => {
     Promise.all([getBio(), getProjects(), getSkills(), getEducation()]).then(
@@ -35,6 +42,23 @@ export default function Resume() {
     window.print();
   };
 
+  const handleAnalyzeJd = async () => {
+    if (jdText.trim().length < 15) {
+      setJdError("Paste at least a short role description (15+ characters).");
+      return;
+    }
+    setJdError(null);
+    setJdLoading(true);
+    try {
+      const res = await matchResumeToJd(jdText);
+      setJdMatch(res);
+    } catch {
+      setJdError("Unable to analyze role description right now.");
+    } finally {
+      setJdLoading(false);
+    }
+  };
+
   const skillCategories = Array.from(new Set(skills.map((s) => s.category)));
 
   return (
@@ -47,6 +71,14 @@ export default function Resume() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowJdMatcher((prev) => !prev)}
+            className="px-4 py-2 rounded-full bg-violet-600/15 hover:bg-violet-600/25 border border-violet-500/30 text-xs font-semibold text-violet-300 flex items-center gap-2 transition-all cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            {showJdMatcher ? "Hide Role Fit AI" : "Check Role Fit (AI)"}
+          </button>
           <button
             onClick={handlePrint}
             className="px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer"
@@ -64,6 +96,89 @@ export default function Resume() {
           </a>
         </div>
       </div>
+
+      {showJdMatcher && (
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="p-6 rounded-3xl border border-violet-500/25 bg-slate-950/60 backdrop-blur-md space-y-4 print:hidden"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="space-y-0.5">
+              <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-violet-400" />
+                Recruiter Role-Fit Analyzer
+              </h2>
+              <p className="text-[11px] text-white/50 font-light">
+                Paste a job description to map requirements directly against Ezhilarasan&apos;s verified projects and credentials.
+              </p>
+            </div>
+          </div>
+
+          <textarea
+            rows={3}
+            value={jdText}
+            onChange={(e) => setJdText(e.target.value)}
+            placeholder="Paste Full-Stack / Next.js / Firebase / PostgreSQL / Applied AI job requirements..."
+            className="w-full rounded-xl border border-white/10 bg-slate-900/50 p-3 text-xs text-white placeholder-white/30 outline-none focus:border-violet-500 resize-none"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {jdError ? (
+              <p className="text-xs text-red-400">{jdError}</p>
+            ) : (
+              <span className="text-[11px] text-white/40 font-light">
+                Uses verified portfolio evidence only.
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleAnalyzeJd}
+              disabled={jdLoading}
+              className="px-5 py-2 rounded-full bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {jdLoading ? "Analyzing..." : "Analyze Role Fit"}
+            </button>
+          </div>
+
+          {jdMatch && (
+            <div className="pt-3 border-t border-white/10 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                  {jdMatch.result.matchScoreLabel}
+                </span>
+                <span className="text-[10px] text-white/40 uppercase tracking-wider">
+                  {jdMatch.source === "gemini" ? "Gemini Analysis" : "Portfolio Match Engine"}
+                </span>
+              </div>
+              <p className="text-xs text-white/75 leading-relaxed">{jdMatch.result.fitSummary}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {jdMatch.result.matchedSkills.map((sk, idx) => (
+                  <span key={idx} className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-violet-300">
+                    {sk}
+                  </span>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {jdMatch.result.matchedProjects.map((proj, idx) => (
+                  <Link
+                    key={idx}
+                    href={proj.route.startsWith("/") ? proj.route : "/projects"}
+                    className="p-3 rounded-xl border border-white/10 bg-white/[0.02] hover:border-violet-500/40 transition-colors space-y-1 block"
+                  >
+                    <p className="text-xs font-semibold text-white flex items-center justify-between gap-1">
+                      <span className="truncate">{proj.title}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                    </p>
+                    <p className="text-[11px] text-white/50 line-clamp-2">{proj.relevance}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </motion.div>
+      )}
 
       <motion.div
         initial={{ opacity: 0, y: 15 }}

@@ -33,9 +33,14 @@ firebase-debug.*.log
 # env files
 .env*
 !.env.example
+.dev.vars
+ai-gateway/.dev.vars
+ai-gateway/.wrangler/
+ai-gateway/node_modules/
 
 # vercel
 .vercel
+ai-gateway/.vercel
 
 # typescript
 *.tsbuildinfo

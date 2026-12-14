@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Mail, Phone, MapPin, Send, Shield, CheckCircle2, AlertCircle, MessageSquare } from "lucide-react";
+import { Mail, Phone, MapPin, Send, Shield, CheckCircle2, AlertCircle, MessageSquare, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { saveEnquiry } from "@/lib/supabase";
+import { polishContactNotes } from "@/lib/ai-client";
 import confetti from "canvas-confetti";
 
 export default function Contact() {
@@ -20,12 +21,32 @@ export default function Contact() {
   const [spamError, setSpamError] = useState(false);
 
   const [isPending, setIsPending] = useState(false);
+  const [polishingAi, setPolishingAi] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{
     success: boolean;
     text: string;
     whatsappUrl?: string;
   } | null>(null);
   const [showToast, setShowToast] = useState(false);
+
+  const handlePolishScope = async () => {
+    const sourceText = (message || subject).trim();
+    if (sourceText.length < 5) {
+      setStatusMsg({
+        success: false,
+        text: "Type a brief idea in Message or Subject first, then click Polish Scope.",
+      });
+      return;
+    }
+    setPolishingAi(true);
+    try {
+      const res = await polishContactNotes(sourceText);
+      if (!subject.trim()) setSubject(res.suggestedSubject);
+      setMessage(res.polishedMessage);
+    } finally {
+      setPolishingAi(false);
+    }
+  };
 
   const regenerateCaptcha = () => {
     setNum1(Math.floor(Math.random() * 9) + 1);
@@ -225,7 +246,18 @@ export default function Contact() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="message" className="text-xs font-semibold text-white/70">Message *</label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="message" className="text-xs font-semibold text-white/70">Message *</label>
+                <button
+                  type="button"
+                  onClick={handlePolishScope}
+                  disabled={polishingAi}
+                  className="text-[11px] font-medium text-violet-300 hover:text-violet-200 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  {polishingAi ? "Polishing..." : "Polish Scope with AI"}
+                </button>
+              </div>
               <textarea
                 id="message"
                 name="message"

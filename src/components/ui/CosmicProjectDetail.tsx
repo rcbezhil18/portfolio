@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Github } from "@/components/ui/BrandIcons";
 import { getProjectById, type Project } from "@/lib/supabase";
+import { buildProjectFocusContext } from "@/lib/ai-context";
 
 export default function CosmicProjectDetail({ projectId }: { projectId: string }) {
   const [project, setProject] = useState<Project | null>(null);
@@ -82,7 +83,24 @@ export default function CosmicProjectDetail({ projectId }: { projectId: string }
             <h1 className="text-2xl sm:text-4xl font-black text-white">{project.title}</h1>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("ezhil:open-ai", {
+                    detail: {
+                      prompt: `Explain the architecture, database design, and engineering trade-offs behind ${project.title}`,
+                      projectFocus: buildProjectFocusContext(project),
+                    },
+                  })
+                )
+              }
+              className="px-4 py-2 rounded-full bg-white/10 hover:bg-violet-600/30 border border-violet-400/30 text-xs font-semibold text-violet-200 inline-flex items-center gap-1.5 backdrop-blur-md transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-violet-400" />
+              Ask AI
+            </button>
             {project.githubUrl && (
               <a
                 href={project.githubUrl}
