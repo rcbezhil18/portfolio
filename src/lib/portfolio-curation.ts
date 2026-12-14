@@ -5,6 +5,37 @@ import type {
   SkillItem,
 } from "@/types/portfolio";
 
+export interface ExpertisePillar {
+  index: string;
+  title: string;
+  summary: string;
+  iconKey: "code" | "database" | "sparkle";
+}
+
+export const HOME_EXPERTISE_PILLARS: ExpertisePillar[] = [
+  {
+    index: "01",
+    title: "Web Platforms & Storefronts",
+    summary:
+      "Fast, responsive Next.js and React web applications with clean architecture, thoughtful typography, and dependable production polish.",
+    iconKey: "code",
+  },
+  {
+    index: "02",
+    title: "Backend & Cloud Databases",
+    summary:
+      "Structured APIs, relational PostgreSQL schemas, Cloud Firestore security rules, and resilient authentication workflows.",
+    iconKey: "database",
+  },
+  {
+    index: "03",
+    title: "Applied AI Systems",
+    summary:
+      "Practical LLM document pipelines and real-time client-side computer vision thoughtfully integrated into real products.",
+    iconKey: "sparkle",
+  },
+];
+
 const SEED_PROJECT_IDS = new Set(PROJECTS_SEED.map((p) => p.id));
 
 /**

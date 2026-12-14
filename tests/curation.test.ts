@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  HOME_EXPERTISE_PILLARS,
   buildCuratedSkillGroups,
   getCuratedHomepageCertifications,
   getCuratedHomepageProjects,
@@ -12,6 +13,10 @@ import {
 } from "@/data/portfolio-seed";
 
 describe("Homepage Curation & Taxonomy Integrity", () => {
+  it("defines strictly 3 concise What I Do expertise pillars for Home", () => {
+    expect(HOME_EXPERTISE_PILLARS.length).toBe(3);
+  });
+
   it("curates strictly 7 flagship homepage projects", () => {
     const featured = getCuratedHomepageProjects(PROJECTS_SEED);
     expect(featured.length).toBe(7);
