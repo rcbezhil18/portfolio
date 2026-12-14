@@ -130,9 +130,9 @@ export function ActionButton({
 }) {
   const variantClass =
     variant === "accent"
-      ? "bg-[#2563EB] text-white hover:bg-[#1D4ED8] border border-transparent"
+      ? "bg-[#1D4ED8] text-white hover:bg-[#1E40AF] border border-transparent"
       : variant === "secondary"
-      ? "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:border-[var(--text-muted)]"
+      ? "bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:border-[var(--text-muted)]"
       : "bg-[var(--accent-btn)] text-[var(--accent-btn-text)] hover:bg-[var(--accent-btn-hover)] border border-transparent";
 
   const sizeClass =

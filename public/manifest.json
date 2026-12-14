@@ -1,11 +1,11 @@
 {
-  "name": "Ezhilarasan M | Developer Portfolio",
-  "short_name": "Ezhil",
-  "description": "Personal website of Ezhilarasan M. Full Stack Developer & Software Engineer.",
+  "name": "ezhil.tech | Ezhilarasan M — Full-Stack Developer",
+  "short_name": "ezhil.tech",
+  "description": "Personal developer portfolio of Ezhilarasan M — Computer Science & Engineering student building full-stack platforms and applied AI systems.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#02040a",
-  "theme_color": "#02040a",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
   "orientation": "portrait-primary",
   "icons": [
     {

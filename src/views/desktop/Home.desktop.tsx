@@ -1,392 +1,227 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useAppRuntime } from "@/lib/viewport";
+import {
+  buildCuratedSkillGroups,
+  getCuratedHomepageCertifications,
+  getCuratedHomepageProjects,
+  getProjectHref,
+} from "@/lib/portfolio-curation";
 import { ActionButton, Icons } from "@/components/shared/BrandIcons";
-import { getProjectRoute } from "@/views/desktop/Projects.desktop";
-import type { ProjectItem } from "@/types/portfolio";
-
-const CAPABILITIES = [
-  {
-    index: "01",
-    title: "Production web engineering",
-    summary:
-      "End-to-end Next.js, React, TypeScript, and Firebase Hosting architectures tuned for Lighthouse speed and technical SEO.",
-    tags: ["Next.js 16", "TypeScript", "Firebase"],
-  },
-  {
-    index: "02",
-    title: "Commerce, POS & REST APIs",
-    summary:
-      "Omnichannel storefronts, Shopify GraphQL integrations, and counter POS billing backed by Cloud Firestore, Node.js, and PostgreSQL.",
-    tags: ["Shopify API", "Node.js", "PostgreSQL"],
-  },
-  {
-    index: "03",
-    title: "Applied ML & edge vision",
-    summary:
-      "Client-side Sign Language translation at 28.5 FPS (Signify), Gemini OCR medical workflows (Medflix), and Scikit-Learn models.",
-    tags: ["MediaPipe", "Gemini API", "Scikit-Learn"],
-  },
-  {
-    index: "04",
-    title: "QA automation & security",
-    summary:
-      "Automated Selenium Page Object Model suites, hardened Firestore security rules, and CTF vulnerability analysis.",
-    tags: ["Selenium", "Firestore Rules", "OWASP"],
-  },
-];
-
-function resolveOrderedProjects(
-  projects: ProjectItem[],
-  preferredIds: string[],
-  excludeIds: Set<string>,
-  count: number
-): ProjectItem[] {
-  const byId = new Map(projects.map((p) => [p.id, p]));
-  const picked: ProjectItem[] = [];
-  const used = new Set(excludeIds);
-
-  for (const id of preferredIds) {
-    const match = byId.get(id);
-    if (match && !used.has(match.id)) {
-      picked.push(match);
-      used.add(match.id);
-    }
-  }
-
-  for (const proj of projects) {
-    if (picked.length >= count) break;
-    if (!used.has(proj.id)) {
-      picked.push(proj);
-      used.add(proj.id);
-    }
-  }
-
-  return picked.slice(0, count);
-}
+import { CertificationPreviewPlate } from "@/components/shared/CertificationVisual";
+import { ContactInquiryForm } from "@/components/shared/ContactInquiryForm";
+import { LightboxModal, Reveal } from "@/components/shared/MotionPrimitives";
 
 export function HomeDesktop() {
   const { bundle } = useAppRuntime();
-  const [emailCopied, setEmailCopied] = useState(false);
+  const { profile, projects, skills, experience, certifications, competitive } = bundle;
 
-  const { heroProjects, secondaryProjects } = useMemo(() => {
-    const hero = resolveOrderedProjects(
-      bundle.projects,
-      ["alamaari-interiors", "annapoorna-mithai", "medflix"],
-      new Set(),
-      3
-    );
-    const heroIds = new Set(hero.map((p) => p.id));
-    const secondary = resolveOrderedProjects(
-      bundle.projects,
-      ["signify", "faces-analytics", "crackers-falls"],
-      heroIds,
-      3
-    );
-    return { heroProjects: hero, secondaryProjects: secondary };
-  }, [bundle.projects]);
+  const featuredSeven = getCuratedHomepageProjects(projects);
+  const leadProject = featuredSeven[0];
+  const showcasePair = featuredSeven.slice(1, 3);
+  const catalogFour = featuredSeven.slice(3, 7);
 
-  const handleCopyEmail = async () => {
+  const skillGroups = buildCuratedSkillGroups(skills, projects);
+  const highlightedCerts = getCuratedHomepageCertifications(certifications);
+  const curatedExperience = experience.slice(0, 5);
+  const leetcodeMetric = competitive.find((m) => m.platform.toLowerCase().includes("leetcode"));
+
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [lightbox, setLightbox] = useState<{
+    url: string;
+    title: string;
+    subtitle?: string;
+  } | null>(null);
+
+  const copyPrimaryEmail = async () => {
     try {
-      await navigator.clipboard.writeText(bundle.profile.emailPrimary);
-      setEmailCopied(true);
-      setTimeout(() => setEmailCopied(false), 2200);
+      await navigator.clipboard.writeText(profile.emailPrimary);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 1800);
     } catch {
-      window.location.href = `mailto:${bundle.profile.emailPrimary}`;
+      // Clipboard restricted
     }
   };
 
-  const leadProject = heroProjects[0];
-  const sideProjects = heroProjects.slice(1, 3);
-  const signifyLead = secondaryProjects[0];
-  const secondaryPair = secondaryProjects.slice(1, 3);
-
   return (
-    <div className="desktop-container">
-      {/* 1. Asymmetric 5 / 7 Architectural Hero Stage */}
-      <section className="desktop-hero-stage grid grid-cols-12 items-center gap-10">
-        <div className="col-span-5 space-y-6">
-          {/* Compact 64px rounded-lg studio portrait beside identity/degree/location */}
-          <div className="flex items-center gap-4">
-            <img
-              src="/images/ezhilarasan-portrait.jpg"
-              alt="Ezhilarasan M studio portrait"
-              width={64}
-              height={64}
-              className="h-16 w-16 shrink-0 rounded-lg border border-[var(--border-hairline)] object-cover object-top"
-            />
-            <div className="min-w-0 space-y-1">
-              <p className="text-sm font-medium text-[var(--text-primary)]">
-                {bundle.profile.programme} {bundle.profile.department}
-              </p>
-              <p className="text-xs text-[var(--text-muted)]">
-                <span>{bundle.profile.location}</span>
-                <span aria-hidden="true" className="mx-1.5">·</span>
-                <span>Open for roles &amp; builds</span>
-              </p>
-            </div>
-          </div>
-
-          <h1 className="font-display text-[2.5rem] xl:text-[2.75rem] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--text-primary)]">
-            Ezhilarasan M. Engineering web platforms &amp; applied AI systems.
-          </h1>
-
-          <p className="max-w-md text-[15px] leading-relaxed text-[var(--text-secondary)]">
-            Shipping production client storefronts, full-stack retail software, and offline edge computer vision at {bundle.profile.institution}.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Link href="/projects">
-              <ActionButton variant="primary">Explore Projects</ActionButton>
-            </Link>
-
-            <Link href="/resume">
-              <ActionButton variant="secondary" icon={<Icons.FileText size={16} />}>
-                Resume
-              </ActionButton>
-            </Link>
-          </div>
-
-          {/* Clean 1-line inline stack indicator */}
-          <p className="border-l-2 border-[var(--accent-primary)] pl-3 font-mono text-xs whitespace-nowrap text-[var(--text-secondary)]">
-            Next.js 16 · React 19 · TypeScript · Firebase · ML
-          </p>
-
-          {/* Tabular-nums metrics strip */}
-          <div className="grid grid-cols-4 gap-4 border-t border-[var(--border-hairline)] pt-5">
-            <div>
-              <p className="font-display text-2xl font-medium tabular-nums text-[var(--text-primary)]">
-                {bundle.projects.length}
-              </p>
-              <p className="text-xs text-[var(--text-muted)]">Builds</p>
-            </div>
-            <div>
-              <p className="font-display text-2xl font-medium tabular-nums text-[var(--text-primary)]">
-                222
-              </p>
-              <p className="text-xs text-[var(--text-muted)]">LeetCode</p>
-            </div>
-            <div>
-              <p className="font-display text-2xl font-medium tabular-nums text-[var(--text-primary)]">
-                {bundle.certifications.length}
-              </p>
-              <p className="text-xs text-[var(--text-muted)]">Certs</p>
-            </div>
-            <div>
-              <p className="font-display text-2xl font-medium tabular-nums text-[var(--text-primary)]">
-                {bundle.profile.cgpa}
-              </p>
-              <p className="text-xs text-[var(--text-muted)]">GPA</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Right (col-span-7): Asymmetric 3-Card Live Project Bento above the fold */}
-        <div className="col-span-7 space-y-3">
-          {leadProject && (
-            <article className="arch-card p-3.5 hover:border-[var(--border-strong)]">
-              <div className="mb-2.5 flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="font-mono text-xs font-medium tabular-nums text-[var(--accent-link)]">
-                    01
-                  </span>
-                  <Link
-                    href={getProjectRoute(leadProject.id)}
-                    className="truncate font-display text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:text-[var(--accent-link)]"
-                  >
-                    {leadProject.title}
-                  </Link>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-2">
-                  {leadProject.badge && (
-                    <span className="arch-tag">{leadProject.badge}</span>
-                  )}
-                  {leadProject.liveUrl && (
-                    <a
-                      href={leadProject.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open live site for ${leadProject.title}`}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                    >
-                      <Icons.ArrowUpRight size={14} />
-                    </a>
-                  )}
-                </div>
+    <div className="min-w-0">
+      {/* 1. Asymmetric Editorial Hero */}
+      <section className="desktop-hero-stage">
+        <div className="desktop-container">
+          <div className="grid grid-cols-12 items-center gap-12">
+            <div className="col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2.5 font-mono text-xs text-[var(--text-muted)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--status-live-dot)]" aria-hidden="true" />
+                <span>{profile.location}</span>
+                <span>·</span>
+                <span>B.E. CSE &apos;28</span>
+                <span>·</span>
+                <span>{profile.availabilityBadge}</span>
               </div>
 
-              <Link
-                href={getProjectRoute(leadProject.id)}
-                className="block overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
-              >
-                <img
-                  src={leadProject.previewImage}
-                  alt={`${leadProject.title} preview screenshot`}
-                  decoding="async"
-                  className="aspect-[16/8.2] w-full object-cover object-top"
-                />
-              </Link>
+              <h1 className="font-display text-[3.35rem] leading-[1.05] font-medium tracking-[-0.035em] text-[var(--text-primary)]">
+                Engineering dependable web platforms &amp; applied AI systems.
+              </h1>
 
-              <div className="mt-2.5 flex items-center justify-between gap-4">
-                <p className="truncate text-xs text-[var(--text-secondary)]">
-                  {leadProject.subtitle}
-                </p>
-                <Link
-                  href={getProjectRoute(leadProject.id)}
-                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--accent-link)] hover:underline"
-                >
-                  <span>Case study</span>
-                  <Icons.ArrowRight size={12} />
+              <p className="max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
+                I&apos;m <strong className="font-semibold text-[var(--text-primary)]">{profile.name}</strong> —
+                a Computer Science &amp; Engineering student designing full-stack client storefronts,
+                PostgreSQL &amp; Firestore architectures, and edge computer vision tools from{" "}
+                <span className="font-mono text-sm text-[var(--text-primary)]">ezhil.tech</span>.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link href="/projects">
+                  <ActionButton variant="primary">Explore Projects</ActionButton>
                 </Link>
+                <Link href="/resume">
+                  <ActionButton variant="secondary" icon={<Icons.FileText size={16} />}>
+                    Resume
+                  </ActionButton>
+                </Link>
+
+                <div className="ml-2 flex items-center gap-2 border-l border-[var(--border-hairline)] pl-4">
+                  <a
+                    href={profile.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  >
+                    <Icons.GithubLogo size={18} />
+                  </a>
+                  <a
+                    href={profile.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  >
+                    <Icons.LinkedinLogo size={18} />
+                  </a>
+                </div>
               </div>
-            </article>
-          )}
 
-          <div className="grid grid-cols-2 gap-3">
-            {sideProjects.map((project, idx) => (
-              <article
-                key={project.id}
-                className="arch-card flex flex-col justify-between p-3 hover:border-[var(--border-strong)]"
-              >
-                <div>
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="font-mono text-xs font-medium tabular-nums text-[var(--accent-link)]">
-                        {String(idx + 2).padStart(2, "0")}
-                      </span>
-                      <Link
-                        href={getProjectRoute(project.id)}
-                        className="truncate font-display text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:text-[var(--accent-link)]"
-                      >
-                        {project.title.split(":")[0].trim()}
-                      </Link>
-                    </div>
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Open live site for ${project.title}`}
-                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                      >
-                        <Icons.ArrowUpRight size={13} />
-                      </a>
-                    )}
-                  </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border-hairline)] pt-5 font-mono text-xs text-[var(--text-muted)]">
+                <span>TypeScript · Next.js · React 19</span>
+                <span>Node.js · PostgreSQL · Cloud Firestore</span>
+                <span>Python · Gemini Vision · MediaPipe WASM</span>
+              </div>
+            </div>
 
-                  <Link
-                    href={getProjectRoute(project.id)}
-                    className="block overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
-                  >
-                    <img
-                      src={project.previewImage}
-                      alt={`${project.title} preview screenshot`}
-                      decoding="async"
-                      className="aspect-[16/9] w-full object-cover object-top"
-                    />
-                  </Link>
+            <div className="col-span-5">
+              <div className="atelier-frame mx-auto max-w-[420px]">
+                <div className="atelier-frame-inner">
+                  <img
+                    src="/images/ezhilarasan-portrait.jpg"
+                    alt="Portrait of Ezhilarasan M, Full-Stack Developer"
+                    className="aspect-[4/4.2] w-full object-cover object-[50%_20%]"
+                  />
                 </div>
-
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className="truncate font-mono text-[11px] text-[var(--text-muted)]">
-                    {project.badge ?? project.category}
-                  </span>
-                  <Link
-                    href={getProjectRoute(project.id)}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--accent-link)] hover:underline"
-                  >
-                    <span>Inspect</span>
-                    <Icons.ArrowRight size={12} />
-                  </Link>
+                <div className="flex items-center justify-between px-3 pt-2.5 pb-1 font-mono text-[11px] text-[var(--text-muted)]">
+                  <span>{profile.name}</span>
+                  <span>ezhil.tech · Class of 2028</span>
                 </div>
-              </article>
-            ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Asymmetric Additional Engineering Builds (Signify, FACES, Crackers Falls) */}
-      <section className="desktop-section-gap border-t border-[var(--border-hairline)]">
-        <div className="mb-8 flex items-end justify-between gap-6">
-          <div className="space-y-1.5">
-            <p className="font-mono text-xs font-medium text-[var(--text-muted)]">
-              Featured builds 04 to 06
-            </p>
-            <h2 className="font-display text-3xl font-medium text-[var(--text-primary)]">
-              Additional production &amp; applied AI systems
-            </h2>
-          </div>
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[var(--accent-link)] hover:underline"
-          >
-            <span>View all {bundle.projects.length} builds</span>
-            <Icons.ArrowRight size={14} />
-          </Link>
-        </div>
-
-        <div className="desktop-bento-grid">
-          {signifyLead && (
-            <article className="arch-card col-span-12 grid grid-cols-12 gap-6 p-5 hover:border-[var(--border-strong)]">
+      {/* 2. Selected Work — Curated 7 Strongest Projects */}
+      <section className="desktop-section-band">
+        <div className="desktop-container space-y-12">
+          <Reveal>
+            <div className="flex items-end justify-between gap-6">
+              <div className="space-y-2">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-link)]">
+                  01 / Featured Work
+                </p>
+                <h2 className="font-display text-3xl font-medium tracking-tight text-[var(--text-primary)]">
+                  Seven production systems, internship deliverables &amp; award builds
+                </h2>
+              </div>
               <Link
-                href={getProjectRoute(signifyLead.id)}
-                className="col-span-7 block overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+                href="/projects"
+                className="group inline-flex shrink-0 items-center gap-2 font-mono text-xs font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-link)]"
               >
-                <img
-                  src={signifyLead.previewImage}
-                  alt={`${signifyLead.title} preview screenshot`}
-                  decoding="async"
-                  className="aspect-[16/9] w-full object-cover object-top"
-                />
+                <span>View all {projects.length} projects</span>
+                <Icons.ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
+            </div>
+          </Reveal>
 
-              <div className="col-span-5 flex flex-col justify-between py-1">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-medium tabular-nums text-[var(--accent-link)]">
-                      04 · {signifyLead.category}
+          {/* 01 Lead Full-Width Asymmetric Split */}
+          {leadProject && (
+            <Reveal delay={0.04}>
+              <article className="grid grid-cols-12 items-center gap-8 border-t border-[var(--border-hairline)] pt-8">
+                <div className="col-span-7">
+                  <div className="atelier-frame group">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightbox({
+                          url: leadProject.previewImage,
+                          title: leadProject.title,
+                          subtitle: leadProject.organization,
+                        })
+                      }
+                      className="atelier-frame-inner block w-full text-left"
+                      aria-label={`Inspect preview screenshot of ${leadProject.title}`}
+                    >
+                      <img
+                        src={leadProject.previewImage}
+                        alt={`${leadProject.title} interface screenshot`}
+                        loading="eager"
+                        decoding="async"
+                        className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="col-span-5 space-y-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-[var(--accent-link)]">
+                      01
                     </span>
-                    {signifyLead.badge && (
-                      <span className="arch-tag">{signifyLead.badge}</span>
+                    <span className="atelier-live-badge">{leadProject.organization}</span>
+                    {leadProject.badge && (
+                      <span className="atelier-award-badge">{leadProject.badge}</span>
                     )}
                   </div>
 
-                  <h3 className="font-display text-2xl font-medium text-[var(--text-primary)]">
-                    {signifyLead.title}
+                  <h3 className="font-display text-2xl font-medium tracking-tight text-[var(--text-primary)]">
+                    {leadProject.title}
                   </h3>
-
                   <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {signifyLead.description}
+                    {leadProject.description}
                   </p>
-                </div>
 
-                <div className="mt-6 space-y-4 border-t border-[var(--border-hairline)] pt-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {signifyLead.techStack.slice(0, 4).map((tech) => (
-                      <span key={tech} className="arch-tag">
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {leadProject.techStack.slice(0, 6).map((tech) => (
+                      <span key={tech} className="atelier-tag">
                         {tech}
                       </span>
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-4 pt-2">
                     <Link
-                      href={getProjectRoute(signifyLead.id)}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-link)] hover:underline"
+                      href={getProjectHref(leadProject.id)}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--accent-link)]"
                     >
-                      <span>Read case study</span>
+                      <span>Read engineering case study</span>
                       <Icons.ArrowRight size={14} />
                     </Link>
-
-                    {signifyLead.liveUrl && (
+                    {leadProject.liveUrl && (
                       <a
-                        href={signifyLead.liveUrl}
+                        href={leadProject.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
+                        className="inline-flex items-center gap-1 font-mono text-xs text-[var(--accent-link)] hover:underline"
                       >
                         <span>Live deployment</span>
                         <Icons.ArrowUpRight size={13} />
@@ -394,230 +229,524 @@ export function HomeDesktop() {
                     )}
                   </div>
                 </div>
-              </div>
-            </article>
+              </article>
+            </Reveal>
           )}
 
-          {secondaryPair.map((project, idx) => (
-            <article
-              key={project.id}
-              className={`arch-card flex flex-col justify-between p-5 hover:border-[var(--border-strong)] ${
-                idx === 0 ? "col-span-7" : "col-span-5"
-              }`}
-            >
-              <div>
-                <Link
-                  href={getProjectRoute(project.id)}
-                  className="mb-4 block overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
-                >
-                  <img
-                    src={project.previewImage}
-                    alt={`${project.title} preview screenshot`}
-                    decoding="async"
-                    className="aspect-[16/9] w-full object-cover object-top"
-                  />
-                </Link>
+          {/* 02 & 03 Twin Editorial Feature Plates */}
+          {showcasePair.length > 0 && (
+            <div className="grid grid-cols-2 gap-8 border-t border-[var(--border-hairline)] pt-10">
+              {showcasePair.map((proj, idx) => (
+                <Reveal key={proj.id} delay={idx * 0.06}>
+                  <article className="flex h-full flex-col justify-between space-y-5">
+                    <div className="space-y-4">
+                      <div className="atelier-frame group">
+                        <Link
+                          href={getProjectHref(proj.id)}
+                          className="atelier-frame-inner block"
+                          aria-label={`View ${proj.title} case study`}
+                        >
+                          <img
+                            src={proj.previewImage}
+                            alt={`${proj.title} screenshot`}
+                            loading="lazy"
+                            decoding="async"
+                            className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+                          />
+                        </Link>
+                      </div>
 
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-medium tabular-nums text-[var(--accent-link)]">
-                    {String(idx + 5).padStart(2, "0")} · {project.category}
-                  </span>
-                  {project.badge && <span className="arch-tag">{project.badge}</span>}
-                </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-[var(--accent-link)]">
+                          0{idx + 2}
+                        </span>
+                        <span className="atelier-tag">{proj.category}</span>
+                        {proj.badge && <span className="atelier-award-badge">{proj.badge}</span>}
+                      </div>
 
-                <h3 className="mt-1.5 font-display text-xl font-medium text-[var(--text-primary)]">
-                  {project.title}
-                </h3>
+                      <div className="space-y-1.5">
+                        <h3 className="font-display text-xl font-medium tracking-tight text-[var(--text-primary)]">
+                          <Link href={getProjectHref(proj.id)} className="hover:text-[var(--accent-link)]">
+                            {proj.title}
+                          </Link>
+                        </h3>
+                        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                          {proj.subtitle}
+                        </p>
+                      </div>
+                    </div>
 
-                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {project.description}
-                </p>
-              </div>
-
-              <div className="mt-5 flex items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {project.techStack.slice(0, 3).map((tech) => (
-                    <span key={tech} className="arch-tag">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex shrink-0 items-center gap-2">
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open live site for ${project.title}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                    >
-                      <Icons.ArrowUpRight size={14} />
-                    </a>
-                  )}
-                  <Link
-                    href={getProjectRoute(project.id)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-link)] hover:underline"
-                  >
-                    <span>Case study</span>
-                    <Icons.ArrowRight size={13} />
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. Hairline-Divided Core Capabilities Band */}
-      <section className="desktop-section-gap border-t border-[var(--border-hairline)]">
-        <div className="mb-8 flex items-end justify-between gap-6">
-          <div className="space-y-1.5">
-            <p className="font-mono text-xs font-medium text-[var(--text-muted)]">
-              Core capabilities
-            </p>
-            <h2 className="font-display text-3xl font-medium text-[var(--text-primary)]">
-              Systems engineered end to end
-            </h2>
-          </div>
-          <Link
-            href="/skills"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-link)] hover:underline"
-          >
-            <span>Inspect {bundle.skills.length} verified skills</span>
-            <Icons.ArrowRight size={14} />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-4 divide-x divide-[var(--border-hairline)] overflow-hidden rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-          {CAPABILITIES.map((cap) => (
-            <div key={cap.index} className="flex flex-col justify-between p-6">
-              <div>
-                <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-                  {cap.index}
-                </span>
-                <h3 className="mt-2 font-display text-base font-medium text-[var(--text-primary)]">
-                  {cap.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {cap.summary}
-                </p>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-1.5 pt-3 border-t border-[var(--border-hairline)]">
-                {cap.tags.map((tag) => (
-                  <span key={tag} className="arch-tag">
-                    {tag}
-                  </span>
-                ))}
-              </div>
+                    <div className="space-y-3 border-t border-[var(--border-hairline)] pt-4">
+                      <div className="flex flex-wrap gap-1.5">
+                        {proj.techStack.slice(0, 5).map((tech) => (
+                          <span key={tech} className="atelier-tag">
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex items-center justify-between text-xs">
+                        <Link
+                          href={getProjectHref(proj.id)}
+                          className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] hover:text-[var(--accent-link)]"
+                        >
+                          <span>Case study</span>
+                          <Icons.ArrowRight size={13} />
+                        </Link>
+                        <div className="flex items-center gap-3 font-mono text-[var(--text-muted)]">
+                          {proj.liveUrl && (
+                            <a
+                              href={proj.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
+                            >
+                              <span>Live</span>
+                              <Icons.ArrowUpRight size={12} />
+                            </a>
+                          )}
+                          {proj.githubUrl && (
+                            <a
+                              href={proj.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
+                            >
+                              <span>GitHub</span>
+                              <Icons.ArrowUpRight size={12} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
             </div>
-          ))}
+          )}
+
+          {/* 04 to 07 Structured 2x2 Production Ledger */}
+          {catalogFour.length > 0 && (
+            <div className="grid grid-cols-2 gap-x-8 gap-y-10 border-t border-[var(--border-hairline)] pt-10">
+              {catalogFour.map((proj, idx) => (
+                <Reveal key={proj.id} delay={idx * 0.04}>
+                  <article className="grid grid-cols-12 items-start gap-5">
+                    <div className="col-span-5">
+                      <div className="atelier-frame group">
+                        <Link href={getProjectHref(proj.id)} className="atelier-frame-inner block">
+                          <img
+                            src={proj.previewImage}
+                            alt={`${proj.title} screenshot`}
+                            loading="lazy"
+                            decoding="async"
+                            className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                          />
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="col-span-7 space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-[var(--accent-link)]">
+                          0{idx + 4}
+                        </span>
+                        <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                          {proj.organization}
+                        </span>
+                      </div>
+
+                      <h3 className="font-display text-lg font-medium text-[var(--text-primary)]">
+                        <Link href={getProjectHref(proj.id)} className="hover:text-[var(--accent-link)]">
+                          {proj.title}
+                        </Link>
+                      </h3>
+
+                      <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {proj.subtitle}
+                      </p>
+
+                      <div className="flex flex-wrap gap-1">
+                        {proj.techStack.slice(0, 4).map((tech) => (
+                          <span key={tech} className="atelier-tag">
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center gap-4 pt-1 text-xs">
+                        <Link
+                          href={getProjectHref(proj.id)}
+                          className="inline-flex items-center gap-1 font-medium text-[var(--text-primary)] hover:text-[var(--accent-link)]"
+                        >
+                          <span>Case study</span>
+                          <Icons.ArrowRight size={12} />
+                        </Link>
+                        {proj.liveUrl && (
+                          <a
+                            href={proj.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          >
+                            <span>Live</span>
+                            <Icons.ArrowUpRight size={11} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-6">
+            <p className="text-xs text-[var(--text-muted)]">
+              Showing curated top 7 systems on homepage. Explore all {projects.length} builds including
+              early academic foundations in the full archive.
+            </p>
+            <Link href="/projects">
+              <ActionButton variant="secondary" size="sm">
+                View All Projects
+              </ActionButton>
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* 4. Clean Competitive Telemetry Cards */}
-      <section className="desktop-section-gap border-t border-[var(--border-hairline)]">
-        <div className="grid grid-cols-12 items-start gap-8">
-          <div className="col-span-4 space-y-4">
-            <p className="font-mono text-xs font-medium text-[var(--text-muted)]">
-              Competitive telemetry
-            </p>
-            <h2 className="font-display text-3xl font-medium text-[var(--text-primary)]">
-              Verified coding &amp; placement benchmarks
-            </h2>
-            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-              Consistent algorithmic execution alongside internship delivery at AJ Solutions and national hackathon prizes.
-            </p>
-            <div className="pt-2">
-              <Link href="/experience">
-                <ActionButton variant="secondary">Inspect journey</ActionButton>
+      {/* 3. Technical Skills — Categorized Capabilities (Zero Invented Percentages) */}
+      <section className="desktop-section-band">
+        <div className="desktop-container space-y-10">
+          <Reveal>
+            <div className="flex items-end justify-between gap-6">
+              <div className="space-y-2">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-link)]">
+                  02 / Technical Skills
+                </p>
+                <h2 className="font-display text-3xl font-medium tracking-tight text-[var(--text-primary)]">
+                  Languages, frameworks &amp; infrastructure grounded in shipped builds
+                </h2>
+              </div>
+              <Link
+                href="/skills"
+                className="group inline-flex shrink-0 items-center gap-2 font-mono text-xs font-medium text-[var(--text-primary)] hover:text-[var(--accent-link)]"
+              >
+                <span>Open skills matrix</span>
+                <Icons.ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="col-span-8 grid grid-cols-2 gap-5">
-            {bundle.competitive.map((metric) => (
-              <div
-                key={metric.id}
-                className="arch-card flex flex-col justify-between p-6 hover:border-[var(--border-strong)]"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-medium text-[var(--text-secondary)]">
-                      {metric.platform}
-                    </span>
-                    <span className="shrink-0 whitespace-nowrap rounded-[4px] border border-[var(--status-live-border)] bg-[var(--status-live-bg)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--status-live-text)]">
-                      {metric.percentileOrBadge}
-                    </span>
+          <div className="grid grid-cols-3 gap-x-8 gap-y-9">
+            {skillGroups.map((group, idx) => (
+              <Reveal key={group.id} delay={idx * 0.04}>
+                <div className="space-y-4 border-t border-[var(--border-strong)] pt-5">
+                  <div className="space-y-1">
+                    <h3 className="font-display text-lg font-medium text-[var(--text-primary)]">
+                      {group.title}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {group.summary}
+                    </p>
                   </div>
-                  <p className="mt-4 font-display text-4xl font-medium tabular-nums text-[var(--text-primary)]">
-                    {metric.headlineValue}
-                  </p>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">{metric.headlineLabel}</p>
-                </div>
 
-                <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[var(--border-hairline)] pt-4">
-                  {metric.breakdown.map((b) => (
-                    <div key={b.label} className="arch-subtle px-3 py-2">
-                      <p className="text-[11px] text-[var(--text-muted)]">{b.label}</p>
-                      <p className="font-mono text-xs font-medium tabular-nums text-[var(--text-primary)]">
-                        {b.value}
-                      </p>
-                    </div>
-                  ))}
+                  <ul className="space-y-2">
+                    {group.items.map((item) => (
+                      <li
+                        key={item.name}
+                        className="flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] pb-1.5 text-xs"
+                      >
+                        <span className="font-medium text-[var(--text-primary)]">{item.name}</span>
+                        <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                          {item.context}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. Sharp Closing CTA Band */}
-      <section className="pt-4">
-        <div className="arch-card flex flex-wrap items-center justify-between gap-6 p-8">
-          <div className="max-w-lg space-y-2">
-            <h2 className="font-display text-2xl font-medium text-[var(--text-primary)]">
-              Ready for software engineering internships &amp; product builds
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Inspect the ATS resume, verify {bundle.certifications.length} credentials, or reach out directly via email or WhatsApp.
-            </p>
-          </div>
-          <div className="flex flex-wrap shrink-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              aria-label="Copy primary email address"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-mono text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-            >
-              {emailCopied ? (
-                <>
-                  <Icons.Check size={15} className="text-[var(--status-live-text)]" />
-                  <span className="text-[var(--status-live-text)]">Copied email</span>
-                </>
-              ) : (
-                <>
-                  <Icons.Copy size={15} />
-                  <span>{bundle.profile.emailPrimary}</span>
-                </>
-              )}
-            </button>
+      {/* 4. Experience & Recognition Timeline */}
+      <section className="desktop-section-band">
+        <div className="desktop-container">
+          <div className="grid grid-cols-12 gap-12">
+            <div className="col-span-4 space-y-5">
+              <div className="space-y-2">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-link)]">
+                  03 / Experience &amp; Milestones
+                </p>
+                <h2 className="font-display text-3xl font-medium tracking-tight text-[var(--text-primary)]">
+                  Internship, production freelance &amp; hackathon recognitions
+                </h2>
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                  Pursuing {profile.programme} {profile.department} ({profile.studyPeriod}) at{" "}
+                  {profile.institution} alongside live client software deliveries.
+                </p>
+              </div>
 
-            <a
-              href="/Resume_Ezhilarasan_M.pdf"
-              download="Resume_Ezhilarasan_M.pdf"
-            >
-              <ActionButton variant="secondary" icon={<Icons.DownloadSimple size={16} />}>
-                Download PDF
-              </ActionButton>
-            </a>
+              <div className="atelier-panel space-y-2.5 p-4 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-[var(--text-muted)]">Academic standing</span>
+                  <span className="font-mono font-medium tabular-nums text-[var(--text-primary)]">
+                    CGPA {profile.cgpa}
+                  </span>
+                </div>
+                {leetcodeMetric && (
+                  <div className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-2">
+                    <span className="text-[var(--text-muted)]">{leetcodeMetric.platform}</span>
+                    <span className="font-mono font-medium tabular-nums text-[var(--text-primary)]">
+                      {leetcodeMetric.headlineValue} solved · {leetcodeMetric.percentileOrBadge}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-2">
+                  <span className="text-[var(--text-muted)]">IEEE Student ID</span>
+                  <span className="font-mono tabular-nums text-[var(--text-primary)]">
+                    {profile.ieeeMemberId}
+                  </span>
+                </div>
+              </div>
 
-            <Link href="/contact">
-              <ActionButton variant="accent">Start conversation</ActionButton>
-            </Link>
+              <Link href="/experience" className="inline-block">
+                <ActionButton variant="secondary" size="sm">
+                  View Full Timeline &amp; Evidence
+                </ActionButton>
+              </Link>
+            </div>
+
+            <div className="col-span-8 divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
+              {curatedExperience.map((item, idx) => (
+                <Reveal key={item.id} delay={idx * 0.04}>
+                  <article className="grid grid-cols-12 gap-4 py-6">
+                    <div className="col-span-4 space-y-1">
+                      <p className="font-mono text-xs font-medium tabular-nums text-[var(--accent-link)]">
+                        {item.period}
+                      </p>
+                      <p className="text-xs font-medium text-[var(--text-primary)]">
+                        {item.organization}
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)]">{item.location}</p>
+                    </div>
+
+                    <div className="col-span-8 space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-display text-lg font-medium text-[var(--text-primary)]">
+                          {item.title}
+                        </h3>
+                        {item.highlight && (
+                          <span className="atelier-award-badge">{item.highlight}</span>
+                        )}
+                      </div>
+
+                      <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                        {item.description}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {item.skills.slice(0, 4).map((skillName) => (
+                          <span key={skillName} className="atelier-tag">
+                            {skillName}
+                          </span>
+                        ))}
+                        {item.evidenceImage && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLightbox({
+                                url: item.evidenceImage!,
+                                title: item.title,
+                                subtitle: `${item.organization} · ${item.period}`,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--accent-link)] hover:underline"
+                          >
+                            <Icons.Eye size={13} />
+                            <span>Inspect proof</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>
+
+      {/* 5. Featured Certifications — Strictly 6 Strongest Highlights */}
+      <section className="desktop-section-band">
+        <div className="desktop-container space-y-10">
+          <Reveal>
+            <div className="flex items-end justify-between gap-6">
+              <div className="space-y-2">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-link)]">
+                  04 / Featured Certifications
+                </p>
+                <h2 className="font-display text-3xl font-medium tracking-tight text-[var(--text-primary)]">
+                  Selected technical credentials &amp; proctored evaluations
+                </h2>
+              </div>
+              <Link
+                href="/certifications"
+                className="group inline-flex shrink-0 items-center gap-2 font-mono text-xs font-medium text-[var(--text-primary)] hover:text-[var(--accent-link)]"
+              >
+                <span>View all {certifications.length} certifications</span>
+                <Icons.ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-3 gap-6">
+            {highlightedCerts.map((cert, idx) => (
+              <Reveal key={cert.id} delay={idx * 0.04}>
+                <article className="atelier-panel flex h-full flex-col justify-between p-4">
+                  <div className="space-y-3.5">
+                    <CertificationPreviewPlate
+                      cert={cert}
+                      onInspectImage={(c) =>
+                        setLightbox({
+                          url: c.previewImage!,
+                          title: c.title,
+                          subtitle: `${c.issuer} · ${c.period}`,
+                        })
+                      }
+                    />
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                        <span>{cert.issuer}</span>
+                        <span className="tabular-nums">{cert.period}</span>
+                      </div>
+                      <h3 className="font-display text-base font-medium text-[var(--text-primary)]">
+                        {cert.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-[var(--border-hairline)] pt-3 text-xs">
+                    <span className="font-mono text-[11px] text-[var(--accent-award)]">
+                      {cert.scoreOrLevel || cert.duration}
+                    </span>
+                    {cert.pdfUrl ? (
+                      <a
+                        href={cert.pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-[var(--accent-link)] hover:underline"
+                      >
+                        <span>Open PDF</span>
+                        <Icons.ArrowUpRight size={12} />
+                      </a>
+                    ) : cert.previewImage ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightbox({
+                            url: cert.previewImage!,
+                            title: cert.title,
+                            subtitle: `${cert.issuer} · ${cert.period}`,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 font-medium text-[var(--accent-link)] hover:underline"
+                      >
+                        <span>Inspect scan</span>
+                        <Icons.Eye size={12} />
+                      </button>
+                    ) : null}
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Direct Contact & Collaboration Desk */}
+      <section id="contact" className="desktop-section-band">
+        <div className="desktop-container">
+          <div className="grid grid-cols-12 gap-12">
+            <div className="col-span-5 space-y-6">
+              <div className="space-y-2">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-link)]">
+                  05 / Contact
+                </p>
+                <h2 className="font-display text-3xl font-medium tracking-tight text-[var(--text-primary)]">
+                  Let&apos;s discuss engineering roles, internships, or custom software
+                </h2>
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                  Inquiries route to Cloud Firestore with Web3Forms email delivery and direct
+                  WhatsApp handoff to <span className="font-mono">+91 87542 63278</span>.
+                </p>
+              </div>
+
+              <div className="space-y-3 border-t border-[var(--border-hairline)] pt-5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[var(--text-muted)]">Primary email</span>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={`mailto:${profile.emailPrimary}`}
+                      className="font-mono text-[var(--text-primary)] hover:text-[var(--accent-link)]"
+                    >
+                      {profile.emailPrimary}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={copyPrimaryEmail}
+                      aria-label="Copy primary email"
+                      className="inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-1 font-mono text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    >
+                      {copiedEmail ? <Icons.Check size={12} /> : <Icons.Copy size={12} />}
+                      <span>{copiedEmail ? "Copied" : "Copy"}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5">
+                  <span className="text-[var(--text-muted)]">WhatsApp &amp; Phone</span>
+                  <a
+                    href="https://wa.me/918754263278"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-mono text-[var(--accent-link)] hover:underline"
+                  >
+                    <Icons.WhatsappLogo size={14} />
+                    <span>{profile.phone}</span>
+                  </a>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5">
+                  <span className="text-[var(--text-muted)]">GitHub</span>
+                  <a
+                    href={profile.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  >
+                    github.com/rcbezhil18
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-span-7">
+              <div className="atelier-panel p-6 lg:p-8">
+                <ContactInquiryForm />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <LightboxModal
+        imageUrl={lightbox?.url ?? null}
+        title={lightbox?.title}
+        subtitle={lightbox?.subtitle}
+        onClose={() => setLightbox(null)}
+      />
     </div>
   );
 }

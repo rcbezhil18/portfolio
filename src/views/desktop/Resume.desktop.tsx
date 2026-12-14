@@ -2,168 +2,149 @@
 
 import React from "react";
 import { useAppRuntime } from "@/lib/viewport";
-import { ActionButton, Icons } from "@/components/shared/BrandIcons";
+import { buildCuratedSkillGroups, getCuratedHomepageProjects } from "@/lib/portfolio-curation";
+import { Icons } from "@/components/shared/BrandIcons";
+import { PageSettle } from "@/components/shared/MotionPrimitives";
 
 export function ResumeDesktop() {
   const { bundle } = useAppRuntime();
-  const { profile, projects, skills, experience, competitive, certifications } = bundle;
+  const { profile, projects, experience, competitive, skills } = bundle;
+
+  const curatedBuilds = getCuratedHomepageProjects(projects);
+  const skillGroups = buildCuratedSkillGroups(skills, projects);
 
   return (
-    <div className="desktop-container arch-enter py-12 space-y-8 print-only-clean">
-      <header className="no-print flex flex-wrap items-center justify-between gap-6 border-b border-[var(--border-hairline)] pb-6">
-        <div>
-          <p className="font-mono text-xs font-medium text-[var(--text-muted)]">
-            ATS resume · Verified December 2026
+    <PageSettle className="desktop-container print-only-clean py-12 space-y-8">
+      <header className="no-print flex items-end justify-between gap-6 border-b border-[var(--border-hairline)] pb-6">
+        <div className="space-y-1.5">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-link)]">
+            ATS Resume · {profile.lastUpdated}
           </p>
-          <h1 className="mt-1 font-display text-3xl font-medium text-[var(--text-primary)]">
+          <h1 className="font-display text-4xl font-medium tracking-tight text-[var(--text-primary)]">
             Curriculum Vitae
           </h1>
         </div>
 
         <div className="flex items-center gap-3">
+          <a
+            href="/Resume_Ezhilarasan_M.pdf"
+            download="Resume_Ezhilarasan_M.pdf"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 py-2.5 text-sm font-medium text-[var(--accent-btn-text)] transition-colors hover:bg-[var(--accent-btn-hover)]"
+          >
+            <Icons.DownloadSimple size={16} />
+            <span>Download PDF</span>
+          </a>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
           >
             <Icons.Printer size={16} />
-            <span>Print CV</span>
+            <span>Print A4</span>
           </button>
-
-          <a href="/Resume_Ezhilarasan_M.pdf" download="Resume_Ezhilarasan_M.pdf">
-            <ActionButton variant="primary" icon={<Icons.DownloadSimple size={16} />}>
-              Download official PDF
-            </ActionButton>
-          </a>
         </div>
       </header>
 
-      {/* Structured Paper / Sheet Container */}
-      <article className="arch-card space-y-8 p-10">
-        {/* Identity Banner */}
+      <article className="atelier-panel mx-auto max-w-4xl space-y-7 p-10">
         <div className="flex items-start justify-between gap-6 border-b border-[var(--border-hairline)] pb-6">
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <h2 className="font-display text-3xl font-medium text-[var(--text-primary)]">
               {profile.name}
             </h2>
-            <p className="text-sm font-medium text-[var(--accent-link)]">
-              {profile.programme} · {profile.institution}
+            <p className="text-sm font-medium text-[var(--text-secondary)]">
+              {profile.programme} {profile.department} ({profile.studyPeriod}) · {profile.institution}
             </p>
             <p className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-              Reg No: {profile.registerNumber} · Study period: {profile.studyPeriod} · CGPA: {profile.cgpa} · IEEE #{profile.ieeeMemberId.replace(/^#/, "")}
+              CGPA {profile.cgpa} · Register {profile.registerNumber} · IEEE{" "}
+              {profile.ieeeMemberId}
             </p>
           </div>
 
           <div className="space-y-1 text-right font-mono text-xs text-[var(--text-secondary)]">
             <p>{profile.emailPrimary}</p>
             <p>{profile.emailAcademic}</p>
-            <p>{profile.phone}</p>
+            <p className="tabular-nums">{profile.phone}</p>
             <p>{profile.location}</p>
+            <p className="text-[var(--accent-link)]">ezhil.tech</p>
           </div>
         </div>
 
-        {/* Career Objective */}
-        <section className="space-y-2">
-          <h3 className="font-mono text-xs font-medium text-[var(--accent-link)]">
-            Professional objective
+        <section className="space-y-1.5">
+          <h3 className="font-mono text-xs uppercase tracking-wider text-[var(--accent-link)]">
+            Summary
           </h3>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             {profile.careerObjective}
           </p>
         </section>
 
-        {/* Experience & Recognition */}
-        <section className="space-y-4">
-          <h3 className="font-mono text-xs font-medium text-[var(--accent-link)]">
-            Internships, recognition &amp; academic milestones
+        <section className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
+          <h3 className="font-mono text-xs uppercase tracking-wider text-[var(--accent-link)]">
+            Technical Stack
           </h3>
-          <div className="space-y-3">
-            {experience.slice(0, 6).map((item) => (
-              <div
-                key={item.id}
-                className="flex items-start justify-between gap-6 border-b border-[var(--border-hairline)] pb-3 last:border-0"
-              >
-                <div className="space-y-1">
-                  <p className="font-display text-sm font-medium text-[var(--text-primary)]">
-                    {item.title} ·{" "}
-                    <span className="font-normal text-[var(--text-secondary)]">
-                      {item.organization}
-                    </span>
-                  </p>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {item.description}
-                  </p>
-                </div>
-                <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]">
-                  {item.period}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Key Projects */}
-        <section className="space-y-4">
-          <h3 className="font-mono text-xs font-medium text-[var(--accent-link)]">
-            Selected engineering projects ({projects.length} total)
-          </h3>
-          <div className="grid grid-cols-2 gap-4">
-            {projects.slice(0, 6).map((proj) => (
-              <div key={proj.id} className="arch-subtle space-y-1.5 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-display text-sm font-medium text-[var(--text-primary)]">
-                    {proj.title}
-                  </p>
-                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                    {proj.period}
-                  </span>
-                </div>
-                <p className="text-xs text-[var(--text-secondary)]">{proj.subtitle}</p>
-                <p className="font-mono text-[11px] text-[var(--accent-link)]">
-                  {proj.techStack.slice(0, 4).join(" · ")}
+          <div className="grid grid-cols-2 gap-x-8 gap-y-2.5 text-xs">
+            {skillGroups.map((g) => (
+              <div key={g.id} className="space-y-0.5">
+                <p className="font-display font-semibold text-[var(--text-primary)]">{g.title}</p>
+                <p className="text-[var(--text-secondary)]">
+                  {g.items.map((item) => item.name).join(" · ")}
                 </p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Competitive Benchmarks & Stack */}
-        <div className="grid grid-cols-12 gap-6">
-          <section className="col-span-7 space-y-3">
-            <h3 className="font-mono text-xs font-medium text-[var(--accent-link)]">
-              Technical proficiencies
-            </h3>
-            <div className="flex flex-wrap gap-1.5">
-              {skills.map((s) => (
-                <span key={s.id} className="arch-tag">
-                  {s.name}
-                </span>
-              ))}
-            </div>
-          </section>
-
-          <section className="col-span-5 space-y-3">
-            <h3 className="font-mono text-xs font-medium text-[var(--accent-link)]">
-              Coding &amp; certifications
-            </h3>
-            <div className="space-y-2">
-              {competitive.map((c) => (
-                <div key={c.id} className="arch-subtle px-3.5 py-2.5">
-                  <p className="font-display text-xs font-medium tabular-nums text-[var(--text-primary)]">
-                    {c.platform}: {c.headlineValue} {c.headlineLabel}
-                  </p>
-                  <p className="font-mono text-[11px] text-[var(--accent-link)]">
-                    {c.percentileOrBadge}
-                  </p>
+        <section className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
+          <h3 className="font-mono text-xs uppercase tracking-wider text-[var(--accent-link)]">
+            Selected Shipped Projects
+          </h3>
+          <div className="space-y-3">
+            {curatedBuilds.slice(0, 6).map((p) => (
+              <div key={p.id} className="space-y-0.5 text-xs">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-display text-sm font-medium text-[var(--text-primary)]">
+                    {p.title}
+                  </span>
+                  <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                    {p.organization} · {p.period}
+                  </span>
                 </div>
-              ))}
-              <p className="text-xs text-[var(--text-secondary)]">
-                + {certifications.length} verified certificates (NPTEL Elite, AWS, Oracle Cloud GenAI, UiPath).
-              </p>
-            </div>
-          </section>
-        </div>
+                <p className="text-[var(--text-secondary)]">{p.subtitle}</p>
+                <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                  Stack: {p.techStack.slice(0, 6).join(", ")}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
+          <h3 className="font-mono text-xs uppercase tracking-wider text-[var(--accent-link)]">
+            Experience &amp; Awards
+          </h3>
+          <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-xs">
+            {experience.slice(0, 6).map((e) => (
+              <div key={e.id} className="space-y-0.5">
+                <p className="font-display font-medium text-[var(--text-primary)]">{e.title}</p>
+                <p className="font-mono text-[11px] text-[var(--accent-link)]">
+                  {e.organization} · {e.period}
+                </p>
+                {e.highlight && (
+                  <p className="font-mono text-[11px] text-[var(--accent-award)]">{e.highlight}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-muted)]">
+          {competitive.map((c) => (
+            <span key={c.id} className="font-mono">
+              {c.platform}: {c.headlineValue} ({c.percentileOrBadge})
+            </span>
+          ))}
+        </section>
       </article>
-    </div>
+    </PageSettle>
   );
 }

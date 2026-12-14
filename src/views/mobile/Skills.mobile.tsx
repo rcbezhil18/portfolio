@@ -3,124 +3,142 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAppRuntime } from "@/lib/viewport";
-import type { SkillCategory } from "@/types/portfolio";
+import {
+  buildCuratedSkillGroups,
+  getProjectHref,
+  type CuratedSkillDomainId,
+} from "@/lib/portfolio-curation";
 import { Icons } from "@/components/shared/BrandIcons";
-
-const SKILL_TABS: Array<{ id: "all" | SkillCategory; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "languages", label: "Languages" },
-  { id: "frontend-3d", label: "Frontend" },
-  { id: "backend-cloud", label: "Backend" },
-  { id: "applied-ai", label: "Applied AI" },
-  { id: "security-qa", label: "QA & security" },
-];
 
 export function SkillsMobile() {
   const { bundle } = useAppRuntime();
-  const [selectedCategory, setSelectedCategory] = useState<"all" | SkillCategory>("all");
+  const [selectedDomain, setSelectedDomain] = useState<"all" | CuratedSkillDomainId>("all");
 
-  const filtered = useMemo(
+  const skillGroups = useMemo(
+    () => buildCuratedSkillGroups(bundle.skills, bundle.projects),
+    [bundle.skills, bundle.projects]
+  );
+
+  const visibleGroups = useMemo(
     () =>
-      selectedCategory === "all"
-        ? bundle.skills
-        : bundle.skills.filter((s) => s.category === selectedCategory),
-    [bundle.skills, selectedCategory]
+      selectedDomain === "all"
+        ? skillGroups
+        : skillGroups.filter((g) => g.id === selectedDomain),
+    [selectedDomain, skillGroups]
   );
 
   return (
-    <div className="mobile-container arch-enter space-y-5 pt-5">
+    <div className="mobile-container arch-enter space-y-6 pt-5">
       <header className="space-y-1.5 border-b border-[var(--border-hairline)] pb-4">
-        <p className="font-mono text-xs tabular-nums text-[var(--accent-link)]">
-          {bundle.skills.length} verified skills
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent-link)]">
+          Technical Matrix
         </p>
         <h1 className="font-display text-2xl font-medium text-[var(--text-primary)]">
-          Technical stack
+          Skills &amp; Production Stack
         </h1>
         <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-          Tools and engineering disciplines validated in production builds and assessments.
+          Organized by domain and linked to shipped systems rather than arbitrary percentage scores.
         </p>
       </header>
 
-      <div
-        className="mobile-scroll-strip pb-1"
-        role="tablist"
-        aria-label="Skill category filter"
-      >
-        {SKILL_TABS.map((tab) => {
-          const active = selectedCategory === tab.id;
-          const count =
-            tab.id === "all"
-              ? bundle.skills.length
-              : bundle.skills.filter((s) => s.category === tab.id).length;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setSelectedCategory(tab.id)}
-              className={`mobile-scroll-card inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium transition-colors duration-150 ${
-                active
-                  ? "bg-[var(--accent-btn)] text-[var(--accent-btn-text)]"
-                  : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span className="font-mono text-[11px] tabular-nums">({count})</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {filtered.map((skill) => (
-          <div key={skill.id} className="arch-card flex flex-col justify-between space-y-3 p-4">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                  {skill.categoryLabel}
-                </span>
-                <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-[var(--accent-link)]">
-                  {skill.proficiency}%
-                </span>
-              </div>
-
-              <h2 className="font-display text-base font-medium leading-snug text-[var(--text-primary)]">
-                {skill.name}
-              </h2>
-            </div>
-
-            <div className="space-y-2">
-              <div
-                role="progressbar"
-                aria-label={`${skill.name} proficiency`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={skill.proficiency}
-                className="h-1.5 w-full overflow-hidden rounded-[4px] bg-[var(--bg-subtle)]"
-              >
-                <div
-                  className="h-full rounded-[4px] bg-[var(--accent-primary)]"
-                  style={{ width: `${skill.proficiency}%` }}
-                />
-              </div>
-
-              <div className="flex items-center justify-between text-xs tabular-nums text-[var(--text-muted)]">
-                <span>{skill.levelLabel}</span>
-                <span className="font-mono">{skill.years}</span>
-              </div>
-            </div>
-          </div>
+      <div className="mobile-scroll-strip">
+        <button
+          type="button"
+          onClick={() => setSelectedDomain("all")}
+          className={`mobile-scroll-card inline-flex min-h-[40px] items-center rounded-lg border px-3 text-xs font-medium ${
+            selectedDomain === "all"
+              ? "border-[var(--accent-primary)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+              : "border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
+          }`}
+        >
+          All
+        </button>
+        {skillGroups.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            onClick={() => setSelectedDomain(g.id)}
+            className={`mobile-scroll-card inline-flex min-h-[40px] items-center rounded-lg border px-3 text-xs font-medium ${
+              selectedDomain === g.id
+                ? "border-[var(--accent-primary)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                : "border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
+            }`}
+          >
+            {g.title}
+          </button>
         ))}
       </div>
 
-      <Link
-        href="/certifications"
-        className="arch-card flex min-h-[44px] items-center justify-between px-4 py-3 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)]"
-      >
-        <span>Browse {bundle.certifications.length} verified certifications</span>
-        <Icons.ArrowRight size={15} className="text-[var(--accent-link)]" />
-      </Link>
+      <div className="space-y-6">
+        {visibleGroups.map((group) => (
+          <section key={group.id} className="space-y-3 border-t border-[var(--border-strong)] pt-4">
+            <div className="space-y-1">
+              <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
+                {group.title}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">{group.summary}</p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {group.items.map((item) => (
+                <div key={item.name} className="atelier-panel space-y-2 p-3.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-display text-sm font-medium text-[var(--text-primary)]">
+                      {item.name}
+                    </h3>
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                      {item.context}
+                    </span>
+                  </div>
+                  {item.projects.length > 0 && (
+                    <div className="flex flex-wrap gap-1 border-t border-[var(--border-hairline)] pt-2">
+                      {item.projects.map((p) => (
+                        <Link key={p.id} href={getProjectHref(p.id)} className="atelier-tag">
+                          {p.title}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <section className="space-y-3 border-t border-[var(--border-hairline)] pt-6">
+        <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
+          Algorithmic Problem Solving
+        </h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {bundle.competitive.map((metric) => (
+            <div key={metric.id} className="atelier-panel space-y-3 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-mono text-[11px] text-[var(--text-muted)]">{metric.platform}</p>
+                  <p className="font-display text-2xl font-medium tabular-nums text-[var(--text-primary)]">
+                    {metric.headlineValue}
+                  </p>
+                  <p className="text-xs text-[var(--text-secondary)]">{metric.headlineLabel}</p>
+                </div>
+                <span className="atelier-award-badge">{metric.percentileOrBadge}</span>
+              </div>
+
+              {metric.profileUrl && (
+                <a
+                  href={metric.profileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-1 font-mono text-xs text-[var(--accent-link)]"
+                >
+                  <span>Verify live profile</span>
+                  <Icons.ArrowUpRight size={12} />
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

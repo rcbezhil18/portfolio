@@ -2,18 +2,22 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useAppRuntime } from "@/lib/viewport";
 import { useProjectCaseStudy } from "@/lib/useProjectCaseStudy";
+import { getProjectHref } from "@/lib/portfolio-curation";
 import { ActionButton, Icons } from "@/components/shared/BrandIcons";
+import { LightboxModal, PageSettle } from "@/components/shared/MotionPrimitives";
 
 export function ProjectDetailDesktop({ projectId }: { projectId: string }) {
+  const { bundle } = useAppRuntime();
   const { resolved, loading } = useProjectCaseStudy(projectId);
-  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<{ url: string; title: string } | null>(null);
 
   if (loading) {
     return (
-      <div className="desktop-container py-16">
-        <div className="arch-card flex h-80 items-center justify-center p-8 text-sm text-[var(--text-muted)]">
-          Loading case study...
+      <div className="desktop-container py-20">
+        <div className="atelier-panel mx-auto max-w-3xl p-8 text-center text-sm text-[var(--text-muted)]">
+          Loading engineering case study...
         </div>
       </div>
     );
@@ -22,269 +26,259 @@ export function ProjectDetailDesktop({ projectId }: { projectId: string }) {
   if (!resolved) {
     return (
       <div className="desktop-container py-20">
-        <div className="arch-card mx-auto max-w-xl p-10 text-center space-y-5">
-          <h1 className="font-display text-3xl font-medium text-[var(--text-primary)]">
+        <div className="atelier-panel mx-auto max-w-xl space-y-5 p-10 text-center">
+          <h1 className="font-display text-2xl font-medium text-[var(--text-primary)]">
             Project case study not found
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            The requested build slug (&ldquo;{projectId || "unknown"}&rdquo;) could not be located.
+            This project slug is unavailable or may have been updated in CMS.
           </p>
-          <Link href="/projects" className="inline-block">
-            <ActionButton variant="primary">Return to all projects</ActionButton>
+          <Link href="/projects">
+            <ActionButton variant="primary">Return to Projects</ActionButton>
           </Link>
         </div>
       </div>
     );
   }
 
+  const currentIdx = bundle.projects.findIndex((p) => p.id === resolved.id);
+  const prevProj = currentIdx > 0 ? bundle.projects[currentIdx - 1] : null;
+  const nextProj =
+    currentIdx >= 0 && currentIdx < bundle.projects.length - 1
+      ? bundle.projects[currentIdx + 1]
+      : null;
+
   return (
-    <div className="desktop-container arch-enter py-12 space-y-8">
-      <div className="flex items-center justify-between">
+    <PageSettle className="desktop-container py-12 space-y-12">
+      <div className="flex items-center justify-between gap-4">
         <Link
           href="/projects"
-          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--accent-link)]"
+          className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
-          <Icons.CaretLeft size={16} />
-          <span>Back to projects</span>
+          <Icons.CaretLeft size={14} />
+          <span>Back to projects archive</span>
         </Link>
-
-        <span className="arch-tag">
-          {resolved.category} · {resolved.period}
-        </span>
+        <span className="atelier-tag tabular-nums">{resolved.period}</span>
       </div>
 
-      {/* Header + Action Panel */}
-      <div className="grid grid-cols-12 gap-8">
-        <div className="col-span-8 space-y-4">
-          <h1 className="font-display text-4xl font-medium text-[var(--text-primary)]">
+      {/* Header Monograph */}
+      <header className="grid grid-cols-12 items-start gap-10 border-b border-[var(--border-hairline)] pb-10">
+        <div className="col-span-7 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xs text-[var(--accent-link)]">{resolved.category}</span>
+            <span className="atelier-tag">{resolved.organization}</span>
+            {resolved.badge && <span className="atelier-award-badge">{resolved.badge}</span>}
+          </div>
+
+          <h1 className="font-display text-4xl leading-tight font-medium tracking-tight text-[var(--text-primary)]">
             {resolved.title}
           </h1>
-          <p className="text-lg text-[var(--text-secondary)]">{resolved.subtitle}</p>
+          <p className="text-lg leading-relaxed text-[var(--text-secondary)]">{resolved.subtitle}</p>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             {resolved.description}
           </p>
 
-          <div className="flex flex-wrap gap-2 pt-1">
-            {resolved.sdgs.map((sdg) => (
-              <span
-                key={sdg}
-                className="rounded-[4px] border border-[var(--status-live-border)] bg-[var(--status-live-bg)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--status-live-text)]"
-              >
-                UN {sdg}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="col-span-4">
-          <div className="arch-card space-y-4 p-5">
-            <div>
-              <p className="font-mono text-xs text-[var(--text-muted)]">Organization</p>
-              <p className="mt-0.5 text-sm font-medium text-[var(--text-primary)]">
-                {resolved.organization}
-              </p>
-            </div>
-            {resolved.badge && (
-              <div>
-                <p className="font-mono text-xs text-[var(--text-muted)]">Recognition / scope</p>
-                <p className="mt-0.5 text-sm font-medium text-[var(--accent-link)]">
-                  {resolved.badge}
-                </p>
-              </div>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            {resolved.liveUrl && (
+              <a href={resolved.liveUrl} target="_blank" rel="noopener noreferrer">
+                <ActionButton variant="primary" icon={<Icons.ArrowUpRight size={15} />}>
+                  Open Live Site
+                </ActionButton>
+              </a>
             )}
-
-            <div className="space-y-2.5 pt-2 border-t border-[var(--border-hairline)]">
-              {resolved.liveUrl && (
-                <a
-                  href={resolved.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-[40px] w-full items-center justify-between rounded-lg bg-[var(--accent-btn)] px-4 py-2 text-xs font-medium text-[var(--accent-btn-text)] transition-colors duration-150 hover:bg-[var(--accent-btn-hover)]"
-                >
-                  <span>Open live production</span>
-                  <Icons.ArrowUpRight size={15} />
-                </a>
-              )}
-              {resolved.githubUrl && (
-                <a
-                  href={resolved.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-[40px] w-full items-center justify-between rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
-                >
-                  <span>Inspect repository</span>
-                  <Icons.GithubLogo size={15} />
-                </a>
-              )}
-            </div>
+            {resolved.githubUrl && (
+              <a href={resolved.githubUrl} target="_blank" rel="noopener noreferrer">
+                <ActionButton variant="secondary" icon={<Icons.GithubLogo size={16} />}>
+                  Source Code
+                </ActionButton>
+              </a>
+            )}
           </div>
         </div>
-      </div>
 
-      {/* Main Preview Screenshot */}
-      <div className="arch-card overflow-hidden p-3">
-        <button
-          type="button"
-          onClick={() => setLightboxImage(resolved.previewImage)}
-          aria-label="Zoom preview image"
-          className="block w-full overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
-        >
-          <img
-            src={resolved.previewImage}
-            alt={`${resolved.title} architecture screenshot`}
-            decoding="async"
-            className="aspect-[16/8.5] w-full object-cover object-top"
-          />
-        </button>
-      </div>
-
-      {/* Problem, Solution, Architecture */}
-      <div className="grid grid-cols-3 gap-5">
-        <div className="arch-card space-y-2 p-6">
-          <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
-            Problem statement
-          </h2>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            {resolved.problem}
-          </p>
-        </div>
-
-        <div className="arch-card space-y-2 p-6">
-          <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
-            Engineered solution
-          </h2>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            {resolved.solution}
-          </p>
-        </div>
-
-        <div className="arch-card space-y-2 p-6">
-          <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
-            System architecture
-          </h2>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            {resolved.architecture}
-          </p>
-        </div>
-      </div>
-
-      {/* Features & Outcomes */}
-      <div className="grid grid-cols-2 gap-5">
-        <div className="arch-card space-y-4 p-6">
-          <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
-            Key technical capabilities
-          </h2>
-          <ul className="space-y-2.5 text-sm text-[var(--text-secondary)]">
-            {resolved.features.map((feat) => (
-              <li key={feat} className="flex items-start gap-2.5">
-                <Icons.Check size={16} className="mt-0.5 shrink-0 text-[var(--accent-link)]" />
-                <span>{feat}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="arch-card space-y-4 p-6">
-          <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
-            Verified outcomes
-          </h2>
-          <ul className="space-y-2.5 text-sm text-[var(--text-secondary)]">
-            {resolved.outcomes.map((out) => (
-              <li key={out} className="flex items-start gap-2.5">
-                <Icons.Trophy size={16} className="mt-0.5 shrink-0 text-[var(--status-live-text)]" />
-                <span>{out}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Stack + Schema / Flow + Evidence */}
-      <div className="grid grid-cols-12 gap-5">
-        <div
-          className={`arch-card space-y-4 p-6 ${
-            resolved.evidenceImage ? "col-span-6" : "col-span-12"
-          }`}
-        >
-          <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
-            Technology stack
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {resolved.techStack.map((tech) => (
-              <span key={tech} className="arch-tag">
-                {tech}
-              </span>
-            ))}
-          </div>
-          {resolved.flowDiagram && (
-            <div className="arch-subtle p-4">
-              <p className="mb-1.5 font-mono text-xs text-[var(--text-muted)]">
-                Execution pipeline
-              </p>
-              <p className="font-mono text-xs leading-relaxed text-[var(--accent-link)]">
-                {resolved.flowDiagram}
-              </p>
-            </div>
-          )}
-          {resolved.databaseSchema && (
-            <div className="arch-subtle p-4">
-              <p className="mb-1.5 font-mono text-xs text-[var(--text-muted)]">
-                Data schema / entities
-              </p>
-              <p className="font-mono text-xs leading-relaxed text-[var(--text-secondary)]">
-                {resolved.databaseSchema}
-              </p>
-            </div>
-          )}
-        </div>
-
-        {resolved.evidenceImage && (
-          <div className="arch-card col-span-6 space-y-3 p-6">
-            <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
-              Verification evidence
-            </h2>
+        <div className="col-span-5">
+          <div className="atelier-frame group">
             <button
               type="button"
-              onClick={() => setLightboxImage(resolved.evidenceImage ?? null)}
-              aria-label="Enlarge project evidence photo"
-              className="block w-full overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+              onClick={() => setLightbox({ url: resolved.previewImage, title: resolved.title })}
+              className="atelier-frame-inner relative block w-full"
+              aria-label={`Inspect ${resolved.title} screenshot`}
             >
               <img
-                src={resolved.evidenceImage}
-                alt={`${resolved.title} recognition evidence`}
-                decoding="async"
-                className="aspect-[16/9] w-full object-cover"
+                src={resolved.previewImage}
+                alt={`${resolved.title} primary screenshot`}
+                className="aspect-[16/10] w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
               />
+              <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded bg-black/75 px-2.5 py-1 font-mono text-[10px] text-white">
+                <Icons.Eye size={12} />
+                <span>Zoom</span>
+              </span>
             </button>
-          </div>
-        )}
-      </div>
-
-      {lightboxImage && (
-        <div
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-6 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Image lightbox preview"
-          onClick={() => setLightboxImage(null)}
-        >
-          <div className="relative max-w-5xl" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={() => setLightboxImage(null)}
-              aria-label="Close image preview"
-              className="absolute -top-3 -right-3 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-float)]"
-            >
-              <Icons.X size={16} />
-            </button>
-            <img
-              src={lightboxImage}
-              alt={`${resolved.title} enlarged`}
-              className="max-h-[84vh] w-auto rounded-[12px] border border-[var(--border-strong)]"
-            />
           </div>
         </div>
-      )}
-    </div>
+      </header>
+
+      {/* Body Grid: Left Sticky Specs / Right Deep Narrative */}
+      <div className="grid grid-cols-12 items-start gap-12">
+        <aside className="col-span-4 space-y-6 lg:sticky lg:top-24">
+          <div className="atelier-panel space-y-4 p-5">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+              Technologies Used
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {resolved.techStack.map((tech) => (
+                <span key={tech} className="atelier-tag">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {resolved.sdgs.length > 0 && (
+            <div className="atelier-panel space-y-3 p-5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                UN SDG Alignment
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {resolved.sdgs.map((sdg) => (
+                  <span key={sdg} className="atelier-tag">
+                    {sdg}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {resolved.evidenceImage && (
+            <div className="atelier-panel space-y-3 p-4">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                Verification Evidence
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  setLightbox({
+                    url: resolved.evidenceImage!,
+                    title: `${resolved.title} verification evidence`,
+                  })
+                }
+                className="block w-full overflow-hidden rounded-lg border border-[var(--border-hairline)]"
+              >
+                <img
+                  src={resolved.evidenceImage}
+                  alt={`${resolved.title} evidence photo`}
+                  className="aspect-[16/10] w-full object-cover"
+                />
+              </button>
+            </div>
+          )}
+        </aside>
+
+        <div className="col-span-8 space-y-10">
+          <section className="grid grid-cols-2 gap-8 border-b border-[var(--border-hairline)] pb-8">
+            <div className="space-y-2">
+              <p className="font-mono text-xs text-[var(--accent-link)]">01 / Problem Statement</p>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                {resolved.problem}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <p className="font-mono text-xs text-[var(--accent-link)]">02 / Engineering Solution</p>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                {resolved.solution}
+              </p>
+            </div>
+          </section>
+
+          <section className="space-y-3 border-b border-[var(--border-hairline)] pb-8">
+            <p className="font-mono text-xs text-[var(--accent-link)]">03 / Architecture Overview</p>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {resolved.architecture}
+            </p>
+          </section>
+
+          {resolved.features.length > 0 && (
+            <section className="space-y-3 border-b border-[var(--border-hairline)] pb-8">
+              <p className="font-mono text-xs text-[var(--accent-link)]">04 / Core Capabilities</p>
+              <ul className="grid grid-cols-2 gap-3 text-sm text-[var(--text-secondary)]">
+                {resolved.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <Icons.Check size={15} className="mt-1 shrink-0 text-[var(--status-live-text)]" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {(resolved.flowDiagram || resolved.databaseSchema) && (
+            <section className="space-y-4 border-b border-[var(--border-hairline)] pb-8">
+              <p className="font-mono text-xs text-[var(--accent-link)]">
+                05 / Data Flow &amp; Schema Notes
+              </p>
+              {resolved.flowDiagram && (
+                <pre className="overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
+                  {resolved.flowDiagram}
+                </pre>
+              )}
+              {resolved.databaseSchema && (
+                <pre className="overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 font-mono text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {resolved.databaseSchema}
+                </pre>
+              )}
+            </section>
+          )}
+
+          {resolved.outcomes.length > 0 && (
+            <section className="space-y-3">
+              <p className="font-mono text-xs text-[var(--accent-link)]">06 / Measured Outcomes</p>
+              <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
+                {resolved.outcomes.map((o) => (
+                  <li key={o} className="flex items-start gap-2.5">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-award)]" />
+                    <span>{o}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+
+      {/* Previous / Next Navigation */}
+      <nav
+        aria-label="Case study pagination"
+        className="flex items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-8 text-xs"
+      >
+        <div>
+          {prevProj && (
+            <Link
+              href={getProjectHref(prevProj.id)}
+              className="inline-flex items-center gap-2 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <Icons.CaretLeft size={14} />
+              <span>Previous: {prevProj.title}</span>
+            </Link>
+          )}
+        </div>
+        <div>
+          {nextProj && (
+            <Link
+              href={getProjectHref(nextProj.id)}
+              className="inline-flex items-center gap-2 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <span>Next: {nextProj.title}</span>
+              <Icons.CaretRight size={14} />
+            </Link>
+          )}
+        </div>
+      </nav>
+
+      <LightboxModal
+        imageUrl={lightbox?.url ?? null}
+        title={lightbox?.title}
+        onClose={() => setLightbox(null)}
+      />
+    </PageSettle>
   );
 }

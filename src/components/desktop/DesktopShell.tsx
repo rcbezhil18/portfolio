@@ -1,25 +1,25 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppRuntime } from "@/lib/viewport";
-import { Icons } from "@/components/shared/BrandIcons";
-import { HeroCanvas } from "@/components/shared/HeroCanvas";
 import { CommandPalette } from "@/components/shared/CommandPalette";
 import { InteractiveTerminal } from "@/components/shared/InteractiveTerminal";
+import { Icons } from "@/components/shared/BrandIcons";
 
 const NAV_LINKS = [
+  { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
   { href: "/skills", label: "Skills" },
   { href: "/experience", label: "Experience" },
   { href: "/certifications", label: "Certifications" },
   { href: "/resume", label: "Resume" },
   { href: "/contact", label: "Contact" },
-];
+] as const;
 
 export function DesktopShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const {
     theme,
     toggleTheme,
@@ -32,71 +32,42 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
     bundle,
   } = useAppRuntime();
 
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [showBackToTop, setShowBackToTop] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0;
-      setScrollProgress(pct);
-      setShowBackToTop(y > 360);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const isNavActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col">
-      <HeroCanvas />
-
-      {/* Top Scroll Progress Indicator */}
-      <div
-        aria-hidden="true"
-        className="no-print fixed top-0 left-0 z-[90] h-[2px] bg-[var(--accent-primary)] transition-[width] duration-75"
-        style={{ width: `${scrollProgress}%` }}
-      />
-
-      <a href="#main-content" className="skip-link no-print">
-        Skip to main content
+    <div className="relative min-h-dvh flex flex-col">
+      <a
+        href="#desktop-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-[var(--accent-btn)] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-[var(--accent-btn-text)]"
+      >
+        Skip to content
       </a>
 
-      {/* Full-Width 64px Sticky Editorial Top Bar */}
-      <header className="no-print desktop-top-bar sticky top-0 z-50 w-full">
+      <header className="desktop-top-bar no-print sticky top-0 z-40">
         <div className="desktop-container flex h-16 items-center justify-between gap-6">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5 text-base font-medium text-[var(--text-primary)]"
+            className="inline-flex shrink-0 items-center gap-2 font-display text-base font-semibold tracking-tight text-[var(--text-primary)] transition-opacity hover:opacity-80"
           >
-            <img
-              src="/images/ezhilarasan-portrait.jpg"
-              alt="Ezhilarasan M portrait"
-              width={28}
-              height={28}
-              className="h-7 w-7 rounded-[6px] border border-[var(--border-hairline)] object-cover object-top"
-            />
-            <span className="font-display tracking-tight whitespace-nowrap">
-              Ezhilarasan.tech
-            </span>
+            <span className="h-2 w-2 rounded-xs bg-[var(--accent-primary)]" aria-hidden="true" />
+            <span>ezhil.tech</span>
           </Link>
 
-          <nav aria-label="Primary Desktop Navigation" className="flex items-center gap-1">
+          <nav aria-label="Primary navigation" className="flex items-center gap-1">
             {NAV_LINKS.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active = isNavActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors duration-150 ${
+                  aria-current={active ? "page" : undefined}
+                  className={`relative rounded-md px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ${
                     active
                       ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]/65 hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {item.label}
@@ -109,18 +80,20 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
-              aria-label="Open command search (Ctrl+K)"
-              className="inline-flex h-8 items-center gap-2 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              title="Command palette (Ctrl+K)"
+              aria-label="Open command search"
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 text-xs text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
               <Icons.MagnifyingGlass size={14} />
-              <kbd className="arch-keycap">Ctrl+K</kbd>
+              <span className="arch-keycap">Ctrl+K</span>
             </button>
 
             <button
               type="button"
               onClick={() => setTerminalOpen(true)}
-              aria-label="Open interactive terminal (~)"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              title="Interactive terminal (~)"
+              aria-label="Open interactive terminal"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
               <Icons.TerminalWindow size={16} />
             </button>
@@ -128,217 +101,174 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              title={theme === "dark" ? "Switch to Warm Editorial Light" : "Switch to Obsidian Dark"}
+              aria-label="Toggle color theme"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
               {theme === "dark" ? <Icons.Sun size={16} /> : <Icons.Moon size={16} />}
             </button>
-
-            <Link
-              href="/admin"
-              aria-label="Open Admin Console"
-              className="inline-flex h-8 items-center rounded-[6px] border border-[var(--border-hairline)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-            >
-              Admin
-            </Link>
           </div>
         </div>
       </header>
 
-      <main id="main-content" className="flex-1">
+      <main id="desktop-main-content" className="flex-1 min-w-0">
         {children}
       </main>
 
-      {/* Editorial Multi-Column Desktop Footer */}
-      <footer className="no-print mt-20 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+      <footer className="no-print border-t border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
         <div className="desktop-container py-12">
-          <div className="grid grid-cols-12 gap-10">
-            <div className="col-span-5 space-y-4">
-              <div className="flex items-center gap-3">
-                <img
-                  src="/images/ezhilarasan-portrait.jpg"
-                  alt="Ezhilarasan M"
-                  width={40}
-                  height={40}
-                  className="h-10 w-10 rounded-[8px] border border-[var(--border-hairline)] object-cover object-top"
-                />
-                <div>
-                  <p className="font-display text-base font-medium text-[var(--text-primary)]">
-                    {bundle.profile.name}
-                  </p>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {bundle.profile.programme} · {bundle.profile.location}
-                  </p>
-                </div>
+          <div className="grid grid-cols-12 gap-8">
+            <div className="col-span-5 space-y-3">
+              <div className="inline-flex items-center gap-2 font-display text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                <span className="h-2 w-2 rounded-xs bg-[var(--accent-primary)]" aria-hidden="true" />
+                <span>ezhil.tech</span>
               </div>
-              <p className="max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
-                Full Stack &amp; AI Systems Engineer shipping production websites, multi-platform cloud architectures, and IEEE-verified ML research.
+              <p className="max-w-sm text-xs leading-relaxed text-[var(--text-secondary)]">
+                Personal portfolio and engineering log of Ezhilarasan M — Computer Science &amp;
+                Engineering student (Class of 2028) &amp; Full-Stack Developer based in Tamil Nadu, India.
               </p>
-              <p className="font-mono text-xs text-[var(--text-muted)]">
-                IEEE #{bundle.profile.ieeeMemberId.replace(/^#/, "")} · Updated {bundle.profile.lastUpdated}
-              </p>
-            </div>
-
-            <div className="col-span-2 space-y-3">
-              <p className="text-xs font-medium text-[var(--text-muted)]">
-                Navigation
-              </p>
-              <ul className="space-y-2 text-sm">
-                {NAV_LINKS.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--accent-link)]"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="col-span-2 space-y-3">
-              <p className="text-xs font-medium text-[var(--text-muted)]">
-                Compliance
-              </p>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/privacy" className="text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--accent-link)]">
-                    Privacy (India DPDP)
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--accent-link)]">
-                    Terms of Use
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/cookies" className="text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--accent-link)]">
-                    Cookie Policy
-                  </Link>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={resetCookieConsent}
-                    className="text-left text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--accent-link)]"
-                  >
-                    Cookie Preferences
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            <div className="col-span-3 space-y-3">
-              <p className="text-xs font-medium text-[var(--text-muted)]">
-                Direct
-              </p>
-              <div className="space-y-2 text-sm text-[var(--text-secondary)]">
+              <div className="flex items-center gap-3 pt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                <span>+91 87542 63278</span>
+                <span>·</span>
                 <a
                   href={`mailto:${bundle.profile.emailPrimary}`}
-                  className="flex items-center gap-2 transition-colors duration-150 hover:text-[var(--accent-link)]"
+                  className="transition-colors hover:text-[var(--text-primary)]"
                 >
-                  <Icons.EnvelopeSimple size={16} />
-                  <span>{bundle.profile.emailPrimary}</span>
+                  {bundle.profile.emailPrimary}
                 </a>
-                <a
-                  href="https://wa.me/918754263278"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 transition-colors duration-150 hover:text-[var(--accent-link)]"
-                >
-                  <Icons.WhatsappLogo size={16} />
-                  <span>{bundle.profile.phone}</span>
-                </a>
-                <div className="flex items-center gap-2 pt-2">
+              </div>
+            </div>
+
+            <div className="col-span-3 space-y-2.5 text-xs">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                Explore
+              </p>
+              <ul className="space-y-1.5 text-[var(--text-secondary)]">
+                <li>
+                  <Link href="/" className="hover:text-[var(--text-primary)]">
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/projects" className="hover:text-[var(--text-primary)]">
+                    Projects archive ({bundle.projects.length})
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/skills" className="hover:text-[var(--text-primary)]">
+                    Skills matrix
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/experience" className="hover:text-[var(--text-primary)]">
+                    Experience &amp; awards
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/certifications" className="hover:text-[var(--text-primary)]">
+                    Certifications ({bundle.certifications.length})
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/resume" className="hover:text-[var(--text-primary)]">
+                    Resume
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="col-span-4 space-y-2.5 text-xs">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                Connect &amp; Compliance
+              </p>
+              <ul className="space-y-1.5 text-[var(--text-secondary)]">
+                <li>
+                  <Link href="/contact" className="hover:text-[var(--text-primary)]">
+                    Contact &amp; WhatsApp inquiry
+                  </Link>
+                </li>
+                <li>
                   <a
                     href={bundle.profile.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="GitHub profile"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                    className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                   >
-                    <Icons.GithubLogo size={16} />
+                    <span>GitHub</span>
+                    <Icons.ArrowUpRight size={11} />
                   </a>
+                </li>
+                <li>
                   <a
                     href={bundle.profile.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="LinkedIn profile"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                    className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                   >
-                    <Icons.LinkedinLogo size={16} />
+                    <span>LinkedIn</span>
+                    <Icons.ArrowUpRight size={11} />
                   </a>
-                </div>
-              </div>
+                </li>
+                <li className="flex flex-wrap items-center gap-3 pt-2 text-[var(--text-muted)]">
+                  <Link href="/privacy" className="hover:text-[var(--text-primary)]">
+                    Privacy
+                  </Link>
+                  <Link href="/terms" className="hover:text-[var(--text-primary)]">
+                    Terms
+                  </Link>
+                  <Link href="/cookies" className="hover:text-[var(--text-primary)]">
+                    Cookies
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={resetCookieConsent}
+                    className="text-[var(--accent-link)] hover:underline"
+                  >
+                    Preferences
+                  </button>
+                </li>
+              </ul>
             </div>
           </div>
 
-          <div className="mt-10 flex items-center justify-between border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-muted)]">
-            <span>© {new Date().getFullYear()} {bundle.profile.name}. Engineered in India.</span>
-            <span>Hosted on Firebase Spark Plan · Custom domain ezhil.tech</span>
+          <div className="mt-10 flex items-center justify-between border-t border-[var(--border-hairline)] pt-5 text-[11px] text-[var(--text-muted)]">
+            <span className="font-mono">ezhil.tech · Built with Next.js, TypeScript &amp; Firebase</span>
+            <span>© 2026 Ezhilarasan M · Tamil Nadu, India</span>
           </div>
         </div>
       </footer>
 
-      {/* Scroll-Triggered Back-to-Top and Contact Controls */}
-      {showBackToTop && (
-        <div
-          className={`no-print fixed right-6 z-40 flex items-center gap-2 ${
-            cookieConsent === "unset" ? "bottom-24" : "bottom-6"
-          }`}
-        >
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            aria-label="Back to top"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-float)] transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
-          >
-            <Icons.ArrowUp size={16} />
-          </button>
-
-          <Link
-            href="/contact"
-            aria-label="Contact Ezhilarasan"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-btn)] px-4 text-xs font-medium text-[var(--accent-btn-text)] shadow-[var(--shadow-float)] transition-colors duration-150 hover:bg-[var(--accent-btn-hover)]"
-          >
-            <Icons.ChatCircleText size={16} />
-            <span>Contact</span>
-          </Link>
-        </div>
-      )}
-
-      {/* DPDP / Privacy Cookie Consent Toast */}
       {cookieConsent === "unset" && (
-        <aside
-          aria-label="Privacy and cookie notice"
-          className="no-print fixed bottom-4 left-6 z-50 max-w-md"
+        <div
+          role="dialog"
+          aria-label="Cookie and analytics preferences"
+          className="no-print fixed bottom-5 right-5 z-40 max-w-sm"
         >
-          <div className="flex flex-col gap-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-float)]">
+          <div className="atelier-panel space-y-3 p-4">
+            <p className="font-display text-xs font-medium text-[var(--text-primary)]">
+              Privacy &amp; Essential Storage
+            </p>
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              Essential storage saves your theme and consent state. Optional Firebase Analytics is disabled unless you opt in.{" "}
-              <Link href="/cookies" className="underline text-[var(--accent-link)] hover:text-[var(--text-primary)]">
-                Cookie Policy
-              </Link>
+              Essential theme state uses local storage only. Optional Firebase Analytics activates solely on explicit consent.
             </p>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={acceptAllCookies}
-                className="rounded-[6px] bg-[var(--accent-btn)] px-3.5 py-1.5 text-xs font-medium text-[var(--accent-btn-text)] transition-colors duration-150 hover:bg-[var(--accent-btn-hover)]"
+                className="flex-1 rounded-md bg-[var(--accent-btn)] px-3 py-2 text-xs font-medium text-[var(--accent-btn-text)] transition-colors hover:bg-[var(--accent-btn-hover)]"
               >
-                Accept All
+                Accept analytics
               </button>
               <button
                 type="button"
                 onClick={acceptEssentialOnly}
-                className="rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
+                className="rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
               >
-                Essential Only
+                Essential only
               </button>
             </div>
           </div>
-        </aside>
+        </div>
       )}
 
       <CommandPalette />
