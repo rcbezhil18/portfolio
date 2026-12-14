@@ -263,6 +263,12 @@ export async function saveBio(bio: BioData): Promise<boolean> {
   return true;
 }
 
+const LEGACY_CERT_PREVIEW_IMAGES: Record<string, string> = {
+  "/certificates/nptel-dsa-java.pdf": "/certificates/nptel-dsa-java.webp",
+  "/certificates/coursera-duke-cloud.pdf": "/certificates/coursera-duke-cloud.webp",
+  "/certificates/celonis-rising-star.pdf": "/certificates/celonis-rising-star.webp",
+};
+
 export async function getCertifications(): Promise<Certificate[]> {
   const db = getFirebaseClientDb();
   if (!db) return CURATED_CERTIFICATES;
@@ -270,7 +276,11 @@ export async function getCertifications(): Promise<Certificate[]> {
   try {
     const snap = await getDocs(query(collection(db, "certificates"), orderBy("sortOrder", "asc")));
     if (snap.empty) return CURATED_CERTIFICATES;
-    return snap.docs.map((d) => d.data() as Certificate);
+    return snap.docs.map((d) => {
+      const cert = d.data() as Certificate;
+      const upgradedPreview = LEGACY_CERT_PREVIEW_IMAGES[cert.previewUrl];
+      return upgradedPreview ? { ...cert, previewUrl: upgradedPreview } : cert;
+    });
   } catch {
     return CURATED_CERTIFICATES;
   }
