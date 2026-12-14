@@ -43,7 +43,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
       <Cursor />
 
       {/* Main Page Content */}
-      <main className="flex-grow w-full relative z-10 pb-24">
+      <main className="flex-grow w-full relative z-10 pb-4">
         {children}
       </main>
 

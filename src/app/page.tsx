@@ -55,12 +55,12 @@ export default function Home() {
   };
 
   return (
-    <div className="relative min-h-[90vh] flex flex-col justify-center items-center px-4 overflow-hidden pt-12 pb-24 sm:pb-28">
+    <div className="relative flex flex-col justify-center items-center px-4 overflow-hidden pt-8 sm:pt-12 pb-4 sm:pb-8">
       {/* Aurora Floating Glows */}
       <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-violet-600/10 blur-[100px] animate-aurora pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-96 h-96 rounded-full bg-cyan-600/10 blur-[120px] animate-aurora pointer-events-none" style={{ animationDelay: "-5s" }} />
 
-      <div className="max-w-4xl w-full text-center z-10 space-y-8 select-none">
+      <div className="max-w-4xl w-full text-center z-10 space-y-6 select-none">
         {/* Intro Chip */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -162,12 +162,13 @@ export default function Home() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="flex items-center justify-center gap-5 pt-8 text-white/40"
+          className="flex items-center justify-center gap-5 pt-3 text-white/40"
         >
           <a
             href="https://github.com/rcbezhil18"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="GitHub Profile"
             className="hover:text-white transition-colors cursor-pointer"
           >
             <Github className="w-5 h-5" />
@@ -176,35 +177,13 @@ export default function Home() {
             href="https://linkedin.com/in/ezhilarasan--m"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="LinkedIn Profile"
             className="hover:text-white transition-colors cursor-pointer"
           >
             <Linkedin className="w-5 h-5" />
           </a>
         </motion.div>
       </div>
-
-      {/* Floating Scroll Indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8 }}
-        className="mt-10 z-10 flex flex-col items-center gap-1.5 text-white/30 text-[10px] uppercase tracking-widest select-none"
-      >
-        <span>Scroll Down</span>
-        <div className="w-4 h-7 rounded-full border border-white/20 p-1 flex justify-center">
-          <motion.div
-            animate={{
-              y: [0, 8, 0],
-            }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className="w-1 h-1.5 rounded-full bg-violet-400"
-          />
-        </div>
-      </motion.div>
     </div>
   );
 }
