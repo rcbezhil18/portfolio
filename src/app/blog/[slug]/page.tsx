@@ -51,8 +51,8 @@ export default async function BlogPostPage({
               headline: blog.title,
               description: blog.excerpt,
               keywords: blog.tags.join(", "),
-              datePublished: "2026-12-01",
-              dateModified: "2026-12-14",
+              datePublished: "2026-12-01T09:00:00+05:30",
+              dateModified: "2026-12-15T19:45:00+05:30",
               url: `${SITE_URL}/blog/${blog.slug}`,
               image: `${SITE_URL}/og-image.png`,
               author: {

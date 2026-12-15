@@ -326,4 +326,23 @@ describe("SEO, India DPDP Compliance, and UX Interactions", () => {
       expect(fs.existsSync(path.join(publicDir, icon.src.replace(/^\//, "")))).toBe(true);
     }
   });
+
+  it("formats ProfilePage and BlogPosting JSON-LD dates as strict ISO 8601 DateTime with timezone", () => {
+    const isoDateTimeWithTz = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/;
+    const layoutSrc = fs.readFileSync(path.join(process.cwd(), "src", "app", "layout.tsx"), "utf-8");
+    const blogSrc = fs.readFileSync(
+      path.join(process.cwd(), "src", "app", "blog", "[slug]", "page.tsx"),
+      "utf-8"
+    );
+
+    const matches = [
+      ...layoutSrc.matchAll(/date(?:Created|Modified|Published):\s*"([^"]+)"/g),
+      ...blogSrc.matchAll(/date(?:Created|Modified|Published):\s*"([^"]+)"/g),
+    ];
+
+    expect(matches.length).toBeGreaterThanOrEqual(4);
+    for (const match of matches) {
+      expect(match[1]).toMatch(isoDateTimeWithTz);
+    }
+  });
 });

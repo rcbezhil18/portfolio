@@ -100,7 +100,8 @@ const GLOBAL_JSON_LD: Record<string, unknown> = {
       isPartOf: { "@id": "https://ezhil.tech/#website" },
       about: { "@id": "https://ezhil.tech/#person" },
       mainEntity: { "@id": "https://ezhil.tech/#person" },
-      dateModified: "2026-12-14",
+      dateCreated: "2025-01-15T09:00:00+05:30",
+      dateModified: "2026-12-15T19:45:00+05:30",
     },
   ],
 };
