@@ -1,4 +1,6 @@
 import React from "react";
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 
@@ -270,5 +272,58 @@ describe("SEO, India DPDP Compliance, and UX Interactions", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("ships crisp multi-resolution brand icons >= 48px without 16x16 ICO blur", () => {
+    const publicDir = path.join(process.cwd(), "public");
+
+    const readPngDimensions = (filePath: string) => {
+      const buf = fs.readFileSync(filePath);
+      expect(buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
+      return {
+        width: buf.readUInt32BE(16),
+        height: buf.readUInt32BE(20),
+      };
+    };
+
+    const expectedPngs: Array<[string, number]> = [
+      ["icon-48.png", 48],
+      ["icon-96.png", 96],
+      ["icon-144.png", 144],
+      ["icon-192.png", 192],
+      ["icon-512.png", 512],
+      ["logo-ezhil.png", 512],
+      ["avatar-ring.png", 256],
+      ["apple-touch-icon.png", 180],
+    ];
+
+    for (const [name, size] of expectedPngs) {
+      const dims = readPngDimensions(path.join(publicDir, name));
+      expect(dims).toEqual({ width: size, height: size });
+    }
+
+    const icoBuf = fs.readFileSync(path.join(publicDir, "favicon.ico"));
+    const icoType = icoBuf.readUInt16LE(2);
+    const frameCount = icoBuf.readUInt16LE(4);
+    expect(icoType).toBe(1);
+    expect(frameCount).toBe(4);
+
+    const frameSizes: number[] = [];
+    for (let i = 0; i < frameCount; i++) {
+      const entryOffset = 6 + i * 16;
+      const w = icoBuf.readUInt8(entryOffset) || 256;
+      const h = icoBuf.readUInt8(entryOffset + 1) || 256;
+      expect(w).toBe(h);
+      frameSizes.push(w);
+    }
+    expect(frameSizes).toEqual([48, 96, 144, 256]);
+    expect(frameSizes).not.toContain(16);
+
+    const manifest = JSON.parse(fs.readFileSync(path.join(publicDir, "manifest.json"), "utf-8")) as {
+      icons: Array<{ src: string }>;
+    };
+    for (const icon of manifest.icons) {
+      expect(fs.existsSync(path.join(publicDir, icon.src.replace(/^\//, "")))).toBe(true);
+    }
   });
 });

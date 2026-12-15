@@ -43,7 +43,7 @@
         ]
       },
       {
-        "source": "@(robots.txt|sitemap.xml|llms.txt|llms-full.txt|manifest.json)",
+        "source": "@(robots.txt|sitemap.xml|llms.txt|llms-full.txt|manifest.json|favicon.ico|icon.svg|icon-*.png|apple-touch-icon.png|logo-ezhil.png|avatar-ring.png)",
         "headers": [
           { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
         ]

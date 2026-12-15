@@ -20,7 +20,7 @@ export default function Footer() {
         <div className="col-span-2 lg:col-span-5 space-y-2.5 sm:space-y-3">
           <div className="flex items-center gap-2.5">
             <img
-              src="/icon-96.png"
+              src="/avatar-ring.png"
               alt="Ezhilarasan M (Ezhil)"
               width={24}
               height={24}

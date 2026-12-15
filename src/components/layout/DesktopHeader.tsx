@@ -64,7 +64,7 @@ export default function DesktopHeader({
           className="inline-flex items-center justify-center w-8 h-8 rounded-full hover:ring-2 hover:ring-violet-500/50 transition-all shrink-0"
         >
           <img
-            src="/icon-96.png"
+            src="/avatar-ring.png"
             alt="Ezhilarasan M (Ezhil)"
             width={32}
             height={32}

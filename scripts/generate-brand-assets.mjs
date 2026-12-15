@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import sharp from "sharp";
 
 const require = createRequire(import.meta.url);
 
@@ -13,10 +14,10 @@ function loadPlaywright() {
     try {
       return require(id);
     } catch {
-      // try next
+      // try next candidate
     }
   }
-  throw new Error("Playwright package could not be resolved for asset generation.");
+  throw new Error("Playwright package could not be resolved for OG card generation.");
 }
 
 function findChromeExecutable() {
@@ -28,8 +29,11 @@ function findChromeExecutable() {
   return candidates.find((p) => fs.existsSync(p));
 }
 
+/**
+ * Assemble a standards-compliant multi-resolution Windows ICO container from PNG buffers.
+ * Entries should be sorted ascending by size and contain PNGs >= 48px (avoiding 16x16 blur).
+ */
 function buildIcoFromPngs(entries) {
-  // entries: Array<{ size: number, data: Buffer }>
   const count = entries.length;
   const headerSize = 6;
   const dirEntrySize = 16;
@@ -45,8 +49,8 @@ function buildIcoFromPngs(entries) {
 
   for (const entry of entries) {
     const dir = Buffer.alloc(dirEntrySize);
-    dir.writeUInt8(entry.size >= 256 ? 0 : entry.size, 0); // width
-    dir.writeUInt8(entry.size >= 256 ? 0 : entry.size, 1); // height
+    dir.writeUInt8(entry.size >= 256 ? 0 : entry.size, 0);
+    dir.writeUInt8(entry.size >= 256 ? 0 : entry.size, 1);
     dir.writeUInt8(0, 2); // color palette
     dir.writeUInt8(0, 3); // reserved
     dir.writeUInt16LE(1, 4); // color planes
@@ -62,17 +66,172 @@ function buildIcoFromPngs(entries) {
   return Buffer.concat([header, ...dirBuffers, ...dataBuffers]);
 }
 
+/**
+ * Tune subtle unsharp masking per target icon dimension so small favicon sizes
+ * preserve eye, hair, and contour crispness without haloing.
+ */
+function sharpenOptionsForSize(sizePx) {
+  if (sizePx <= 48) return { sigma: 0.72, m1: 0.45, m2: 1.35 };
+  if (sizePx <= 96) return { sigma: 0.62, m1: 0.35, m2: 1.05 };
+  if (sizePx <= 192) return { sigma: 0.52, m1: 0.25, m2: 0.8 };
+  return { sigma: 0.42, m1: 0.2, m2: 0.6 };
+}
+
+/**
+ * Resize the tight square face crop cleanly with Lanczos3 and calibrated sharpening.
+ */
+async function resizePortraitSquare(croppedMasterBuf, sizePx) {
+  return sharp(croppedMasterBuf)
+    .resize(sizePx, sizePx, {
+      kernel: sharp.kernel.lanczos3,
+      fastShrinkOnLoad: false,
+    })
+    .sharpen(sharpenOptionsForSize(sizePx))
+    .ensureAlpha()
+    .png({ compressionLevel: 9, adaptiveFiltering: true, palette: false })
+    .toBuffer();
+}
+
+/**
+ * Produce a crisp full-bleed circular transparent PNG (0px outer margin) so Google Search's
+ * own circular badge does not double-shrink the portrait.
+ */
+async function renderFullBleedCircle(croppedMasterBuf, sizePx) {
+  const squarePng = await resizePortraitSquare(croppedMasterBuf, sizePx);
+  const r = sizePx / 2;
+  const maskSvg = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${sizePx} ${sizePx}">` +
+      `<circle cx="${r}" cy="${r}" r="${r}" fill="#ffffff"/>` +
+      `</svg>`
+  );
+
+  return sharp(squarePng)
+    .composite([{ input: maskSvg, blend: "dest-in" }])
+    .png({ compressionLevel: 9, adaptiveFiltering: true, palette: false })
+    .toBuffer();
+}
+
+/**
+ * Produce an on-site circular avatar with a sleek gradient halo for Navbar/Footer UI.
+ */
+async function renderRingedAvatar(croppedMasterBuf, sizePx) {
+  const cx = sizePx / 2;
+  const cy = sizePx / 2;
+  const outerR = sizePx / 2;
+  const ringThickness = Math.max(2, Math.round(sizePx * 0.045));
+  const innerR = outerR - ringThickness;
+  const innerSize = Math.round(innerR * 2);
+
+  const portraitInner = await resizePortraitSquare(croppedMasterBuf, innerSize);
+  const innerCircleMask = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${innerSize}" height="${innerSize}">` +
+      `<circle cx="${innerSize / 2}" cy="${innerSize / 2}" r="${innerSize / 2}" fill="#ffffff"/>` +
+      `</svg>`
+  );
+  const clippedPortrait = await sharp(portraitInner)
+    .composite([{ input: innerCircleMask, blend: "dest-in" }])
+    .png({ compressionLevel: 9, palette: false })
+    .toBuffer();
+
+  const ringFrameSvg = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${sizePx} ${sizePx}">` +
+      `<defs>` +
+      `<linearGradient id="ringGrad" x1="0%" y1="100%" x2="100%" y2="0%">` +
+      `<stop offset="0%" stop-color="#7c3aed"/>` +
+      `<stop offset="55%" stop-color="#d946ef"/>` +
+      `<stop offset="100%" stop-color="#06b6d4"/>` +
+      `</linearGradient>` +
+      `</defs>` +
+      `<circle cx="${cx}" cy="${cy}" r="${outerR}" fill="url(#ringGrad)"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="${innerR + Math.max(1, Math.round(sizePx * 0.012))}" fill="#02040a"/>` +
+      `</svg>`
+  );
+
+  const offset = Math.round((sizePx - innerSize) / 2);
+  return sharp(ringFrameSvg)
+    .composite([{ input: clippedPortrait, left: offset, top: offset }])
+    .png({ compressionLevel: 9, adaptiveFiltering: true, palette: false })
+    .toBuffer();
+}
+
 async function main() {
   const rootDir = process.cwd();
   const publicDir = path.join(rootDir, "public");
-  const srcPortraitPath = path.join(publicDir, "images", "ezhilarasan-portrait.jpg");
+  const primaryPhoto = path.join(publicDir, "photo.jpg");
+  const fallbackPhoto = path.join(publicDir, "images", "ezhilarasan-portrait.jpg");
+  const srcPortraitPath = fs.existsSync(primaryPhoto) ? primaryPhoto : fallbackPhoto;
+
   if (!fs.existsSync(srcPortraitPath)) {
     throw new Error(`Missing portrait asset: ${srcPortraitPath}`);
   }
 
-  const portraitBase64 = fs.readFileSync(srcPortraitPath).toString("base64");
-  const portraitDataUrl = `data:image/jpeg;base64,${portraitBase64}`;
+  const meta = await sharp(srcPortraitPath).metadata();
+  const imgW = meta.width ?? 1024;
+  const imgH = meta.height ?? 1024;
+  const minSide = Math.min(imgW, imgH);
 
+  // Tight face-and-upper-shoulders crop (~56% of source) so small 48px-96px favicons keep
+  // maximum facial resolution without losing ears or upper hair.
+  const cropSize = Math.round(minSide * 0.56);
+  const centerX = Math.round(imgW * 0.465);
+  const centerY = Math.round(imgH * 0.405);
+  const left = Math.max(0, Math.min(imgW - cropSize, Math.round(centerX - cropSize / 2)));
+  const top = Math.max(0, Math.min(imgH - cropSize, Math.round(centerY - cropSize / 2)));
+
+  const croppedMasterBuf = await sharp(srcPortraitPath)
+    .extract({ left, top, width: cropSize, height: cropSize })
+    .png({ compressionLevel: 0 })
+    .toBuffer();
+
+  // Generate crisp full-bleed circular favicons & Google Search icons (48px multiples)
+  const [buf48, buf96, buf144, buf192, buf256, buf512, bufSquare180, bufSquare384, bufRinged256] =
+    await Promise.all([
+      renderFullBleedCircle(croppedMasterBuf, 48),
+      renderFullBleedCircle(croppedMasterBuf, 96),
+      renderFullBleedCircle(croppedMasterBuf, 144),
+      renderFullBleedCircle(croppedMasterBuf, 192),
+      renderFullBleedCircle(croppedMasterBuf, 256),
+      renderFullBleedCircle(croppedMasterBuf, 512),
+      // Apple touch icon: full-bleed opaque 180x180 portrait (iOS applies squircle mask)
+      sharp(await resizePortraitSquare(croppedMasterBuf, 180))
+        .flatten({ background: "#02040a" })
+        .png({ compressionLevel: 9, adaptiveFiltering: true, palette: false })
+        .toBuffer(),
+      resizePortraitSquare(croppedMasterBuf, 384),
+      renderRingedAvatar(croppedMasterBuf, 256),
+    ]);
+
+  fs.writeFileSync(path.join(publicDir, "icon-48.png"), buf48);
+  fs.writeFileSync(path.join(publicDir, "icon-96.png"), buf96);
+  fs.writeFileSync(path.join(publicDir, "icon-144.png"), buf144);
+  fs.writeFileSync(path.join(publicDir, "icon-192.png"), buf192);
+  fs.writeFileSync(path.join(publicDir, "icon-512.png"), buf512);
+  fs.writeFileSync(path.join(publicDir, "logo-ezhil.png"), buf512);
+  fs.writeFileSync(path.join(publicDir, "avatar-ring.png"), bufRinged256);
+  fs.writeFileSync(path.join(publicDir, "apple-touch-icon.png"), bufSquare180);
+
+  // Google Search Central advises multiples of 48px and avoiding 16x16 favicons.
+  const icoBuf = buildIcoFromPngs([
+    { size: 48, data: buf48 },
+    { size: 96, data: buf96 },
+    { size: 144, data: buf144 },
+    { size: 256, data: buf256 },
+  ]);
+  fs.writeFileSync(path.join(publicDir, "favicon.ico"), icoBuf);
+
+  // High-detail SVG favicon embedding lossless 384x384 Lanczos portrait cleanly
+  const svgPortraitDataUrl = `data:image/png;base64,${bufSquare384.toString("base64")}`;
+  const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 384" width="384" height="384">
+  <defs>
+    <clipPath id="circleClip">
+      <circle cx="192" cy="192" r="192"/>
+    </clipPath>
+  </defs>
+  <image href="${svgPortraitDataUrl}" x="0" y="0" width="384" height="384" clip-path="url(#circleClip)" preserveAspectRatio="xMidYMid slice"/>
+</svg>\n`;
+  fs.writeFileSync(path.join(publicDir, "icon.svg"), svgContent, "utf-8");
+
+  // Generate 1200x630 Open Graph / Twitter share card embedding the sharp 384px portrait
   const { chromium } = loadPlaywright();
   const executablePath = findChromeExecutable();
   const browser = await chromium.launch({
@@ -82,161 +241,6 @@ async function main() {
 
   try {
     const page = await browser.newPage();
-
-    // Helper: render rounded portrait PNG of any size in canvas
-    const renderCircularPortrait = async (size, { solidBackdrop = false } = {}) => {
-      const dataUrl = await page.evaluate(
-        async ({ imgSrc, sizePx, useBackdrop }) => {
-          const img = new Image();
-          img.src = imgSrc;
-          await new Promise((resolve, reject) => {
-            img.onload = resolve;
-            img.onerror = reject;
-          });
-
-          const canvas = document.createElement("canvas");
-          canvas.width = sizePx;
-          canvas.height = sizePx;
-          const ctx = canvas.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-
-          if (useBackdrop) {
-            ctx.fillStyle = "#02040a";
-            ctx.fillRect(0, 0, sizePx, sizePx);
-          } else {
-            ctx.clearRect(0, 0, sizePx, sizePx);
-          }
-
-          const pad = useBackdrop ? Math.round(sizePx * 0.08) : Math.max(1, Math.round(sizePx * 0.03));
-          const ringWidth = Math.max(1.5, sizePx * 0.045);
-          const cx = sizePx / 2;
-          const cy = sizePx / 2;
-          const outerRadius = sizePx / 2 - pad;
-          const innerRadius = Math.max(4, outerRadius - ringWidth * 0.72);
-
-          // Gradient ring
-          const grad = ctx.createLinearGradient(0, sizePx, sizePx, 0);
-          grad.addColorStop(0, "#7c3aed");
-          grad.addColorStop(0.55, "#d946ef");
-          grad.addColorStop(1, "#06b6d4");
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
-          ctx.fillStyle = grad;
-          ctx.fill();
-          ctx.restore();
-
-          // Dark hairline separator
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx, cy, innerRadius + Math.max(0.8, sizePx * 0.015), 0, Math.PI * 2);
-          ctx.fillStyle = "#02040a";
-          ctx.fill();
-          ctx.restore();
-
-          // Clipped portrait centered tightly on face/upper shoulders
-          const minSide = Math.min(img.naturalWidth, img.naturalHeight);
-          const cropSize = minSide * 0.68;
-          const sx = Math.max(0, Math.min(img.naturalWidth - cropSize, img.naturalWidth * 0.47 - cropSize / 2));
-          const sy = Math.max(0, Math.min(img.naturalHeight - cropSize, img.naturalHeight * 0.42 - cropSize / 2));
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2);
-          ctx.closePath();
-          ctx.clip();
-          ctx.drawImage(
-            img,
-            sx,
-            sy,
-            cropSize,
-            cropSize,
-            cx - innerRadius,
-            cy - innerRadius,
-            innerRadius * 2,
-            innerRadius * 2
-          );
-          ctx.restore();
-
-          return canvas.toDataURL("image/png");
-        },
-        { imgSrc: portraitDataUrl, sizePx: size, useBackdrop: solidBackdrop }
-      );
-      const base64 = dataUrl.replace(/^data:image\/png;base64,/, "");
-      return Buffer.from(base64, "base64");
-    };
-
-    const buf16 = await renderCircularPortrait(16);
-    const buf32 = await renderCircularPortrait(32);
-    const buf48 = await renderCircularPortrait(48);
-    const buf96 = await renderCircularPortrait(96);
-    const buf192 = await renderCircularPortrait(192);
-    const buf512 = await renderCircularPortrait(512);
-    const bufApple = await renderCircularPortrait(180, { solidBackdrop: true });
-
-    fs.writeFileSync(path.join(publicDir, "icon-48.png"), buf48);
-    fs.writeFileSync(path.join(publicDir, "icon-96.png"), buf96);
-    fs.writeFileSync(path.join(publicDir, "icon-192.png"), buf192);
-    fs.writeFileSync(path.join(publicDir, "icon-512.png"), buf512);
-    fs.writeFileSync(path.join(publicDir, "logo-ezhil.png"), buf512);
-    fs.writeFileSync(path.join(publicDir, "apple-touch-icon.png"), bufApple);
-
-    const icoBuf = buildIcoFromPngs([
-      { size: 16, data: buf16 },
-      { size: 32, data: buf32 },
-      { size: 48, data: buf48 },
-    ]);
-    fs.writeFileSync(path.join(publicDir, "favicon.ico"), icoBuf);
-
-    // Self-contained scalable SVG embedding cropped square portrait inside circular clipPath
-    const renderCroppedSquare = async (sizePx) =>
-      page.evaluate(
-        async ({ imgSrc, sz }) => {
-          const img = new Image();
-          img.src = imgSrc;
-          await new Promise((resolve, reject) => {
-            img.onload = resolve;
-            img.onerror = reject;
-          });
-          const canvas = document.createElement("canvas");
-          canvas.width = sz;
-          canvas.height = sz;
-          const ctx = canvas.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          const minSide = Math.min(img.naturalWidth, img.naturalHeight);
-          const cropSize = minSide * 0.68;
-          const sx = Math.max(0, Math.min(img.naturalWidth - cropSize, img.naturalWidth * 0.47 - cropSize / 2));
-          const sy = Math.max(0, Math.min(img.naturalHeight - cropSize, img.naturalHeight * 0.42 - cropSize / 2));
-          ctx.drawImage(img, sx, sy, cropSize, cropSize, 0, 0, sz, sz);
-          return canvas.toDataURL("image/png");
-        },
-        { imgSrc: portraitDataUrl, sz: sizePx }
-      );
-
-    const croppedSquare192 = await renderCroppedSquare(192);
-    const croppedSquare384 = await renderCroppedSquare(384);
-
-    const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
-  <defs>
-    <linearGradient id="ringGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#7c3aed"/>
-      <stop offset="55%" stop-color="#d946ef"/>
-      <stop offset="100%" stop-color="#06b6d4"/>
-    </linearGradient>
-    <clipPath id="circleClip">
-      <circle cx="96" cy="96" r="84"/>
-    </clipPath>
-  </defs>
-  <circle cx="96" cy="96" r="92" fill="url(#ringGrad)"/>
-  <circle cx="96" cy="96" r="86.5" fill="#02040a"/>
-  <image href="${croppedSquare192}" x="12" y="12" width="168" height="168" clip-path="url(#circleClip)" preserveAspectRatio="xMidYMid slice"/>
-</svg>\n`;
-    fs.writeFileSync(path.join(publicDir, "icon.svg"), svgContent, "utf-8");
-
-    // Generate 1200x630 Open Graph / Twitter share card
     await page.setViewportSize({ width: 1200, height: 630 });
     await page.setContent(`<!doctype html>
 <html>
@@ -394,7 +398,7 @@ async function main() {
   <div class="card">
     <div class="avatar-wrap">
       <div class="avatar-inner">
-        <img src="${croppedSquare384}" alt="Ezhilarasan M" />
+        <img src="${svgPortraitDataUrl}" alt="Ezhilarasan M" />
       </div>
     </div>
     <div class="content">
@@ -414,7 +418,9 @@ async function main() {
 </html>`);
     await page.screenshot({ path: path.join(publicDir, "og-image.png"), type: "png" });
 
-    console.log("Generated rounded favicon suite, logo-ezhil.png, icon.svg, and og-image.png cleanly.");
+    console.log(
+      "Generated Lanczos3 sharp favicon suite (48/96/144/192/512), 48-256 favicon.ico, apple-touch-icon.png, avatar-ring.png, logo-ezhil.png, icon.svg, and og-image.png cleanly."
+    );
   } finally {
     await browser.close();
   }
