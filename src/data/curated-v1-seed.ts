@@ -55,6 +55,12 @@ export interface Enquiry {
   phone: string;
   message: string;
   method: string;
+  dpdpConsent?: boolean;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmTerm?: string;
+  utmContent?: string;
   createdAt: string;
 }
 
@@ -516,7 +522,7 @@ export const CURATED_BIO: BioData = {
   id: "main",
   name: "Ezhilarasan M",
   objective:
-    "Third-year B.E. Computer Science undergraduate (CGPA 7.57) and Full-Stack & Applied AI Engineer focused on production Next.js/React platforms, PostgreSQL & Cloud Firestore data architectures, and real-time computer vision.",
+    "Third-year Computer Science undergraduate (CGPA 7.57) with software engineering internship experience and live production client deployments, seeking Software Engineering roles to build scalable, reliable systems and apply strong computer science and problem-solving fundamentals.",
   biography:
     "Hello! I am Ezhilarasan M, a Computer Science Engineering student at Ramco Institute of Technology (2024–2028) and Full-Stack Developer based in Tamil Nadu, India.\n\nI have shipped live commercial stores (Alamaari Interiors, Annapoorna Mithai, Crackers Falls), completed a Full-Stack Development Internship at AJ Solutions building the ExamSeat PostgreSQL platform, and won 1st Prize at RIT Project Expo 2026 for Medflix. I specialize in connecting responsive frontend interfaces with resilient, security-hardened cloud databases.",
   gpaValue: "7.57",
@@ -573,7 +579,7 @@ The result: **97.07% ISL and 99.24% ASL accuracy** running smoothly at **28.5 FP
     slug: "atomic-transactions-and-firestore-security-rules",
     title: "Hardening Static Next.js Portfolios on Firebase Spark with Firestore Rules",
     excerpt:
-      "Structuring zero-server static exports (`output: \"export\"`) with Firebase Authentication allowlists, atomic stock transactions, and validated enquiry intake.",
+      "Structuring zero-server static exports (output: \"export\") with Firebase Authentication allowlists, atomic stock transactions, and validated enquiry intake.",
     content: `## Security Without a Node Server
 
 On static Firebase Hosting, there are no private API servers sitting in front of your database — which means **Cloud Firestore Security Rules** *are* your backend security perimeter.
@@ -605,5 +611,29 @@ College examination cells must seat overlapping cohorts alternately across uneve
     date: "June 2026",
     readTime: "4 Min Read",
     tags: ["PostgreSQL", "Node.js", "Express", "PDFKit", "Internship"],
+  },
+  {
+    slug: "backend-and-system-design-in-production",
+    title: "Production Backend & System Design Patterns Across ezhil.tech, Medflix & ExamSeat",
+    excerpt:
+      "How edge rate limiting, circuit breakers, jittered retries, idempotent Firestore transactions, 3NF PostgreSQL indexing, and observability keep production apps resilient.",
+    content: `## Designing Reliable Systems Under Real Traffic
+
+Modern full-stack engineering extends far beyond UI components. Across **ezhil.tech**, **Medflix**, **FACES**, **ExamSeat**, and our **Cloudflare Worker AI Gateway**, reliability starts with explicit failure boundaries.
+
+### Traffic Management & Edge Resilience
+
+- **Rate Limiting & Backpressure:** Sliding-window per-IP rate limiting returns HTTP \`429\` with \`Retry-After\` headers alongside strict \`64KB\` payload size caps.
+- **Timeouts, Jittered Retries & Circuit Breakers:** Every upstream API and JWKS verification call runs inside an \`AbortController\` timeout budget, uses randomized full-jitter exponential backoff on transient \`429\`/\`503\` errors, and trips a \`CLOSED -> OPEN -> HALF_OPEN\` circuit breaker on consecutive upstream failures.
+- **Liveness, Readiness & Observability:** \`/healthz\` and \`/readyz\` probes isolate process liveness from dependency readiness while every request carries an \`X-Request-Id\` correlation header in structured JSON logs.
+
+### Data Integrity, Security & Compliance
+
+- **Atomic Concurrency Control:** Medflix prevents double-spending medicine stock with Cloud Firestore \`runTransaction\` isolation; ExamSeat enforces 3NF PostgreSQL constraints and parameterized queries.
+- **Defense-in-Depth:** Strict CORS origin allowlists, HSTS, \`Content-Security-Policy\`, server-side Zod + Firestore Rules validation, and affirmative **India DPDP Act 2023** consent protect user data end-to-end.`,
+    category: "System Design",
+    date: "December 2026",
+    readTime: "6 Min Read",
+    tags: ["System Design", "Backend", "Cloudflare Workers", "PostgreSQL", "Security"],
   },
 ];

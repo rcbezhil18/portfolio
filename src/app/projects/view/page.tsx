@@ -1,14 +1,14 @@
-"use client";
-
+import type { Metadata } from "next";
 import React, { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import CosmicProjectDetail from "@/components/ui/CosmicProjectDetail";
+import DynamicProjectViewClient from "@/components/views/DynamicProjectViewClient";
+import { buildPageMetadata } from "@/lib/seo";
 
-function DynamicProjectContent() {
-  const params = useSearchParams();
-  const id = params.get("id") ?? "";
-  return <CosmicProjectDetail projectId={id} />;
-}
+export const metadata: Metadata = buildPageMetadata({
+  title: "Dynamic Project Case Study",
+  description: "Live Cloud Firestore project case study on ezhil.tech.",
+  path: "/projects",
+  noIndex: true,
+});
 
 export default function DynamicProjectViewPage() {
   return (
@@ -19,7 +19,7 @@ export default function DynamicProjectViewPage() {
         </div>
       }
     >
-      <DynamicProjectContent />
+      <DynamicProjectViewClient />
     </Suspense>
   );
 }

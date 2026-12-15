@@ -7,6 +7,7 @@ export interface GatewayEnv {
   GEMINI_API_KEY?: string;
   FIREBASE_PROJECT_ID?: string;
   ALLOWED_ORIGINS?: string;
+  ALLOW_LOCALHOST_CORS?: string;
   GEMINI_FAST_MODEL?: string;
   GEMINI_REASONING_MODEL?: string;
 }
@@ -14,6 +15,10 @@ export interface GatewayEnv {
 const DEFAULT_PROJECT_ID = "ezhil-tech";
 const DEFAULT_FAST_MODEL = "gemini-3.5-flash-lite";
 const DEFAULT_REASONING_MODEL = "gemini-3.5-flash-lite";
+const UPSTREAM_TIMEOUT_MS = 8500;
+const JWKS_TIMEOUT_MS = 4000;
+const CIRCUIT_FAILURE_THRESHOLD = 5;
+const CIRCUIT_COOLDOWN_MS = 30_000;
 
 const DEFAULT_ORIGINS = [
   "https://ezhil.tech",
@@ -27,7 +32,6 @@ const DEFAULT_ORIGINS = [
 
 const ADMIN_ALLOWLIST = new Set([
   "rcbezhil18@gmail.com",
-  "mu8754263278@gmail.com",
   "953624104043@ritrjpm.ac.in",
 ]);
 
@@ -36,6 +40,19 @@ const RATE_MAX_REQUESTS = 20;
 const rateBuckets = new Map<string, number[]>();
 
 let jwkCache: { keys: JsonWebKey[]; expiresAt: number } | null = null;
+
+type CircuitState = "CLOSED" | "OPEN" | "HALF_OPEN";
+let circuitState: CircuitState = "CLOSED";
+let consecutiveUpstreamFailures = 0;
+let circuitOpenedAt = 0;
+
+export function resetGatewayStateForTests(): void {
+  rateBuckets.clear();
+  jwkCache = null;
+  circuitState = "CLOSED";
+  consecutiveUpstreamFailures = 0;
+  circuitOpenedAt = 0;
+}
 
 function getAllowedOrigins(env: GatewayEnv): string[] {
   if (!env.ALLOWED_ORIGINS) return DEFAULT_ORIGINS;
@@ -46,14 +63,21 @@ function getAllowedOrigins(env: GatewayEnv): string[] {
 
 function isOriginAllowed(origin: string | null, env: GatewayEnv): string | null {
   if (!origin) return null;
-  if (/^http:\/\/127\.0\.0\.1:\d+$/.test(origin) || /^http:\/\/localhost:\d+$/.test(origin)) {
+  if (
+    env.ALLOW_LOCALHOST_CORS === "true" &&
+    (/^http:\/\/127\.0\.0\.1:\d+$/.test(origin) || /^http:\/\/localhost:\d+$/.test(origin))
+  ) {
     return origin;
   }
   const allowed = getAllowedOrigins(env);
   return allowed.includes(origin) ? origin : null;
 }
 
-function corsHeaders(origin: string | null): Record<string, string> {
+function corsHeaders(
+  origin: string | null,
+  requestId?: string,
+  extra?: Record<string, string>
+): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": origin || "https://ezhil.tech",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -61,23 +85,39 @@ function corsHeaders(origin: string | null): Record<string, string> {
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
     "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    ...(requestId ? { "X-Request-Id": requestId } : {}),
+    ...(extra || {}),
   };
 }
 
-function jsonResponse(body: unknown, status: number, origin: string | null): Response {
+function jsonResponse(
+  body: unknown,
+  status: number,
+  origin: string | null,
+  requestId?: string,
+  extraHeaders?: Record<string, string>
+): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: corsHeaders(origin),
+    headers: corsHeaders(origin, requestId, extraHeaders),
   });
 }
 
-function checkRateLimit(clientKey: string): boolean {
+function checkRateLimit(clientKey: string): {
+  allowed: boolean;
+  remaining: number;
+  retryAfterSec: number;
+} {
   const now = Date.now();
   const prev = rateBuckets.get(clientKey) || [];
   const fresh = prev.filter((ts) => now - ts < RATE_WINDOW_MS);
   if (fresh.length >= RATE_MAX_REQUESTS) {
     rateBuckets.set(clientKey, fresh);
-    return false;
+    const oldest = fresh[0] ?? now;
+    const retryAfterSec = Math.max(1, Math.ceil((RATE_WINDOW_MS - (now - oldest)) / 1000));
+    return { allowed: false, remaining: 0, retryAfterSec };
   }
   fresh.push(now);
   rateBuckets.set(clientKey, fresh);
@@ -86,7 +126,11 @@ function checkRateLimit(clientKey: string): boolean {
       if (v.every((t) => now - t >= RATE_WINDOW_MS)) rateBuckets.delete(k);
     }
   }
-  return true;
+  return {
+    allowed: true,
+    remaining: Math.max(0, RATE_MAX_REQUESTS - fresh.length),
+    retryAfterSec: 0,
+  };
 }
 
 function decodeBase64Url(segment: string): Uint8Array {
@@ -97,12 +141,28 @@ function decodeBase64Url(segment: string): Uint8Array {
   return bytes;
 }
 
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchGoogleJwks(): Promise<Array<JsonWebKey & { kid?: string }>> {
   if (jwkCache && Date.now() < jwkCache.expiresAt) {
     return jwkCache.keys as Array<JsonWebKey & { kid?: string }>;
   }
-  const res = await fetch(
-    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
+  const res = await fetchWithTimeout(
+    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+    { method: "GET" },
+    JWKS_TIMEOUT_MS
   );
   if (!res.ok) throw new Error("Failed to fetch Google Firebase public keys.");
   const data = (await res.json()) as { keys?: JsonWebKey[] };
@@ -131,14 +191,20 @@ export async function verifyFirebaseAdminToken(
       exp?: number;
       email?: string;
       email_verified?: boolean;
+      admin?: boolean;
     };
 
     if (header.alg !== "RS256" || !header.kid) return null;
     if (payload.aud !== projectId) return null;
     if (payload.iss !== `https://securetoken.google.com/${projectId}`) return null;
     if (!payload.exp || payload.exp * 1000 <= Date.now()) return null;
-    if (!payload.email_verified || !payload.email) return null;
-    if (!ADMIN_ALLOWLIST.has(payload.email.toLowerCase())) return null;
+
+    const isClaimAdmin = payload.admin === true;
+    const isAllowlistedEmail =
+      Boolean(payload.email_verified) &&
+      Boolean(payload.email) &&
+      ADMIN_ALLOWLIST.has((payload.email || "").toLowerCase());
+    if (!isClaimAdmin && !isAllowlistedEmail) return null;
 
     const jwks = await fetchGoogleJwks();
     const jwk = jwks.find((k) => k.kid === header.kid);
@@ -163,7 +229,7 @@ export async function verifyFirebaseAdminToken(
       sigBuffer,
       data
     );
-    return valid ? { email: payload.email.toLowerCase() } : null;
+    return valid ? { email: (payload.email || "admin").toLowerCase() } : null;
   } catch {
     return null;
   }
@@ -193,6 +259,36 @@ function extractModelText(data: InteractionResponse): string {
   return "";
 }
 
+function assertCircuitReady(): void {
+  if (circuitState === "OPEN") {
+    if (Date.now() - circuitOpenedAt >= CIRCUIT_COOLDOWN_MS) {
+      circuitState = "HALF_OPEN";
+    } else {
+      const err = new Error("Upstream circuit breaker open.");
+      (err as Error & { code?: string }).code = "CIRCUIT_OPEN";
+      throw err;
+    }
+  }
+}
+
+function recordUpstreamSuccess(): void {
+  consecutiveUpstreamFailures = 0;
+  circuitState = "CLOSED";
+}
+
+function recordUpstreamFailure(): void {
+  consecutiveUpstreamFailures += 1;
+  if (circuitState === "HALF_OPEN" || consecutiveUpstreamFailures >= CIRCUIT_FAILURE_THRESHOLD) {
+    circuitState = "OPEN";
+    circuitOpenedAt = Date.now();
+  }
+}
+
+function computeFullJitterBackoffMs(attempt: number): number {
+  const capMs = Math.min(2000, 350 * 2 ** attempt);
+  return Math.max(50, Math.floor(Math.random() * capMs));
+}
+
 async function callGeminiStructured<T>(
   apiKey: string,
   opts: {
@@ -202,8 +298,11 @@ async function callGeminiStructured<T>(
     schema: Record<string, unknown>;
     maxOutputTokens: number;
     thinkingLevel?: "minimal" | "low" | "medium";
+    requestId?: string;
   }
 ): Promise<T> {
+  assertCircuitReady();
+
   const payload = JSON.stringify({
     model: opts.model,
     system_instruction: opts.systemInstruction,
@@ -221,19 +320,34 @@ async function callGeminiStructured<T>(
     },
   });
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-        "Api-Revision": "2026-05-20",
-      },
-      body: payload,
-    });
+  const maxAttempts = 3;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    let res: Response;
+    try {
+      res = await fetchWithTimeout(
+        "https://generativelanguage.googleapis.com/v1beta/interactions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+            "Api-Revision": "2026-05-20",
+          },
+          body: payload,
+        },
+        UPSTREAM_TIMEOUT_MS
+      );
+    } catch (err) {
+      if (attempt < maxAttempts - 1) {
+        await new Promise((r) => setTimeout(r, computeFullJitterBackoffMs(attempt)));
+        continue;
+      }
+      recordUpstreamFailure();
+      throw err;
+    }
 
-    if ((res.status === 429 || res.status === 503) && attempt === 0) {
-      await new Promise((r) => setTimeout(r, 900));
+    if ((res.status === 429 || res.status === 503) && attempt < maxAttempts - 1) {
+      await new Promise((r) => setTimeout(r, computeFullJitterBackoffMs(attempt)));
       continue;
     }
 
@@ -243,10 +357,14 @@ async function callGeminiStructured<T>(
         JSON.stringify({
           level: "error",
           event: "gemini_upstream_error",
+          requestId: opts.requestId,
           status: res.status,
           snippet: errSnippet.slice(0, 200),
         })
       );
+      if (res.status >= 500 || res.status === 429) {
+        recordUpstreamFailure();
+      }
       throw new Error(`Upstream Gemini status ${res.status}`);
     }
 
@@ -257,14 +375,18 @@ async function callGeminiStructured<T>(
         JSON.stringify({
           level: "error",
           event: "gemini_empty_output",
+          requestId: opts.requestId,
           steps: (data.steps || []).map((s) => s?.type),
         })
       );
+      recordUpstreamFailure();
       throw new Error("Empty model response");
     }
+    recordUpstreamSuccess();
     return JSON.parse(rawText) as T;
   }
 
+  recordUpstreamFailure();
   throw new Error("Upstream Gemini retry exhausted");
 }
 
@@ -353,58 +475,121 @@ const ADMIN_REPLY_SCHEMA = {
 const trim = (s: unknown, max: number) =>
   typeof s === "string" ? s.trim().slice(0, max) : "";
 
+function handleUpstreamError(
+  err: unknown,
+  event: string,
+  fallbackMessage: string,
+  allowedOrigin: string | null,
+  requestId: string
+): Response {
+  const isCircuitOpen = (err as { code?: string } | null)?.code === "CIRCUIT_OPEN";
+  console.error(
+    JSON.stringify({
+      level: "error",
+      event,
+      requestId,
+      circuitState,
+      message: err instanceof Error ? err.message : String(err),
+    })
+  );
+  if (isCircuitOpen) {
+    return jsonResponse(
+      { error: "AI gateway temporarily cooling down.", code: "CIRCUIT_OPEN", requestId },
+      503,
+      allowedOrigin,
+      requestId,
+      { "Retry-After": "30" }
+    );
+  }
+  return jsonResponse({ error: fallbackMessage, requestId }, 502, allowedOrigin, requestId);
+}
+
 export async function handleGatewayRequest(
   request: Request,
   env: GatewayEnv
 ): Promise<Response> {
+  const requestId =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `req-${Date.now()}`;
+  const startedAt = Date.now();
   const url = new URL(request.url);
   const rawOrigin = request.headers.get("Origin");
   const allowedOrigin = isOriginAllowed(rawOrigin, env);
 
   if (request.method === "OPTIONS") {
     if (rawOrigin && !allowedOrigin) {
-      return new Response(null, { status: 403 });
+      return new Response(null, { status: 403, headers: { "X-Request-Id": requestId } });
     }
-    return new Response(null, { status: 204, headers: corsHeaders(allowedOrigin) });
+    return new Response(null, { status: 204, headers: corsHeaders(allowedOrigin, requestId) });
   }
 
-  if (url.pathname === "/health" && request.method === "GET") {
+  if ((url.pathname === "/health" || url.pathname === "/healthz") && request.method === "GET") {
     return jsonResponse(
-      { ok: true, service: "ezhil-tech-ai-gateway", configured: Boolean(env.GEMINI_API_KEY) },
+      {
+        ok: true,
+        status: "alive",
+        service: "ezhil-tech-ai-gateway",
+        configured: Boolean(env.GEMINI_API_KEY),
+        circuitState,
+        requestId,
+      },
       200,
-      allowedOrigin
+      allowedOrigin,
+      requestId
+    );
+  }
+
+  if (url.pathname === "/readyz" && request.method === "GET") {
+    const ready = Boolean(env.GEMINI_API_KEY) && circuitState !== "OPEN";
+    return jsonResponse(
+      {
+        ok: ready,
+        status: ready ? "ready" : "not_ready",
+        service: "ezhil-tech-ai-gateway",
+        configured: Boolean(env.GEMINI_API_KEY),
+        circuitState,
+        requestId,
+      },
+      ready ? 200 : 503,
+      allowedOrigin,
+      requestId
     );
   }
 
   if (rawOrigin && !allowedOrigin) {
-    return jsonResponse({ error: "Origin not permitted." }, 403, null);
+    return jsonResponse({ error: "Origin not permitted.", requestId }, 403, null, requestId);
   }
 
   if (request.method !== "POST") {
-    return jsonResponse({ error: "Method not allowed." }, 405, allowedOrigin);
+    return jsonResponse({ error: "Method not allowed.", requestId }, 405, allowedOrigin, requestId);
   }
 
   if (!env.GEMINI_API_KEY) {
-    return jsonResponse({ error: "Gateway API key not configured." }, 503, allowedOrigin);
+    return jsonResponse({ error: "Gateway API key not configured.", requestId }, 503, allowedOrigin, requestId);
   }
 
   const contentLength = Number(request.headers.get("Content-Length") || "0");
   if (contentLength > 65536) {
-    return jsonResponse({ error: "Payload too large (max 64KB)." }, 413, allowedOrigin);
+    return jsonResponse({ error: "Payload too large (max 64KB).", requestId }, 413, allowedOrigin, requestId);
   }
 
   let body: Record<string, unknown>;
   try {
     const rawBody = await request.text();
     if (rawBody.length > 65536) {
-      return jsonResponse({ error: "Payload too large (max 64KB)." }, 413, allowedOrigin);
+      return jsonResponse({ error: "Payload too large (max 64KB).", requestId }, 413, allowedOrigin, requestId);
     }
     body = JSON.parse(rawBody) as Record<string, unknown>;
   } catch {
-    return jsonResponse({ error: "Invalid JSON payload." }, 400, allowedOrigin);
+    return jsonResponse({ error: "Invalid JSON payload.", requestId }, 400, allowedOrigin, requestId);
   }
 
+  const isLegacyUnversioned = !url.pathname.startsWith("/v1");
   const route = url.pathname.replace(/^\/v1/, "") || "/";
+  const deprecationHeaders: Record<string, string> = isLegacyUnversioned
+    ? { Deprecation: "true", Link: '</v1/chat>; rel="successor-version"' }
+    : {};
   const fastModel = env.GEMINI_FAST_MODEL || DEFAULT_FAST_MODEL;
   const reasoningModel = env.GEMINI_REASONING_MODEL || DEFAULT_REASONING_MODEL;
   const projectId = env.FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID;
@@ -413,14 +598,19 @@ export async function handleGatewayRequest(
   if (route === "/admin-copilot") {
     const admin = await verifyFirebaseAdminToken(request.headers.get("Authorization"), projectId);
     if (!admin) {
-      return jsonResponse({ error: "Unauthorized: Verified Admin Firebase ID token required." }, 401, allowedOrigin);
+      return jsonResponse(
+        { error: "Unauthorized: Verified Admin Firebase ID token required.", requestId },
+        401,
+        allowedOrigin,
+        requestId
+      );
     }
 
     const mode = trim(body.mode, 32);
     const promptInput = trim(body.promptInput, 3000);
     const portfolioContext = trim(body.portfolioContext, 8000);
     if (!promptInput) {
-      return jsonResponse({ error: "Missing promptInput." }, 400, allowedOrigin);
+      return jsonResponse({ error: "Missing promptInput.", requestId }, 400, allowedOrigin, requestId);
     }
 
     try {
@@ -433,8 +623,10 @@ export async function handleGatewayRequest(
           schema: ADMIN_PROJECT_SCHEMA,
           maxOutputTokens: 900,
           thinkingLevel: "low",
+          requestId,
         });
-        return jsonResponse({ ok: true, data: result, admin: admin.email }, 200, allowedOrigin);
+        console.info(JSON.stringify({ level: "info", event: "admin_project_draft", requestId, durationMs: Date.now() - startedAt }));
+        return jsonResponse({ ok: true, data: result, admin: admin.email, requestId }, 200, allowedOrigin, requestId, deprecationHeaders);
       }
 
       if (mode === "reply-draft") {
@@ -446,23 +638,37 @@ export async function handleGatewayRequest(
           schema: ADMIN_REPLY_SCHEMA,
           maxOutputTokens: 500,
           thinkingLevel: "minimal",
+          requestId,
         });
-        return jsonResponse({ ok: true, data: result, admin: admin.email }, 200, allowedOrigin);
+        console.info(JSON.stringify({ level: "info", event: "admin_reply_draft", requestId, durationMs: Date.now() - startedAt }));
+        return jsonResponse({ ok: true, data: result, admin: admin.email, requestId }, 200, allowedOrigin, requestId, deprecationHeaders);
       }
 
-      return jsonResponse({ error: "Unsupported admin copilot mode." }, 400, allowedOrigin);
-    } catch {
-      return jsonResponse({ error: "Gemini admin generation unavailable." }, 502, allowedOrigin);
+      return jsonResponse({ error: "Unsupported admin copilot mode.", requestId }, 400, allowedOrigin, requestId);
+    } catch (err) {
+      return handleUpstreamError(err, "admin_copilot_failed", "Gemini admin generation unavailable.", allowedOrigin, requestId);
     }
   }
 
-  // Public rate limit
+  // Public sliding-window rate limit
   const clientIp =
     request.headers.get("CF-Connecting-IP") ||
     request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
     "local";
-  if (!checkRateLimit(clientIp)) {
-    return jsonResponse({ error: "Rate limit exceeded. Please try again shortly." }, 429, allowedOrigin);
+  const rate = checkRateLimit(clientIp);
+  const rateHeaders: Record<string, string> = {
+    "X-RateLimit-Limit": String(RATE_MAX_REQUESTS),
+    "X-RateLimit-Remaining": String(rate.remaining),
+    ...deprecationHeaders,
+  };
+  if (!rate.allowed) {
+    return jsonResponse(
+      { error: "Rate limit exceeded. Please try again shortly.", requestId },
+      429,
+      allowedOrigin,
+      requestId,
+      { ...rateHeaders, "Retry-After": String(rate.retryAfterSec) }
+    );
   }
 
   const portfolioContext = trim(body.portfolioContext, 10000);
@@ -470,7 +676,7 @@ export async function handleGatewayRequest(
   if (route === "/chat" || route === "/") {
     const query = trim(body.query, 600);
     if (!query) {
-      return jsonResponse({ error: "Query must be between 1 and 600 characters." }, 400, allowedOrigin);
+      return jsonResponse({ error: "Query must be between 1 and 600 characters.", requestId }, 400, allowedOrigin, requestId, rateHeaders);
     }
 
     const history = Array.isArray(body.history)
@@ -512,25 +718,20 @@ ${portfolioContext}`,
         schema: CHAT_SCHEMA,
         maxOutputTokens: 900,
         thinkingLevel: "minimal",
+        requestId,
       });
 
-      return jsonResponse({ ok: true, model: fastModel, data: result }, 200, allowedOrigin);
-      } catch (err) {
-      console.error(
-        JSON.stringify({
-          level: "error",
-          event: "chat_failed",
-          message: err instanceof Error ? err.message : String(err),
-        })
-      );
-      return jsonResponse({ error: "Gemini response unavailable." }, 502, allowedOrigin);
+      console.info(JSON.stringify({ level: "info", event: "chat_ok", requestId, durationMs: Date.now() - startedAt }));
+      return jsonResponse({ ok: true, model: fastModel, data: result, requestId }, 200, allowedOrigin, requestId, rateHeaders);
+    } catch (err) {
+      return handleUpstreamError(err, "chat_failed", "Gemini response unavailable.", allowedOrigin, requestId);
     }
   }
 
   if (route === "/match-jd") {
     const jobDescription = trim(body.jobDescription, 2800);
     if (jobDescription.length < 15) {
-      return jsonResponse({ error: "Please paste a meaningful job description (>= 15 chars)." }, 400, allowedOrigin);
+      return jsonResponse({ error: "Please paste a meaningful job description (>= 15 chars).", requestId }, 400, allowedOrigin, requestId, rateHeaders);
     }
 
     try {
@@ -544,24 +745,19 @@ ${portfolioContext}`,
         schema: JD_MATCH_SCHEMA,
         maxOutputTokens: 1100,
         thinkingLevel: "minimal",
+        requestId,
       });
-      return jsonResponse({ ok: true, model: fastModel, data: result }, 200, allowedOrigin);
+      console.info(JSON.stringify({ level: "info", event: "jd_match_ok", requestId, durationMs: Date.now() - startedAt }));
+      return jsonResponse({ ok: true, model: fastModel, data: result, requestId }, 200, allowedOrigin, requestId, rateHeaders);
     } catch (err) {
-      console.error(
-        JSON.stringify({
-          level: "error",
-          event: "jd_match_failed",
-          message: err instanceof Error ? err.message : String(err),
-        })
-      );
-      return jsonResponse({ error: "JD analysis temporarily unavailable." }, 502, allowedOrigin);
+      return handleUpstreamError(err, "jd_match_failed", "JD analysis temporarily unavailable.", allowedOrigin, requestId);
     }
   }
 
   if (route === "/polish-contact") {
     const rawNotes = trim(body.notes, 1000);
     if (rawNotes.length < 5) {
-      return jsonResponse({ error: "Write a few brief notes first." }, 400, allowedOrigin);
+      return jsonResponse({ error: "Write a few brief notes first.", requestId }, 400, allowedOrigin, requestId, rateHeaders);
     }
 
     try {
@@ -573,19 +769,14 @@ ${portfolioContext}`,
         schema: CONTACT_POLISH_SCHEMA,
         maxOutputTokens: 650,
         thinkingLevel: "minimal",
+        requestId,
       });
-      return jsonResponse({ ok: true, model: fastModel, data: result }, 200, allowedOrigin);
+      console.info(JSON.stringify({ level: "info", event: "polish_contact_ok", requestId, durationMs: Date.now() - startedAt }));
+      return jsonResponse({ ok: true, model: fastModel, data: result, requestId }, 200, allowedOrigin, requestId, rateHeaders);
     } catch (err) {
-      console.error(
-        JSON.stringify({
-          level: "error",
-          event: "polish_contact_failed",
-          message: err instanceof Error ? err.message : String(err),
-        })
-      );
-      return jsonResponse({ error: "Brief polishing unavailable." }, 502, allowedOrigin);
+      return handleUpstreamError(err, "polish_contact_failed", "Brief polishing unavailable.", allowedOrigin, requestId);
     }
   }
 
-  return jsonResponse({ error: "Unknown gateway endpoint." }, 404, allowedOrigin);
+  return jsonResponse({ error: "Unknown gateway endpoint.", requestId }, 404, allowedOrigin, requestId, rateHeaders);
 }

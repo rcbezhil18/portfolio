@@ -8,35 +8,39 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date("2026-12-14");
 
   const staticPages = [
-    "",
-    "/about",
-    "/projects",
-    "/skills",
-    "/certifications",
-    "/education",
-    "/resume",
-    "/blog",
-    "/gallery",
-    "/contact",
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
+    { path: "", priority: 1.0, freq: "weekly" as const },
+    { path: "/about", priority: 0.9, freq: "weekly" as const },
+    { path: "/projects", priority: 0.9, freq: "weekly" as const },
+    { path: "/skills", priority: 0.85, freq: "weekly" as const },
+    { path: "/certifications", priority: 0.85, freq: "weekly" as const },
+    { path: "/education", priority: 0.8, freq: "monthly" as const },
+    { path: "/resume", priority: 0.9, freq: "weekly" as const },
+    { path: "/blog", priority: 0.85, freq: "weekly" as const },
+    { path: "/gallery", priority: 0.75, freq: "monthly" as const },
+    { path: "/contact", priority: 0.85, freq: "monthly" as const },
+    { path: "/privacy", priority: 0.4, freq: "yearly" as const },
+    { path: "/terms", priority: 0.4, freq: "yearly" as const },
+    { path: "/cookies", priority: 0.4, freq: "yearly" as const },
+    { path: "/refund-policy", priority: 0.4, freq: "yearly" as const },
+  ].map((entry) => ({
+    url: `${baseUrl}${entry.path}`,
     lastModified,
-    changeFrequency: "weekly" as const,
-    priority: route === "" ? 1.0 : 0.8,
+    changeFrequency: entry.freq,
+    priority: entry.priority,
   }));
 
   const projectPages = CURATED_PROJECTS.map((p) => ({
     url: `${baseUrl}/projects/${p.id}`,
     lastModified,
     changeFrequency: "monthly" as const,
-    priority: 0.7,
+    priority: 0.75,
   }));
 
   const blogPages = CURATED_BLOGS.map((b) => ({
     url: `${baseUrl}/blog/${b.slug}`,
     lastModified,
     changeFrequency: "monthly" as const,
-    priority: 0.6,
+    priority: 0.7,
   }));
 
   return [...staticPages, ...projectPages, ...blogPages];

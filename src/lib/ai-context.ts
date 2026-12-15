@@ -54,7 +54,7 @@ export function buildPortfolioSystemContext(snapshot?: PortfolioSnapshot): strin
     .join("\n");
 
   return [
-    `OWNER: ${bio.name || "Ezhilarasan M"} | SITE: https://ezhil.tech | CONTACT: mu8754263278@gmail.com | WHATSAPP/PHONE: +91 87542 63278 | GITHUB: https://github.com/rcbezhil18 | LINKEDIN: https://linkedin.com/in/ezhilarasan--m`,
+    `OWNER: ${bio.name || "Ezhilarasan M"} | SITE: https://ezhil.tech | CONTACT: rcbezhil18@gmail.com | WHATSAPP/PHONE: +91 87542 63278 | GITHUB: https://github.com/rcbezhil18 | LINKEDIN: https://linkedin.com/in/ezhilarasan--m`,
     `OBJECTIVE: ${bio.objective}`,
     `BIOGRAPHY: ${bio.biography.replace(/\n+/g, " ")}`,
     `EDUCATION:\n${eduLines}`,

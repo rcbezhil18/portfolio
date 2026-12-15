@@ -1,17 +1,31 @@
 {
-  "name": "ezhil.tech | Ezhilarasan M",
+  "id": "/",
+  "name": "ezhil.tech | Ezhilarasan M (Ezhil)",
   "short_name": "ezhil.tech",
-  "description": "Personal developer portfolio of Ezhilarasan M on ezhil.tech.",
+  "description": "Portfolio of Ezhilarasan M (Ezhil) — Full-Stack, Cloud & Applied AI Engineer in Tamil Nadu, India.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#02040a",
   "theme_color": "#02040a",
   "orientation": "portrait-primary",
+  "categories": ["portfolio", "technology", "software"],
   "icons": [
     {
-      "src": "/photo.jpg",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }

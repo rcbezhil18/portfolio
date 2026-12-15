@@ -88,14 +88,14 @@ const intents: IntentPattern[] = [
   {
     keywords: ["contact", "email", "phone", "whatsapp", "location", "india", "tamil nadu", "hire"],
     response:
-      "You can reach Ezhilarasan M from anywhere via **ezhil.tech**:\n- **Email:** mu8754263278@gmail.com\n- **WhatsApp / Phone:** +91 87542 63278\n- **GitHub:** github.com/rcbezhil18\n- **LinkedIn:** linkedin.com/in/ezhilarasan--m\n\nSubmitting the form on **/contact** logs straight to Cloud Firestore with an instant WhatsApp send button!",
+      "You can reach Ezhilarasan M from anywhere via **ezhil.tech**:\n- **Email:** rcbezhil18@gmail.com\n- **WhatsApp / Phone:** +91 87542 63278\n- **GitHub:** github.com/rcbezhil18\n- **LinkedIn:** linkedin.com/in/ezhilarasan--m\n\nSubmitting the form on **/contact** logs straight to Cloud Firestore with an instant WhatsApp send button!",
     prompts: ["Top projects?", "Download Resume"],
     routeLink: { label: "Open Contact Page", href: "/contact" },
   },
   {
     keywords: ["resume", "cv", "download", "pdf"],
     response:
-      "Visit **/resume** to print the clean A4 layout, download **Resume_Ezhilarasan_M.pdf**, or analyze role fit against a job description.",
+      "Visit **/resume** to print the clean A4 layout, download **Ezhilarasan_M_Resume_General.pdf**, or analyze role fit against a job description.",
     prompts: ["Top projects?", "Contact Info"],
     routeLink: { label: "Open Resume & PDF", href: "/resume" },
   },

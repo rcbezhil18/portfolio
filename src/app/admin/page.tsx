@@ -20,7 +20,10 @@ import {
   Award,
   RefreshCw,
   Sparkles,
+  Eye,
+  EyeOff,
 } from "lucide-react";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -29,8 +32,10 @@ import {
   signOut,
   type User as FirebaseUser,
 } from "firebase/auth";
-import { ADMIN_ALLOWED_EMAILS, getFirebaseClientAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { getFirebaseClientAuth, isFirebaseConfigured } from "@/lib/firebase";
 import { runAdminCopilot, type AdminProjectDraft, type AdminReplyDraft } from "@/lib/ai-client";
+import { AdminSkeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/ToastProvider";
 import {
   getEnquiries,
   deleteEnquiry,
@@ -80,10 +85,16 @@ async function fetchAdminDataset() {
 export default function AdminDashboard() {
   const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
-  const [emailInput, setEmailInput] = useState("rcbezhil18@gmail.com");
+  const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [adminAccess, setAdminAccess] = useState<{
+    uid: string;
+    status: "authorized" | "denied";
+    reason?: string;
+  } | null>(null);
 
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -109,17 +120,43 @@ export default function AdminDashboard() {
   const [aiDraftingProject, setAiDraftingProject] = useState(false);
   const [aiReplyingId, setAiReplyingId] = useState<string | null>(null);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, AdminReplyDraft>>({});
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    variant: "danger" | "warning";
+    onConfirm: () => void;
+  } | null>(null);
+  const { showToast } = useToast();
 
-  const isAllowlisted = Boolean(
-    firebaseUser?.email &&
-      ADMIN_ALLOWED_EMAILS.includes(
-        firebaseUser.email.toLowerCase() as (typeof ADMIN_ALLOWED_EMAILS)[number]
-      )
-  );
+  const requestDelete = (
+    title: string,
+    description: string,
+    action: () => Promise<void>
+  ) => {
+    setPendingConfirm({
+      title,
+      description,
+      confirmLabel: "Delete",
+      variant: "danger",
+      onConfirm: () => {
+        setPendingConfirm(null);
+        void action()
+          .then(() => showToast("Deleted from Firestore.", "success"))
+          .catch(() => showToast("Failed to delete item from Firestore.", "error"));
+      },
+    });
+  };
+
+  const adminStatus: "unauthenticated" | "checking" | "authorized" | "denied" = !firebaseUser
+    ? "unauthenticated"
+    : adminAccess?.uid === firebaseUser.uid
+      ? adminAccess.status
+      : "checking";
 
   const handleAiDraftProject = async () => {
     if (!firebaseUser || aiNotes.trim().length < 8) {
-      alert("Enter project bullets/notes first (at least 8 chars).");
+      showToast("Enter project bullets/notes first (at least 8 chars).", "error");
       return;
     }
     setAiDraftingProject(true);
@@ -144,8 +181,9 @@ export default function AdminDashboard() {
         techStack: draft.techStack || prev?.techStack || [],
         features: draft.features || prev?.features || [],
       }));
+      showToast("Drafted case-study fields with Gemini AI", "success");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to draft project with Gemini.");
+      showToast(err instanceof Error ? err.message : "Failed to draft project with Gemini.", "error");
     } finally {
       setAiDraftingProject(false);
     }
@@ -162,8 +200,9 @@ export default function AdminDashboard() {
         idToken,
       });
       setReplyDrafts((prev) => ({ ...prev, [enq.id]: draft }));
+      showToast(`Generated reply draft for ${enq.name}`, "success");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to draft reply with Gemini.");
+      showToast(err instanceof Error ? err.message : "Failed to draft reply with Gemini.", "error");
     } finally {
       setAiReplyingId(null);
     }
@@ -205,15 +244,35 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    if (!isAllowlisted) return;
+    if (!firebaseUser) return;
     let active = true;
-    fetchAdminDataset().then((data) => {
-      if (active) applyDataset(data);
-    });
+    (async () => {
+      try {
+        await firebaseUser.getIdToken(true);
+        const enqs = await getEnquiries();
+        const [projs, sks, edList, bioData, certList] = await Promise.all([
+          getProjects(),
+          getSkills(),
+          getEducation(),
+          getBio(),
+          getCertifications(),
+        ]);
+        if (!active) return;
+        applyDataset({ enqs, projs, sks, edList, bioData, certList });
+        setAdminAccess({ uid: firebaseUser.uid, status: "authorized" });
+      } catch (err) {
+        if (!active) return;
+        setAdminAccess({
+          uid: firebaseUser.uid,
+          status: "denied",
+          reason: err instanceof Error ? err.message : "Permission denied by Firestore Security Rules.",
+        });
+      }
+    })();
     return () => {
       active = false;
     };
-  }, [isAllowlisted, applyDataset]);
+  }, [firebaseUser, applyDataset]);
 
   const handleGoogleSignIn = async () => {
     const auth = getFirebaseClientAuth();
@@ -257,27 +316,38 @@ export default function AdminDashboard() {
   const handleSignOut = async () => {
     const auth = getFirebaseClientAuth();
     if (auth) await signOut(auth);
+    setAdminAccess(null);
+    setEmailInput("");
+    setPasswordInput("");
     setEnquiries([]);
   };
 
-  const handleSeedFirestore = async () => {
-    if (
-      !confirm(
-        "Seed all curated major projects (7), skills (17), certificates (8), education, gallery, blogs, and bio into Cloud Firestore?"
-      )
-    ) {
-      return;
-    }
+  const handleSeedFirestore = () => {
+    setPendingConfirm({
+      title: "Seed Portfolio Data",
+      description:
+        "Seed all curated major projects (7), skills (17), certificates (8), education, gallery, blogs, and bio into Cloud Firestore?",
+      confirmLabel: "Seed Firestore",
+      variant: "warning",
+      onConfirm: () => {
+        setPendingConfirm(null);
+        void executeSeedFirestore();
+      },
+    });
+  };
+
+  const executeSeedFirestore = async () => {
     setSeeding(true);
     try {
       const counts = await seedCuratedFirestore();
       await loadAllData();
       triggerCelebration();
-      alert(
-        `Seeded Firestore: ${counts.projects} projects, ${counts.skills} skills, ${counts.certificates} certificates, ${counts.gallery} gallery items.`
+      showToast(
+        `Seeded Firestore: ${counts.projects} projects, ${counts.skills} skills, ${counts.certificates} certificates, ${counts.gallery} gallery items.`,
+        "success"
       );
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to seed Firestore.");
+      showToast(err instanceof Error ? err.message : "Failed to seed Firestore.", "error");
     } finally {
       setSeeding(false);
     }
@@ -299,16 +369,21 @@ export default function AdminDashboard() {
     downloadAnchor.remove();
   };
 
-  const handleDeleteEnquiry = async (id: string) => {
-    if (!confirm("Delete this enquiry permanently from Firestore?")) return;
-    await deleteEnquiry(id);
-    setEnquiries((prev) => prev.filter((item) => item.id !== id));
+  const handleDeleteEnquiry = (id: string) => {
+    requestDelete(
+      "Delete Enquiry",
+      "Delete this enquiry permanently from Firestore? This cannot be undone.",
+      async () => {
+        await deleteEnquiry(id);
+        setEnquiries((prev) => prev.filter((item) => item.id !== id));
+      }
+    );
   };
 
   const handleSaveProject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingProject?.id || !editingProject?.title) {
-      alert("Project slug ID and Title are required.");
+      showToast("Project slug ID and Title are required.", "error");
       return;
     }
 
@@ -323,7 +398,7 @@ export default function AdminDashboard() {
         : editingProject.gallery || [];
 
     const projectToSave: Project = {
-      id: editingProject.id,
+      id: editingProject.id.trim().toLowerCase(),
       title: editingProject.title,
       category: editingProject.category || "Full Stack Development",
       tags: tagsArray.length > 0 ? tagsArray : ["TypeScript"],
@@ -333,10 +408,10 @@ export default function AdminDashboard() {
       problem: editingProject.problem || "Engineering manual workflow bottlenecks.",
       solution: editingProject.solution || "Full-stack automated architecture.",
       architecture: editingProject.architecture || "Cloud Firestore + Next.js static hosting.",
-      features: editingProject.features || [],
+      features: (editingProject.features || []).map((f) => f.trim()).filter(Boolean),
       techStack: tagsArray.length > 0 ? tagsArray : ["TypeScript"],
       challenges: editingProject.challenges || "",
-      learningOutcomes: editingProject.learningOutcomes || [],
+      learningOutcomes: (editingProject.learningOutcomes || []).map((l) => l.trim()).filter(Boolean),
       githubUrl: editingProject.githubUrl || "",
       liveUrl: editingProject.liveUrl || "",
       futureScope: editingProject.futureScope || "",
@@ -358,22 +433,27 @@ export default function AdminDashboard() {
         return [...prev, projectToSave];
       });
       setEditingProject(null);
-      alert("Project synced to Cloud Firestore!");
+      showToast("Project synced to Cloud Firestore!", "success");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to save project.");
+      showToast(err instanceof Error ? err.message : "Failed to save project.", "error");
     }
   };
 
-  const handleDeleteProject = async (id: string) => {
-    if (!confirm("Delete this project from Cloud Firestore?")) return;
-    await deleteProject(id);
-    setProjects((prev) => prev.filter((p) => p.id !== id));
+  const handleDeleteProject = (id: string) => {
+    requestDelete(
+      "Delete Project",
+      "Delete this project from Cloud Firestore?",
+      async () => {
+        await deleteProject(id);
+        setProjects((prev) => prev.filter((p) => p.id !== id));
+      }
+    );
   };
 
   const handleSaveSkill = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingSkill?.name || !editingSkill?.category) {
-      alert("Skill Name and Category are required.");
+      showToast("Skill Name and Category are required.", "error");
       return;
     }
 
@@ -406,22 +486,27 @@ export default function AdminDashboard() {
         return [...prev, skillToSave];
       });
       setEditingSkill(null);
-      alert("Skill synced to Cloud Firestore!");
+      showToast("Skill synced to Cloud Firestore!", "success");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to save skill.");
+      showToast(err instanceof Error ? err.message : "Failed to save skill.", "error");
     }
   };
 
-  const handleDeleteSkill = async (id: string) => {
-    if (!confirm("Delete this skill from Cloud Firestore?")) return;
-    await deleteSkill(id);
-    setSkills((prev) => prev.filter((s) => s.id !== id));
+  const handleDeleteSkill = (id: string) => {
+    requestDelete(
+      "Delete Skill",
+      "Delete this skill from Cloud Firestore?",
+      async () => {
+        await deleteSkill(id);
+        setSkills((prev) => prev.filter((s) => s.id !== id));
+      }
+    );
   };
 
   const handleSaveCert = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingCert?.title || !editingCert?.issuer) {
-      alert("Certificate title and issuer are required.");
+      showToast("Certificate title and issuer are required.", "error");
       return;
     }
     const certToSave: Certificate = {
@@ -451,22 +536,27 @@ export default function AdminDashboard() {
         return [...prev, certToSave];
       });
       setEditingCert(null);
-      alert("Certificate synced to Cloud Firestore!");
+      showToast("Certificate synced to Cloud Firestore!", "success");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to save certificate.");
+      showToast(err instanceof Error ? err.message : "Failed to save certificate.", "error");
     }
   };
 
-  const handleDeleteCert = async (id: string) => {
-    if (!confirm("Delete this certificate from Cloud Firestore?")) return;
-    await deleteCertificate(id);
-    setCerts((prev) => prev.filter((c) => c.id !== id));
+  const handleDeleteCert = (id: string) => {
+    requestDelete(
+      "Delete Certificate",
+      "Delete this certificate from Cloud Firestore?",
+      async () => {
+        await deleteCertificate(id);
+        setCerts((prev) => prev.filter((c) => c.id !== id));
+      }
+    );
   };
 
   const handleSaveEdu = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingEdu?.degree || !editingEdu?.institution) {
-      alert("Degree and Institution are required.");
+      showToast("Degree and Institution are required.", "error");
       return;
     }
 
@@ -495,58 +585,59 @@ export default function AdminDashboard() {
         return [...prev, eduToSave];
       });
       setEditingEdu(null);
-      alert("Education milestone synced to Cloud Firestore!");
+      showToast("Education milestone synced to Cloud Firestore!", "success");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to save education entry.");
+      showToast(err instanceof Error ? err.message : "Failed to save education entry.", "error");
     }
   };
 
-  const handleDeleteEdu = async (id: string) => {
-    if (!confirm("Delete this education entry from Cloud Firestore?")) return;
-    await deleteEducation(id);
-    setEdus((prev) => prev.filter((ed) => ed.id !== id));
+  const handleDeleteEdu = (id: string) => {
+    requestDelete(
+      "Delete Education Entry",
+      "Delete this education entry from Cloud Firestore?",
+      async () => {
+        await deleteEducation(id);
+        setEdus((prev) => prev.filter((ed) => ed.id !== id));
+      }
+    );
   };
 
   const handleSaveBio = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await saveBio(bioState);
-      alert("Bio saved to Cloud Firestore!");
+      showToast("Bio saved to Cloud Firestore!", "success");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to save bio.");
+      showToast(err instanceof Error ? err.message : "Failed to save bio.", "error");
     }
   };
 
-  if (!authReady) {
-    return (
-      <div className="min-h-[80vh] flex items-center justify-center text-xs text-white/50">
-        Verifying Firebase Auth session...
-      </div>
-    );
+  if (!authReady || adminStatus === "checking") {
+    return <AdminSkeleton />;
   }
 
-  if (!firebaseUser || !isAllowlisted) {
+  if (!firebaseUser || adminStatus !== "authorized") {
     return (
-      <div className="min-h-[80vh] flex flex-col justify-center items-center px-6">
+      <div className="min-h-[75dvh] sm:min-h-[80vh] flex flex-col justify-center items-center px-3.5 sm:px-6 py-6">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-sm p-6 sm:p-8 rounded-3xl border border-white/10 bg-slate-950/40 shadow-2xl backdrop-blur-md space-y-6"
+          className="w-full max-w-sm p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-slate-950/40 shadow-2xl backdrop-blur-md space-y-5 sm:space-y-6"
         >
           <div className="text-center space-y-2">
-            <span className="p-3 rounded-full bg-violet-600/10 border border-violet-500/20 text-violet-400 inline-block">
-              <LayoutDashboard className="w-6 h-6 animate-pulse" />
+            <span className="p-2.5 sm:p-3 rounded-full bg-violet-600/10 border border-violet-500/20 text-violet-400 inline-block">
+              <LayoutDashboard className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
             </span>
-            <h1 className="text-2xl font-black">Firebase Admin CMS</h1>
-            <p className="text-xs text-white/50 font-light">
-              Sign in with allowlisted Firebase Auth credentials to manage Firestore records.
+            <h1 className="text-xl sm:text-2xl font-black">Firebase Admin CMS</h1>
+            <p className="text-xs text-white/75 font-light">
+              Sign in with authorized Firebase Auth credentials to manage Firestore records.
             </p>
           </div>
 
-          {firebaseUser && !isAllowlisted && (
+          {firebaseUser && adminStatus === "denied" && (
             <div className="p-3 rounded-xl border border-red-500/30 bg-red-950/30 text-xs text-red-300 space-y-2">
               <p>
-                Signed in as <strong>{firebaseUser.email}</strong> (not on admin allowlist).
+                Signed in as <strong>{firebaseUser.email}</strong> — blocked by server Firestore Security Rules.
               </p>
               <button
                 type="button"
@@ -567,7 +658,7 @@ export default function AdminDashboard() {
             Continue with Google
           </button>
 
-          <div className="flex items-center gap-3 text-[10px] text-white/30">
+          <div className="flex items-center gap-3 text-[10px] text-white/70">
             <div className="h-px flex-1 bg-white/10" />
             <span>or Firebase Email</span>
             <div className="h-px flex-1 bg-white/10" />
@@ -581,10 +672,13 @@ export default function AdminDashboard() {
               <input
                 type="email"
                 id="admin-email"
+                name="admin-email"
+                autoComplete="off"
                 required
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-slate-900/40 px-4 py-2.5 text-xs text-white outline-none focus:border-violet-500 transition-colors"
+                placeholder="Enter admin email..."
+                className="w-full rounded-xl border border-white/10 bg-slate-900/40 px-3.5 sm:px-4 py-2.5 text-sm sm:text-xs text-white placeholder-white/25 outline-none focus:border-violet-500 transition-colors"
               />
             </div>
 
@@ -592,15 +686,25 @@ export default function AdminDashboard() {
               <label htmlFor="pass" className="text-xs font-semibold text-white/70">
                 Firebase Password
               </label>
-              <input
-                type="password"
-                id="pass"
-                required
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                placeholder="Enter password..."
-                className="w-full rounded-xl border border-white/10 bg-slate-900/40 px-4 py-2.5 text-xs text-white outline-none focus:border-violet-500 transition-colors"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  id="pass"
+                  required
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="Enter password..."
+                  className="w-full rounded-xl border border-white/10 bg-slate-900/40 pl-3.5 sm:pl-4 pr-11 py-2.5 text-sm sm:text-xs text-white outline-none focus:border-violet-500 transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-white/55 hover:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             {authError && (
@@ -624,29 +728,29 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-12 space-y-12">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-6">
+    <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-6 sm:py-12 space-y-6 sm:space-y-12">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-white/5 pb-4 sm:pb-6">
         <div className="space-y-1">
-          <h1 className="text-3xl font-black flex items-center gap-2">
-            <LayoutDashboard className="w-7 h-7 text-violet-400" />
+          <h1 className="text-2xl sm:text-3xl font-black flex items-center gap-2">
+            <LayoutDashboard className="w-6 h-6 sm:w-7 sm:h-7 text-violet-400" />
             Admin Dashboard
           </h1>
-          <p className="text-xs text-white/50 font-light">
+          <p className="text-[11px] sm:text-xs text-white/75 font-light">
             Connected to Cloud Firestore (ezhil-tech) · Signed in as {firebaseUser.email}
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2 sm:gap-3">
           <button
             onClick={handleSeedFirestore}
             disabled={seeding}
-            className="px-4 py-2 rounded-full bg-amber-950/20 hover:bg-amber-950/40 border border-amber-500/25 text-xs font-semibold text-amber-400 flex items-center gap-2 transition-colors cursor-pointer w-fit disabled:opacity-50"
+            className="px-3.5 sm:px-4 py-2 rounded-full bg-amber-950/20 hover:bg-amber-950/40 border border-amber-500/25 text-[11px] sm:text-xs font-semibold text-amber-400 flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer w-fit disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${seeding ? "animate-spin" : ""}`} />
             Seed Curated Firestore
           </button>
           <button
             onClick={handleSignOut}
-            className="px-4 py-2 rounded-full bg-red-950/20 hover:bg-red-950/40 border border-red-500/25 text-xs font-semibold text-red-400 flex items-center gap-2 transition-colors cursor-pointer w-fit"
+            className="px-3.5 sm:px-4 py-2 rounded-full bg-red-950/20 hover:bg-red-950/40 border border-red-500/25 text-[11px] sm:text-xs font-semibold text-red-400 flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer w-fit"
           >
             <LogOut className="w-3.5 h-3.5" />
             Logout Console
@@ -654,69 +758,69 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <div className="p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
-          <p className="text-[10px] text-white/40 font-semibold uppercase tracking-wider">Case Studies</p>
-          <p className="text-2xl font-black mt-1 text-violet-400">{projects.length}</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
+        <div className="p-3.5 sm:p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
+          <p className="text-[10px] text-white/75 font-semibold uppercase tracking-wider">Case Studies</p>
+          <p className="text-xl sm:text-2xl font-black mt-1 text-violet-400">{projects.length}</p>
         </div>
-        <div className="p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
-          <p className="text-[10px] text-white/40 font-semibold uppercase tracking-wider">Skill Items</p>
-          <p className="text-2xl font-black mt-1 text-cyan-400">{skills.length}</p>
+        <div className="p-3.5 sm:p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
+          <p className="text-[10px] text-white/75 font-semibold uppercase tracking-wider">Skill Items</p>
+          <p className="text-xl sm:text-2xl font-black mt-1 text-cyan-400">{skills.length}</p>
         </div>
-        <div className="p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
-          <p className="text-[10px] text-white/40 font-semibold uppercase tracking-wider">Certifications</p>
-          <p className="text-2xl font-black mt-1 text-amber-400">{certs.length}</p>
+        <div className="p-3.5 sm:p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
+          <p className="text-[10px] text-white/75 font-semibold uppercase tracking-wider">Certifications</p>
+          <p className="text-xl sm:text-2xl font-black mt-1 text-amber-400">{certs.length}</p>
         </div>
-        <div className="p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
-          <p className="text-[10px] text-white/40 font-semibold uppercase tracking-wider">Form Enquiries</p>
-          <p className="text-2xl font-black mt-1 text-emerald-400">{enquiries.length}</p>
+        <div className="p-3.5 sm:p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
+          <p className="text-[10px] text-white/75 font-semibold uppercase tracking-wider">Form Enquiries</p>
+          <p className="text-xl sm:text-2xl font-black mt-1 text-emerald-400">{enquiries.length}</p>
         </div>
       </div>
 
-      <div className="flex border-b border-white/5 pb-2 gap-4 overflow-x-auto no-scrollbar">
+      <div className="flex border-b border-white/5 pb-2 gap-2 sm:gap-4 overflow-x-auto no-scrollbar px-0.5">
         <button
           onClick={() => setActiveTab("messages")}
-          className={`flex items-center gap-2 px-4 py-2 border-b-2 text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
             activeTab === "messages" ? "border-violet-500 text-white" : "border-transparent text-white/50 hover:text-white"
           }`}
         >
-          <Mail className="w-4 h-4" />
+          <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           Messages ({enquiries.length})
         </button>
         <button
           onClick={() => setActiveTab("projects")}
-          className={`flex items-center gap-2 px-4 py-2 border-b-2 text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
             activeTab === "projects" ? "border-violet-500 text-white" : "border-transparent text-white/50 hover:text-white"
           }`}
         >
-          <Database className="w-4 h-4" />
+          <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           Projects ({projects.length})
         </button>
         <button
           onClick={() => setActiveTab("skills")}
-          className={`flex items-center gap-2 px-4 py-2 border-b-2 text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
             activeTab === "skills" ? "border-violet-500 text-white" : "border-transparent text-white/50 hover:text-white"
           }`}
         >
-          <FileText className="w-4 h-4" />
+          <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           Skills ({skills.length})
         </button>
         <button
           onClick={() => setActiveTab("certs")}
-          className={`flex items-center gap-2 px-4 py-2 border-b-2 text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
             activeTab === "certs" ? "border-violet-500 text-white" : "border-transparent text-white/50 hover:text-white"
           }`}
         >
-          <Award className="w-4 h-4" />
+          <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           Certificates ({certs.length})
         </button>
         <button
           onClick={() => setActiveTab("bio")}
-          className={`flex items-center gap-2 px-4 py-2 border-b-2 text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
             activeTab === "bio" ? "border-violet-500 text-white" : "border-transparent text-white/50 hover:text-white"
           }`}
         >
-          <User className="w-4 h-4" />
+          <User className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           Bio &amp; Education
         </button>
       </div>
@@ -1503,6 +1607,16 @@ export default function AdminDashboard() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={pendingConfirm !== null}
+        title={pendingConfirm?.title ?? ""}
+        description={pendingConfirm?.description ?? ""}
+        confirmLabel={pendingConfirm?.confirmLabel}
+        variant={pendingConfirm?.variant ?? "danger"}
+        onConfirm={() => pendingConfirm?.onConfirm()}
+        onCancel={() => setPendingConfirm(null)}
+      />
     </div>
   );
 }

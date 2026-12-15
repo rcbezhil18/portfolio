@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -39,16 +39,33 @@ export default function FloatingDock({
   onTerminalOpen: () => void;
 }) {
   const pathname = usePathname();
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== "undefined" ? !document.documentElement.classList.contains("light-theme") : true
+  );
+
+  useEffect(() => {
+    const syncTheme = () => {
+      setIsDark(!document.documentElement.classList.contains("light-theme"));
+    };
+    window.addEventListener("ezhil:theme-change", syncTheme);
+    return () => window.removeEventListener("ezhil:theme-change", syncTheme);
+  }, []);
 
   const toggleTheme = () => {
     const root = document.documentElement;
-    if (isDark) {
-      root.classList.add("light-theme");
-    } else {
+    if (root.classList.contains("light-theme")) {
       root.classList.remove("light-theme");
+    } else {
+      root.classList.add("light-theme");
     }
-    setIsDark(!isDark);
+    const nextIsDark = !root.classList.contains("light-theme");
+    try {
+      localStorage.setItem("ezhil-theme", nextIsDark ? "dark" : "light");
+    } catch {
+      // Ignore storage failures
+    }
+    setIsDark(nextIsDark);
+    window.dispatchEvent(new Event("ezhil:theme-change"));
   };
 
   const items: DockItem[] = [
@@ -71,7 +88,7 @@ export default function FloatingDock({
   const mouseX = useMotionValue(Infinity);
 
   return (
-    <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-1rem)]">
+    <div data-floating-utility="true" className="hidden md:block fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] print:hidden">
       <motion.div
         onMouseMove={(e) => mouseX.set(e.clientX)}
         onMouseLeave={() => mouseX.set(Infinity)}

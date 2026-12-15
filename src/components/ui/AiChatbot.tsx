@@ -2,10 +2,11 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { MessageSquare, Send, X, Bot, User, ArrowUpRight, Sparkles } from "lucide-react";
+import { MessageSquare, Send, X, Bot, User, ArrowUpRight, Sparkles, Copy } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { askPortfolioAssistant, isAiGatewayConfigured } from "@/lib/ai-client";
 import type { ChatbotRouteLink } from "@/lib/chatbot";
+import { useToast } from "@/components/ui/ToastProvider";
 
 interface Message {
   sender: "bot" | "user";
@@ -62,6 +63,16 @@ export default function AiChatbot() {
   const [lastSource, setLastSource] = useState<"gemini" | "local-fallback">(
     isAiGatewayConfigured() ? "gemini" : "local-fallback"
   );
+  const { showToast } = useToast();
+
+  const handleCopyReply = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("Response copied to clipboard", "success");
+    } catch {
+      showToast("Copy failed in this browser context", "error");
+    }
+  };
 
   const messagesRef = useRef<Message[]>(messages);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -145,13 +156,14 @@ export default function AiChatbot() {
     <>
       <motion.button
         type="button"
+        data-floating-utility="true"
         aria-label={isOpen ? "Close AI assistant chat" : "Open AI assistant chat"}
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 p-3.5 sm:p-4 rounded-full bg-violet-600 hover:bg-violet-500 text-white shadow-2xl transition-transform active:scale-95 cursor-pointer flex items-center justify-center border border-violet-400/20"
+        className="fixed bottom-[4.5rem] sm:bottom-6 right-3 sm:right-6 z-40 p-3 sm:p-4 rounded-full bg-violet-600 hover:bg-violet-500 text-white shadow-2xl transition-transform active:scale-95 cursor-pointer flex items-center justify-center border border-violet-400/20 print:hidden"
         whileHover={{ scale: 1.1 }}
-        initial={{ scale: 0, opacity: 0 }}
+        initial={{ scale: 0.85, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.3 }}
+        transition={{ duration: 0.2, delay: 0.05 }}
       >
         {isOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />}
       </motion.button>
@@ -163,15 +175,15 @@ export default function AiChatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-36 sm:bottom-24 right-4 sm:right-6 z-40 w-[calc(100vw-2rem)] sm:w-full max-w-sm h-[min(500px,calc(100vh-11rem))] flex flex-col rounded-2xl border border-white/10 bg-slate-950/85 shadow-2xl backdrop-blur-xl overflow-hidden glass-panel"
+            className="fixed inset-x-2.5 bottom-[4.75rem] sm:inset-auto sm:bottom-24 sm:right-6 z-50 sm:w-full sm:max-w-sm h-[min(450px,calc(100dvh-8.75rem))] sm:h-[min(500px,calc(100vh-11rem))] flex flex-col rounded-2xl border border-white/10 bg-slate-950/90 shadow-2xl backdrop-blur-xl overflow-hidden glass-panel print:hidden"
           >
-            <div className="flex items-center justify-between gap-3 bg-violet-600/10 px-4 py-3.5 border-b border-white/5 select-none">
-              <div className="flex items-center gap-3">
+            <div className="flex items-center justify-between gap-2 bg-violet-600/10 px-3.5 py-2.5 sm:px-4 sm:py-3.5 border-b border-white/5 select-none">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 <div className="p-1.5 rounded-full bg-violet-600/25">
-                  <Bot className="w-5 h-5 text-violet-400" />
+                  <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-violet-400" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-white">Ezhil&apos;s Assistant</h4>
+                  <h4 className="text-xs sm:text-sm font-semibold text-white">Ezhil&apos;s Assistant</h4>
                   <p data-ai-source={lastSource} className="text-[10px] text-green-400 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
                     {lastSource === "gemini" ? "Online | Gemini AI" : "Online | Portfolio AI"}
@@ -179,20 +191,30 @@ export default function AiChatbot() {
                 </div>
               </div>
 
-              {activeProjectFocus && (
+              <div className="flex items-center gap-1.5">
+                {activeProjectFocus && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveProjectFocus(undefined)}
+                    className="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-300 hover:bg-violet-500/30 inline-flex items-center gap-1 cursor-pointer"
+                    title="Clear project focus"
+                  >
+                    <Sparkles className="w-2.5 h-2.5" />
+                    Scoped
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setActiveProjectFocus(undefined)}
-                  className="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-300 hover:bg-violet-500/30 inline-flex items-center gap-1 cursor-pointer"
-                  title="Clear project focus"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Dismiss assistant"
+                  className="sm:hidden p-1.5 rounded-lg bg-white/5 text-white/60 hover:text-white cursor-pointer"
                 >
-                  <Sparkles className="w-2.5 h-2.5" />
-                  Scoped
+                  <X className="w-4 h-4" />
                 </button>
-              )}
+              </div>
             </div>
 
-            <div className="flex-1 p-4 overflow-y-auto space-y-4 no-scrollbar">
+            <div className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3 sm:space-y-4 no-scrollbar">
               {messages.map((msg, idx) => (
                 <div
                   key={idx}
@@ -211,7 +233,7 @@ export default function AiChatbot() {
                   </div>
                   <div className="space-y-1.5">
                     <div
-                      className={`p-3 rounded-2xl text-sm leading-relaxed ${
+                      className={`p-2.5 sm:p-3 rounded-2xl text-xs sm:text-sm leading-relaxed ${
                         msg.sender === "user"
                           ? "bg-cyan-600 text-white rounded-tr-none"
                           : "bg-white/5 text-white/90 border border-white/5 rounded-tl-none"
@@ -223,29 +245,50 @@ export default function AiChatbot() {
                         </p>
                       ))}
                     </div>
-                    {msg.sender === "bot" && msg.routeLink && (
-                      <Link
-                        href={msg.routeLink.href}
-                        onClick={() => setIsOpen(false)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/30 text-[11px] font-medium text-violet-300 transition-colors"
-                      >
-                        {msg.routeLink.label}
-                        <ArrowUpRight className="w-3 h-3" />
-                      </Link>
+                    {msg.sender === "bot" && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {msg.routeLink && (
+                          <Link
+                            href={msg.routeLink.href}
+                            onClick={() => setIsOpen(false)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/30 text-[11px] font-medium text-violet-300 transition-colors"
+                          >
+                            {msg.routeLink.label}
+                            <ArrowUpRight className="w-3 h-3" />
+                          </Link>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyReply(msg.text)}
+                          aria-label="Copy response"
+                          title="Copy reply"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] text-white/60 hover:text-white transition-colors cursor-pointer"
+                        >
+                          <Copy className="w-2.5 h-2.5" />
+                          Copy
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
               ))}
 
               {isTyping && (
-                <div className="flex gap-2.5 max-w-[80%] mr-auto">
+                <div className="flex gap-2.5 max-w-[80%] mr-auto" role="status" aria-label="Assistant is thinking">
                   <div className="p-1.5 rounded-full h-8 w-8 flex items-center justify-center bg-violet-950 text-violet-400 shrink-0">
                     <Bot className="w-4 h-4" />
                   </div>
-                  <div className="p-3 bg-white/5 border border-white/5 rounded-2xl rounded-tl-none flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white/30 animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-white/30 animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-white/30 animate-bounce" style={{ animationDelay: "300ms" }} />
+                  <div className="px-3.5 py-2.5 bg-white/5 border border-white/5 rounded-2xl rounded-tl-none flex items-center gap-2.5">
+                    <div className="flex items-end gap-1 h-3.5" aria-hidden="true">
+                      {[0, 0.14, 0.28, 0.42].map((d, i) => (
+                        <span
+                          key={i}
+                          className="w-1 h-3.5 rounded-full bg-gradient-to-t from-violet-500 to-cyan-400 origin-bottom"
+                          style={{ animation: `eqPulse 0.72s ease-in-out ${d}s infinite` }}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-white/55 font-medium">Thinking...</span>
                   </div>
                 </div>
               )}
@@ -277,7 +320,7 @@ export default function AiChatbot() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask something..."
-                className="flex-1 bg-transparent text-sm text-white placeholder-white/30 outline-none"
+                className="flex-1 bg-transparent text-base sm:text-sm text-white placeholder-white/30 outline-none"
               />
               <button
                 type="submit"

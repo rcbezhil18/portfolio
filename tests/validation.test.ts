@@ -20,6 +20,7 @@ import {
   CURATED_SKILLS,
 } from "@/data/curated-v1-seed";
 import { buildWhatsAppHandoffUrl, getProjectDetailHref } from "@/lib/supabase";
+import { GENERAL_RESUME, GENERAL_RESUME_PDF_HREF } from "@/data/general-resume";
 
 describe("Cosmic v1 + Firebase Curated Data Integrity", () => {
   it("validates CURATED_BIO against BioSchema", () => {
@@ -78,7 +79,7 @@ describe("Security, Routing & Contact Validation", () => {
     );
   });
 
-  it("validates ContactPayloadSchema strictly and rejects injected fields", () => {
+  it("validates ContactPayloadSchema strictly, enforces DPDP consent, and rejects injected fields", () => {
     const valid = ContactPayloadSchema.safeParse({
       name: "Recruiter",
       email: "talent@example.com",
@@ -86,17 +87,41 @@ describe("Security, Routing & Contact Validation", () => {
       phone: "+91 98765 43210",
       message: "Hello Ezhil, sharing role details.",
       method: "whatsapp",
+      dpdpConsent: true,
+      utmSource: "google",
+      utmMedium: "organic",
     });
     expect(valid.success).toBe(true);
+
+    const missingConsent = ContactPayloadSchema.safeParse({
+      name: "Recruiter",
+      email: "talent@example.com",
+      subject: "Interview Invitation",
+      message: "Hello Ezhil, sharing role details.",
+      method: "email",
+      dpdpConsent: false,
+    });
+    expect(missingConsent.success).toBe(false);
 
     const injected = ContactPayloadSchema.safeParse({
       name: "Attacker",
       email: "bad@example.com",
       subject: "Test",
       message: "Trying field injection.",
+      dpdpConsent: true,
       isAdmin: true,
     });
     expect(injected.success).toBe(false);
+  });
+
+  it("rejects unsafe javascript: or protocol-relative URLs in ProjectSchema", () => {
+    const base = { ...CURATED_PROJECTS[0] };
+    expect(
+      ProjectSchema.safeParse({ ...base, liveUrl: "javascript:alert(1)" }).success
+    ).toBe(false);
+    expect(
+      ProjectSchema.safeParse({ ...base, githubUrl: "//evil.example/steal" }).success
+    ).toBe(false);
   });
 
   it("builds valid WhatsApp handoff URL targeting verified phone number", () => {
@@ -107,5 +132,14 @@ describe("Security, Routing & Contact Validation", () => {
     });
     expect(url.startsWith("https://wa.me/918754263278?text=")).toBe(true);
     expect(decodeURIComponent(url)).toContain("Anitha HR");
+  });
+
+  it("maps every General Resume project caseStudyRoute to a seeded project", () => {
+    const projectIds = new Set(CURATED_PROJECTS.map((p) => p.id));
+    expect(GENERAL_RESUME_PDF_HREF).toBe("/Ezhilarasan_M_Resume_General.pdf");
+    for (const proj of GENERAL_RESUME.projects) {
+      const slug = proj.caseStudyRoute.replace(/^\/projects\//, "");
+      expect(projectIds.has(slug), `Broken route ${proj.caseStudyRoute}`).toBe(true);
+    }
   });
 });

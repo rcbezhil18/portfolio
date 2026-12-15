@@ -13,12 +13,6 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || "",
 };
 
-export const ADMIN_ALLOWED_EMAILS = [
-  "rcbezhil18@gmail.com",
-  "mu8754263278@gmail.com",
-  "953624104043@ritrjpm.ac.in",
-] as const;
-
 export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId
 );

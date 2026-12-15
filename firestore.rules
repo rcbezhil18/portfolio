@@ -112,10 +112,10 @@ rules_version = '2';
 //     - updatedAt: string (optional, ISO 8601 <= 64)
 //
 // Collection: enquiries/{enquiryId} (Strictly Private PII Intake)
-//   Public create (strictly schema-validated);
-//   Admin read/update/delete only (update validates schema & preserves id/createdAt).
+//   Public create (strictly schema-validated, requires DPDP affirmative consent);
+//   Admin read/update/delete only (update validates schema & preserves id/createdAt/dpdpConsent).
 //   Fields:
-//     - id: string (optional, 2..100, ^[a-zA-Z0-9_-]+$, == enquiryId)
+//     - id: string (optional, 2..100, ^[a-zA-Z0-9_-]+$, == enquiryId, immutable)
 //     - name: string (required, 2..80)
 //     - email: string (required, valid email 5..160)
 //     - subject: string (required, 2..140)
@@ -123,6 +123,12 @@ rules_version = '2';
 //     - message: string (required, 5..2000)
 //     - method: string (required, enum: email | whatsapp | phone)
 //     - createdAt: string (required, ISO 8601 <= 64, immutable)
+//     - dpdpConsent: bool (required, strictly == true, immutable)
+//     - utmSource: string (optional, 0..80)
+//     - utmMedium: string (optional, 0..80)
+//     - utmCampaign: string (optional, 0..80)
+//     - utmTerm: string (optional, 0..80)
+//     - utmContent: string (optional, 0..80)
 //
 // ===============================================================
 
@@ -139,15 +145,24 @@ service cloud.firestore {
 
     function isAdmin() {
       return isAuthenticated()
-        && 'email_verified' in request.auth.token
-        && request.auth.token.email_verified == true
-        && 'email' in request.auth.token
-        && request.auth.token.email is string
-        && request.auth.token.email in [
-          'rcbezhil18@gmail.com',
-          'mu8754263278@gmail.com',
-          '953624104043@ritrjpm.ac.in'
-        ];
+        && (
+          (
+            'admin' in request.auth.token
+            && request.auth.token.admin is bool
+            && request.auth.token.admin == true
+          )
+          || (
+            'email_verified' in request.auth.token
+            && request.auth.token.email_verified is bool
+            && request.auth.token.email_verified == true
+            && 'email' in request.auth.token
+            && request.auth.token.email is string
+            && request.auth.token.email in [
+              'rcbezhil18@gmail.com',
+              '953624104043@ritrjpm.ac.in'
+            ]
+          )
+        );
     }
 
     function hasRequiredFields(fields) {
@@ -504,10 +519,12 @@ service cloud.firestore {
         && enquiryId.matches('^[a-zA-Z0-9_-]+$')
         && hasOnlyAllowedFields([
           'id', 'name', 'email', 'subject', 'phone',
-          'message', 'method', 'createdAt'
+          'message', 'method', 'createdAt', 'dpdpConsent',
+          'utmSource', 'utmMedium', 'utmCampaign', 'utmTerm', 'utmContent'
         ])
         && hasRequiredFields([
-          'name', 'email', 'subject', 'message', 'method', 'createdAt'
+          'name', 'email', 'subject', 'message', 'method',
+          'createdAt', 'dpdpConsent'
         ])
         && (
           !('id' in d)
@@ -520,7 +537,14 @@ service cloud.firestore {
         && validString(d.message, 5, 2000)
         && d.method is string
         && d.method in ['email', 'whatsapp', 'phone']
-        && isValidDateString(d.createdAt);
+        && isValidDateString(d.createdAt)
+        && d.dpdpConsent is bool
+        && d.dpdpConsent == true
+        && validOptionalString('utmSource', 0, 80)
+        && validOptionalString('utmMedium', 0, 80)
+        && validOptionalString('utmCampaign', 0, 80)
+        && validOptionalString('utmTerm', 0, 80)
+        && validOptionalString('utmContent', 0, 80);
     }
 
     // ===============================================================
@@ -574,7 +598,7 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
       allow update: if isAdmin()
         && isValidEnquiry(enquiryId)
-        && areImmutableFieldsUnchanged(['id', 'createdAt']);
+        && areImmutableFieldsUnchanged(['id', 'createdAt', 'dpdpConsent']);
     }
 
     // Explicit catch-all default deny

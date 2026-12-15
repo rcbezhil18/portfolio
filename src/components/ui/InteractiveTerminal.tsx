@@ -122,7 +122,7 @@ export default function InteractiveTerminal({
         break;
       case "contact":
         output =
-          "Website: https://ezhil.tech\nEmail: mu8754263278@gmail.com\nWhatsApp / Phone: +91 87542 63278\nGitHub: https://github.com/rcbezhil18\nLinkedIn: https://linkedin.com/in/ezhilarasan--m";
+          "Website: https://ezhil.tech\nEmail: rcbezhil18@gmail.com\nWhatsApp / Phone: +91 87542 63278\nGitHub: https://github.com/rcbezhil18\nLinkedIn: https://linkedin.com/in/ezhilarasan--m";
         break;
       case "clear":
         setHistory([]);
@@ -155,14 +155,15 @@ export default function InteractiveTerminal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-sm">
           <motion.div
+            data-terminal="true"
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ duration: 0.2 }}
             className={`w-full overflow-hidden rounded-xl border border-white/10 bg-[#0d1117]/95 shadow-2xl transition-all duration-300 ${
-              isFullscreen ? "h-[90vh] max-w-6xl" : "max-w-3xl h-[460px]"
+              isFullscreen ? "h-[90dvh] max-w-6xl" : "max-w-3xl h-[80dvh] sm:h-[460px]"
             }`}
           >
             <div className="flex items-center justify-between border-b border-white/10 bg-[#161b22] px-4 py-2.5">
@@ -200,7 +201,7 @@ export default function InteractiveTerminal({
             </div>
 
             <div
-              className="h-[calc(100%-44px)] overflow-y-auto p-4 font-mono text-xs sm:text-sm text-[#c9d1d9] space-y-3"
+              className="h-[calc(100%-82px)] sm:h-[calc(100%-44px)] overflow-y-auto p-3 sm:p-4 font-mono text-xs sm:text-sm text-[#c9d1d9] space-y-3"
               onClick={() => inputRef.current?.focus()}
             >
               {history.map((item, idx) => (
@@ -237,13 +238,26 @@ export default function InteractiveTerminal({
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="w-full bg-transparent text-white focus:outline-none placeholder-white/20"
+                  className="w-full bg-transparent text-sm text-white focus:outline-none placeholder-white/20"
                   placeholder="Type command (help, projects, ask <question>)..."
                   autoComplete="off"
                   spellCheck="false"
                 />
               </div>
               <div ref={bottomRef} />
+            </div>
+
+            <div className="sm:hidden flex items-center gap-1.5 px-3 py-1.5 border-t border-white/10 bg-[#161b22] overflow-x-auto no-scrollbar">
+              {["help", "projects", "skills", "contact", "clear"].map((quickCmd) => (
+                <button
+                  key={quickCmd}
+                  type="button"
+                  onClick={() => void handleCommand(quickCmd)}
+                  className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[11px] font-mono text-violet-300 shrink-0"
+                >
+                  {quickCmd}
+                </button>
+              ))}
             </div>
           </motion.div>
         </div>

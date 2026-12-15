@@ -1,0 +1,28 @@
+# Ezhilarasan M (Ezhil) — Official Portfolio Profile (ezhil.tech)
+
+> Ezhilarasan M, commonly known as Ezhil, is a Full-Stack Software Engineer, Applied AI Developer, and Computer Science & Engineering undergraduate (Batch 2024–2028, CGPA 7.57) at Ramco Institute of Technology (Autonomous), Tamil Nadu, India.
+
+- Canonical Website: https://ezhil.tech
+- Portrait Logo: https://ezhil.tech/logo-ezhil.png
+- GitHub: https://github.com/rcbezhil18
+- LinkedIn: https://www.linkedin.com/in/ezhilarasan--m
+- Email: rcbezhil18@gmail.com
+- Location: Sivakasi / Rajapalayam, Tamil Nadu, India
+- Full Profile Data: https://ezhil.tech/llms-full.txt
+
+## Key Highlights
+- **Internship**: Full-Stack Development Intern at AJ Solutions (Jun 2026) — engineered **ExamSeat** (React, Node.js, Express, PostgreSQL 3NF, JWT, 3 PDFKit engines).
+- **Live Production Client Systems**: Delivered commercial platforms including Alamaari Interiors (`alamaari02.web.app`), Annapoorna Mithai (`annapoornamithai.in`), Crackers Falls (`crackersfalls.in`), plus Medflix (`medflix1.web.app`), Signify (`xforce-sign.web.app`), and FACES (`faces-001.web.app`).
+- **Awards & Benchmarks**: 1st Prize at RIT Project Expo 2026 (Medflix), 1st Prize at Cipher Carnival CTF, 222+ LeetCode problems solved (Beats 94.2%), Gradious 100% DSA & Aptitude, IEEE & IEEE CS Member `#102259844`.
+- **Certifications**: SWAYAM Plus IITM Pravartak AI/ML using Python (92%), NPTEL IIT Kharagpur Programming in Java (Elite Silver 83%) & DSA using Java (Elite 78%), HackerRank SQL (Advanced), Duke University Cloud Computing Foundations, Celonis Process Intelligence Rising Star.
+
+## Primary Pages
+- [Home & Overview](https://ezhil.tech/): Identity, featured engineering proof, interactive FAQ, and quick navigation.
+- [About Ezhilarasan M](https://ezhil.tech/about): Biography, career objective, metrics, and academic/career timeline.
+- [Projects & Case Studies](https://ezhil.tech/projects): 7 flagship full-stack, PostgreSQL, Firebase, and edge AI builds.
+- [Technical Skills](https://ezhil.tech/skills): Languages (Java, TypeScript, Python, SQL, C/C++), Frontend, Backend, Cloud, and Applied AI.
+- [Verified Certifications](https://ezhil.tech/certifications): Proctored NPTEL, SWAYAM, HackerRank, Duke, Celonis, and AJ Solutions credentials.
+- [Education Profile](https://ezhil.tech/education): B.E. CSE at Ramco Institute of Technology and Higher Secondary record.
+- [Engineering Blog](https://ezhil.tech/blog): Deep-dives into Edge MediaPipe WASM, Cloud Firestore Security Rules, PostgreSQL seating algorithms, and production Backend & System Design patterns.
+- [Resume & Role-Fit Analyzer](https://ezhil.tech/resume): General software engineering CV, A4 print view, and PDF download.
+- [Contact & Hire Ezhil](https://ezhil.tech/contact): DPDP-compliant contact intake with instant WhatsApp and email handoff.

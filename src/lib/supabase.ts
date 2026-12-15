@@ -72,6 +72,24 @@ export function buildWhatsAppHandoffUrl(data: {
   return `https://wa.me/918754263278?text=${encodeURIComponent(text)}`;
 }
 
+async function ensureCollectionSeeded<T extends { id: string }>(
+  colName: string,
+  seedItems: T[],
+  skipId?: string
+): Promise<void> {
+  const db = getFirebaseClientDb();
+  if (!db) return;
+  const existing = await getDocs(collection(db, colName));
+  if (!existing.empty) return;
+  const now = new Date().toISOString();
+  const batch = writeBatch(db);
+  for (const item of seedItems) {
+    if (item.id === skipId) continue;
+    batch.set(doc(db, colName, item.id), { ...item, createdAt: now, updatedAt: now }, { merge: true });
+  }
+  await batch.commit();
+}
+
 export async function getProjects(): Promise<Project[]> {
   const db = getFirebaseClientDb();
   if (!db) return CURATED_PROJECTS;
@@ -120,6 +138,7 @@ export async function saveProject(project: Project): Promise<boolean> {
   const db = getFirebaseClientDb();
   if (!db) throw new Error("Firebase is not initialized.");
 
+  await ensureCollectionSeeded("projects", CURATED_PROJECTS, parsed.data.id);
   await setDoc(
     doc(db, "projects", parsed.data.id),
     { ...parsed.data, updatedAt: new Date().toISOString() },
@@ -131,6 +150,7 @@ export async function saveProject(project: Project): Promise<boolean> {
 export async function deleteProject(id: string): Promise<boolean> {
   const db = getFirebaseClientDb();
   if (!db) throw new Error("Firebase is not initialized.");
+  await ensureCollectionSeeded("projects", CURATED_PROJECTS, id);
   await deleteDoc(doc(db, "projects", id));
   return true;
 }
@@ -164,6 +184,7 @@ export async function saveSkill(skill: Skill): Promise<boolean> {
   const db = getFirebaseClientDb();
   if (!db) throw new Error("Firebase is not initialized.");
 
+  await ensureCollectionSeeded("skills", CURATED_SKILLS, parsed.data.id);
   await setDoc(
     doc(db, "skills", parsed.data.id),
     { ...parsed.data, updatedAt: new Date().toISOString() },
@@ -175,6 +196,7 @@ export async function saveSkill(skill: Skill): Promise<boolean> {
 export async function deleteSkill(id: string): Promise<boolean> {
   const db = getFirebaseClientDb();
   if (!db) throw new Error("Firebase is not initialized.");
+  await ensureCollectionSeeded("skills", CURATED_SKILLS, id);
   await deleteDoc(doc(db, "skills", id));
   return true;
 }
@@ -212,6 +234,7 @@ export async function saveEducation(edu: EducationItem): Promise<boolean> {
   const db = getFirebaseClientDb();
   if (!db) throw new Error("Firebase is not initialized.");
 
+  await ensureCollectionSeeded("education", CURATED_EDUCATION, parsed.data.id);
   await setDoc(
     doc(db, "education", parsed.data.id),
     { ...parsed.data, updatedAt: new Date().toISOString() },
@@ -223,6 +246,7 @@ export async function saveEducation(edu: EducationItem): Promise<boolean> {
 export async function deleteEducation(id: string): Promise<boolean> {
   const db = getFirebaseClientDb();
   if (!db) throw new Error("Firebase is not initialized.");
+  await ensureCollectionSeeded("education", CURATED_EDUCATION, id);
   await deleteDoc(doc(db, "education", id));
   return true;
 }
@@ -302,6 +326,7 @@ export async function saveCertificate(cert: Certificate): Promise<boolean> {
   const db = getFirebaseClientDb();
   if (!db) throw new Error("Firebase is not initialized.");
 
+  await ensureCollectionSeeded("certificates", CURATED_CERTIFICATES, parsed.data.id);
   await setDoc(
     doc(db, "certificates", parsed.data.id),
     { ...parsed.data, updatedAt: new Date().toISOString() },
@@ -313,6 +338,7 @@ export async function saveCertificate(cert: Certificate): Promise<boolean> {
 export async function deleteCertificate(id: string): Promise<boolean> {
   const db = getFirebaseClientDb();
   if (!db) throw new Error("Firebase is not initialized.");
+  await ensureCollectionSeeded("certificates", CURATED_CERTIFICATES, id);
   await deleteDoc(doc(db, "certificates", id));
   return true;
 }
@@ -385,6 +411,12 @@ export async function saveEnquiry(payload: {
   phone: string;
   message: string;
   method: string;
+  dpdpConsent: boolean;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmTerm?: string;
+  utmContent?: string;
 }): Promise<{ ok: boolean; message: string; whatsappUrl?: string }> {
   const parsed = ContactPayloadSchema.safeParse({
     name: sanitizeText(payload.name),
@@ -393,6 +425,12 @@ export async function saveEnquiry(payload: {
     phone: sanitizeText(payload.phone || ""),
     message: sanitizeText(payload.message),
     method: payload.method === "whatsapp" || payload.method === "phone" ? payload.method : "email",
+    dpdpConsent: payload.dpdpConsent,
+    utmSource: sanitizeText(payload.utmSource || "").slice(0, 80),
+    utmMedium: sanitizeText(payload.utmMedium || "").slice(0, 80),
+    utmCampaign: sanitizeText(payload.utmCampaign || "").slice(0, 80),
+    utmTerm: sanitizeText(payload.utmTerm || "").slice(0, 80),
+    utmContent: sanitizeText(payload.utmContent || "").slice(0, 80),
   });
 
   if (!parsed.success) {
@@ -418,6 +456,12 @@ export async function saveEnquiry(payload: {
         phone: data.phone,
         message: data.message,
         method: data.method,
+        dpdpConsent: data.dpdpConsent,
+        utmSource: data.utmSource,
+        utmMedium: data.utmMedium,
+        utmCampaign: data.utmCampaign,
+        utmTerm: data.utmTerm,
+        utmContent: data.utmContent,
         createdAt: now,
       });
       dbSaved = true;
@@ -437,7 +481,7 @@ export async function saveEnquiry(payload: {
           name: data.name,
           email: data.email,
           subject: `[ezhil.tech] ${data.subject}`,
-          message: `${data.message}\n\nPreferred: ${data.method}\nPhone: ${data.phone || "N/A"}`,
+          message: `${data.message}\n\nPreferred: ${data.method}\nPhone: ${data.phone || "N/A"}\nDPDP Consent: Accepted${data.utmSource ? `\nUTM Source: ${data.utmSource}` : ""}`,
         }),
       });
     } catch {

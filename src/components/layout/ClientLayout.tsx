@@ -3,11 +3,21 @@
 import { useEffect, useState } from "react";
 import Cursor from "../ui/Cursor";
 import FloatingDock from "../ui/FloatingDock";
+import MobileNav from "../mobile/MobileNav";
+import DesktopHeader from "./DesktopHeader";
 import CommandPalette from "../ui/CommandPalette";
 import InteractiveTerminal from "../ui/InteractiveTerminal";
 import AiChatbot from "../ui/AiChatbot";
 import ThreeBackground from "../ui/ThreeBackground";
+import Preloader from "../ui/Preloader";
+import NavigationProgress from "../ui/NavigationProgress";
+import ScrollProgressBar from "../ui/ScrollProgressBar";
+import BackToTopButton from "../ui/BackToTopButton";
+import CookieBanner from "../ui/CookieBanner";
+import NetworkStatusBanner from "../ui/NetworkStatusBanner";
+import { ToastProvider } from "../ui/ToastProvider";
 import Footer from "./Footer";
+import { captureUtmFromUrl } from "@/lib/utm";
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const [isTerminalOpen, setIsTerminalOpen] = useState(false);
@@ -15,6 +25,14 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    try {
+      if (localStorage.getItem("ezhil-theme") === "light") {
+        document.documentElement.classList.add("light-theme");
+      }
+    } catch {
+      // Storage unavailable
+    }
+    captureUtmFromUrl();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
 
@@ -29,45 +47,60 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, []);
 
-  if (!mounted) {
-    // Avoid server layout mismatches by returning base children on SSR
-    return <main className="flex-1 w-full">{children}</main>;
-  }
-
   return (
-    <>
-      {/* 3D background */}
-      <ThreeBackground />
+    <ToastProvider>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10001] focus:px-4 focus:py-2 focus:rounded-full focus:bg-violet-600 focus:text-white focus:text-xs focus:font-semibold focus:shadow-xl"
+      >
+        Skip to content
+      </a>
 
-      {/* Mouse Spotlights */}
-      <Cursor />
+      <Preloader />
+      <NavigationProgress />
+      <ScrollProgressBar />
+      <NetworkStatusBanner />
 
-      {/* Main Page Content */}
-      <main className="flex-grow w-full relative z-10 pb-4">
+      <DesktopHeader
+        onTerminalOpen={() => setIsTerminalOpen(true)}
+        onPaletteOpen={() => setIsPaletteOpen(true)}
+      />
+
+      <MobileNav
+        onTerminalOpen={() => setIsTerminalOpen(true)}
+        onPaletteOpen={() => setIsPaletteOpen(true)}
+      />
+
+      {mounted && (
+        <>
+          <ThreeBackground />
+          <Cursor />
+          <CookieBanner />
+        </>
+      )}
+
+      <main id="main-content" className="flex-grow w-full relative z-10 pb-2 md:pb-4">
         {children}
       </main>
 
-      {/* Reusable Footer */}
       <Footer />
 
-      {/* Floating Navigation Dock */}
-      <FloatingDock onTerminalOpen={() => setIsTerminalOpen(true)} />
-
-      {/* Interactive developer terminal overlay */}
-      <InteractiveTerminal
-        isOpen={isTerminalOpen}
-        onClose={() => setIsTerminalOpen(false)}
-      />
-
-      {/* Command Palette search portal */}
-      <CommandPalette
-        isOpen={isPaletteOpen}
-        onClose={() => setIsPaletteOpen(false)}
-        onTerminalOpen={() => setIsTerminalOpen(true)}
-      />
-
-      {/* Smart AI Bot */}
-      <AiChatbot />
-    </>
+      {mounted && (
+        <>
+          <FloatingDock onTerminalOpen={() => setIsTerminalOpen(true)} />
+          <BackToTopButton />
+          <InteractiveTerminal
+            isOpen={isTerminalOpen}
+            onClose={() => setIsTerminalOpen(false)}
+          />
+          <CommandPalette
+            isOpen={isPaletteOpen}
+            onClose={() => setIsPaletteOpen(false)}
+            onTerminalOpen={() => setIsTerminalOpen(true)}
+          />
+          <AiChatbot />
+        </>
+      )}
+    </ToastProvider>
   );
 }

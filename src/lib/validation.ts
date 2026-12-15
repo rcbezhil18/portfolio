@@ -133,6 +133,16 @@ export const ContactPayloadSchema = z
       .default(""),
     message: z.string().trim().min(5, "Message must be at least 5 characters").max(2000),
     method: z.enum(["email", "whatsapp", "phone"]).default("email"),
+    dpdpConsent: z.literal(true, {
+      errorMap: () => ({
+        message: "Please confirm Privacy Policy & India DPDP Act consent before submitting.",
+      }),
+    }),
+    utmSource: z.string().trim().max(80).optional().default(""),
+    utmMedium: z.string().trim().max(80).optional().default(""),
+    utmCampaign: z.string().trim().max(80).optional().default(""),
+    utmTerm: z.string().trim().max(80).optional().default(""),
+    utmContent: z.string().trim().max(80).optional().default(""),
   })
   .strict();
 

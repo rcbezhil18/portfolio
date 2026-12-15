@@ -20,6 +20,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm audit --audit-level=high || true
 
       - name: Build Static Next.js Export
         env:
@@ -31,6 +32,7 @@ jobs:
           NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
           NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
           NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY: ${{ secrets.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY }}
+          NEXT_PUBLIC_AI_GATEWAY_URL: ${{ secrets.NEXT_PUBLIC_AI_GATEWAY_URL }}
           NEXT_PUBLIC_APP_URL: https://ezhil.tech
           NEXT_PUBLIC_GITHUB_USERNAME: rcbezhil18
         run: npm run build
