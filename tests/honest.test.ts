@@ -55,9 +55,18 @@ describe("what the site says", () => {
 
   it("answers about each project, and says when a job does not match", async () => {
     for (const name of ["Medflix", "Signify", "ExamSeat", "FACES"]) expect(getChatbotResponse(`Tell me about ${name}`).message).toContain(name);
-    const far = await matchResumeToJd("We need a pastry chef who can bake and decorate cakes for weddings and parties.");
-    if (far.source === "local-matcher") expect(far.result.matchScoreLabel).toBe("Few direct matches");
-    const near = await matchResumeToJd("Looking for a developer with React, Node.js, PostgreSQL and Java.");
-    if (near.source === "local-matcher") expect(near.result.matchScoreLabel).toBe("A good match");
+    const prevGateway = process.env.NEXT_PUBLIC_AI_GATEWAY_URL;
+    process.env.NEXT_PUBLIC_AI_GATEWAY_URL = "off";
+    try {
+      const far = await matchResumeToJd("We need a pastry chef who can bake and decorate cakes for weddings and parties.");
+      expect(far.source).toBe("local-matcher");
+      expect(far.result.matchScoreLabel).toBe("Few direct matches");
+      const near = await matchResumeToJd("Looking for a developer with React, Node.js, PostgreSQL and Java.");
+      expect(near.source).toBe("local-matcher");
+      expect(near.result.matchScoreLabel).toBe("A good match");
+    } finally {
+      if (prevGateway === undefined) delete process.env.NEXT_PUBLIC_AI_GATEWAY_URL;
+      else process.env.NEXT_PUBLIC_AI_GATEWAY_URL = prevGateway;
+    }
   });
 });
