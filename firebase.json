@@ -8,6 +8,11 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      { "source": "/blog", "destination": "/projects", "type": 301 },
+      { "source": "/blog/**", "destination": "/projects", "type": 301 },
+      { "source": "/Resume_Ezhilarasan_M.pdf", "destination": "/Ezhilarasan_M_Resume_General.pdf", "type": 301 }
+    ],
     "rewrites": [
       {
         "source": "/projects/view/**",

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { CURATED_PROJECTS } from "@/data/curated-v1-seed";
+import { visualOf } from "@/data/project-visuals";
 import CosmicProjectDetail from "@/components/ui/CosmicProjectDetail";
 import JsonLd from "@/components/ui/JsonLd";
-import { buildBreadcrumbJsonLd, buildPageMetadata, OWNER_DISPLAY, SITE_URL } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageMetadata, clip, DEFAULT_OG_IMAGE, OWNER_DISPLAY, SITE_URL } from "@/lib/seo";
 
 export function generateStaticParams() {
   return CURATED_PROJECTS.map((p) => ({ id: p.id }));
@@ -18,16 +19,16 @@ export async function generateMetadata({
   if (!project) {
     return buildPageMetadata({
       title: "Project Case Study",
-      description: "Engineering case study built by Ezhilarasan M (Ezhil) on ezhil.tech.",
+      description: "A project by Ezhilarasan M (Ezhil).",
       path: `/projects/${id}`,
     });
   }
   return buildPageMetadata({
-    title: project.title.slice(0, 62),
-    description: project.description.slice(0, 158),
+    title: `${project.title.replace(" : ", ": ")} | Ezhilarasan M`,
+    description: clip(project.description),
     path: `/projects/${project.id}`,
     keywords: project.techStack,
-    image: project.image || "/og-image.png",
+    image: project.image || DEFAULT_OG_IMAGE,
   });
 }
 
@@ -46,14 +47,13 @@ export default async function ProjectDetailPage({
           <JsonLd
             data={{
               "@context": "https://schema.org",
-              "@type": "SoftwareApplication",
-              name: project.title,
+              "@type": "CreativeWork",
+              name: visualOf(project).name,
               description: project.description,
-              applicationCategory: project.category,
-              operatingSystem: "Web",
-              url: project.liveUrl || `${SITE_URL}/projects/${project.id}`,
-              codeRepository: project.githubUrl || "https://github.com/rcbezhil18",
-              programmingLanguage: project.techStack,
+              url: `${SITE_URL}/projects/${project.id}`,
+              image: `${SITE_URL}${project.image}`,
+              keywords: project.techStack.join(", "),
+              ...(project.liveUrl && { sameAs: project.liveUrl }),
               author: {
                 "@type": "Person",
                 "@id": `${SITE_URL}/#person`,
@@ -65,7 +65,7 @@ export default async function ProjectDetailPage({
             data={buildBreadcrumbJsonLd([
               { name: "Home", path: "/" },
               { name: "Projects", path: "/projects" },
-              { name: project.title, path: `/projects/${project.id}` },
+              { name: visualOf(project).name, path: `/projects/${project.id}` },
             ])}
           />
         </>

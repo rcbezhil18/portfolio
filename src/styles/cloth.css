@@ -1,0 +1,77 @@
+/* Stage lights. Each opening uses the next one. */
+:root { --light: #ff6aa8; }
+[data-light="0"] { --light: #ff6aa8; }
+[data-light="1"] { --light: #ffb23e; }
+[data-light="2"] { --light: #2fd9d0; }
+[data-light="3"] { --light: #b48cff; }
+[data-light="4"] { --light: #ff7d4f; }
+[data-light="5"] { --light: #5fb4ff; }
+[data-light="6"] { --light: #56dd92; }
+
+/* The light itself: two crossing beams and a pool on the floor. */
+.wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 62% 46% at 50% 100%, color-mix(in srgb, var(--light) 88%, #fff), color-mix(in srgb, var(--light) 45%, transparent) 45%, transparent),
+    conic-gradient(from 150deg at 22% -8%, transparent, color-mix(in srgb, var(--light) 62%, transparent) 14deg, transparent 34deg),
+    conic-gradient(from 176deg at 78% -8%, transparent, color-mix(in srgb, var(--light) 62%, transparent) 20deg, transparent 34deg),
+    linear-gradient(color-mix(in srgb, var(--light) 56%, #2b1f63), color-mix(in srgb, var(--light) 82%, #ffffff));
+}
+
+/* The curtain: two halves of a still picture, and a canvas for the moving cloth
+   (src/lib/motion/curtain.ts) that takes over once it is ready. */
+.curtain { container: curtain / inline-size; overflow: hidden; pointer-events: none; user-select: none; }
+.curtain i, .curtain canvas { position: absolute; top: 0; height: 100%; }
+.curtain i { left: 0; width: 50%; background: url(/stage/pearl-s.webp) 0 0 / 200% 100% no-repeat; }
+.curtain i + i { left: 50%; background-position: 100% 0; }
+@container curtain (min-width: 640px) { .curtain i { background-image: url(/stage/pearl-l.webp); } }
+.curtain canvas { left: 0; width: 100%; }
+.curtain[data-live] i { visibility: hidden; }
+
+/* The rail. */
+.valance { height: 11px; background: linear-gradient(#fff 25%, #a899e0); }
+
+/* ---------- preloader ---------- */
+.pre { position: fixed; inset: 0; z-index: 9999; contain: strict; color: #1b1238; }
+.pre > * { position: absolute; }
+.pre .wash { opacity: 0; }
+.pre .house, .pre .shade, .pre .brand { inset: 0; }
+.pre .curtain { inset: 10px 0 0; }
+.pre .curtain canvas { opacity: 0; transition: opacity 0.2s; }
+.pre .curtain[data-live] canvas { opacity: 1; }
+.pre .curtain[data-live] i { transition: visibility 0s 0.2s; }
+.pre .house { background: linear-gradient(#08060d 88%, color-mix(in srgb, var(--light) 14%, #08060d) 97%, color-mix(in srgb, var(--light) 48%, #08060d)); }
+.pre .valance { left: 0; top: 0; width: 100%; will-change: transform; }
+.pre .shade {
+  background:
+    radial-gradient(ellipse min(46vw, 620px) 30vh at 50% 47%, rgba(255, 255, 255, 0.86), rgba(250, 247, 255, 0.6) 48%, transparent),
+    radial-gradient(ellipse 90vw 75vh at 50% 46%, transparent 55%, rgba(58, 36, 140, 0.28));
+}
+.pre .brand { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 5vh; text-align: center; }
+.pre .brand svg { width: clamp(54px, 6vw, 76px); height: auto; margin-bottom: 22px; }
+.pre .brand b { font: 500 clamp(26px, 4.6vw, 60px) / 1.1 var(--font-display); font-variation-settings: "opsz" 18; letter-spacing: 0.2em; margin-right: -0.2em; white-space: nowrap; }
+.pre .load { display: flex; align-items: center; gap: 14px; margin-top: 26px; width: min(270px, 66vw); font-size: 14px; font-variant-numeric: tabular-nums; }
+.pre .load div { flex: 1; height: 2px; background: rgba(27, 18, 56, 0.2); }
+.pre .load i { display: block; height: 100%; background: #6a3df0; transform: scaleX(0.04); transform-origin: 0 0; }
+.pre .load span { width: 2.7em; text-align: right; }
+html[data-visit="again"] .pre .brand, html[data-visit="again"] .pre .shade { display: none; }
+html.curtain-bail .pre { display: none; }
+
+/* ---------- page change ---------- */
+/* Two curved sheets rise over the page: the next stage light, then ink with the page name. */
+.wave { position: fixed; inset: 0; z-index: 9980; overflow: hidden; contain: strict; }
+.wave[hidden] { display: none; }
+.wave i { position: absolute; inset: 0 -14vw; transform: translateY(calc(100% + 15vh)); will-change: transform; }
+.wave i::before, .wave i::after { content: ""; position: absolute; left: 0; right: 0; height: 28vh; border-radius: 50%; background: inherit; }
+.wave i::before { top: -14vh; }
+.wave i::after { bottom: -14vh; }
+.wave .wave-light { background: var(--light); }
+.wave .wave-ink { background: #1a0e36; }
+.wave b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #f9f5ec; font: 500 min(13rem, calc(148vw / max(5, var(--n, 8)))) / 1.1 var(--font-display); letter-spacing: -0.03em; white-space: nowrap; }
+.wave b > span { display: inline-flex; overflow: hidden; padding: 0.06em 0.06em 0.2em; }
+.wave b > span > span { display: inline-block; white-space: pre; transform: translateY(125%); }
+
+/* ---------- theme change: the coder (lib/motion/coder-scene.ts) ---------- */
+.coder-scene { position: fixed; inset: 0; z-index: 9985; width: 100vw; height: 100dvh; cursor: pointer; touch-action: none; }

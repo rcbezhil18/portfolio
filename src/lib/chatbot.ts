@@ -1,3 +1,7 @@
+import { CURATED_CERTIFICATES, CURATED_PROJECTS } from "@/data/curated-v1-seed";
+import { GENERAL_RESUME } from "@/data/general-resume";
+import { visualOf } from "@/data/project-visuals";
+
 export interface ChatbotRouteLink {
   label: string;
   href: string;
@@ -16,88 +20,81 @@ interface IntentPattern {
   routeLink?: ChatbotRouteLink;
 }
 
+const site = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+/** One answer per project, taken from the same words as its page. */
+const PROJECT_WORDS: Record<string, string[]> = {
+  "alamaari-interiors": ["alamaari"],
+  medflix: ["medflix", "pharmacy"],
+  signify: ["signify", "sign language"],
+  "annapoorna-mithai": ["annapoorna", "mithai"],
+  "faces-analytics": ["faces"],
+  "examseat-internship": ["examseat", "aj solutions", "internship", "intern"],
+  "crackers-falls": ["crackers falls", "crackers"],
+};
+const projectIntents: IntentPattern[] = CURATED_PROJECTS.map((p) => ({
+  keywords: PROJECT_WORDS[p.id] ?? [visualOf(p).name.toLowerCase()],
+  response: `**${visualOf(p).name}** (${site(p.liveUrl)}), ${p.timeline}.\n\n${p.description}\n\nBuilt with ${p.techStack.join(", ")}.`,
+  prompts: ["Top projects?", "Technical skills", "Contact Info"],
+  routeLink: { label: `Open ${visualOf(p).name}`, href: `/projects/${p.id}` },
+}));
+
 const intents: IntentPattern[] = [
+  ...projectIntents,
   {
-    keywords: ["hi", "hello", "hey", "hola", "yo", "greetings", "whats up"],
-    response:
-      "Hello! Welcome to **ezhil.tech**. I am Ezhilarasan M's digital assistant — ask me about his 7 flagship production projects, technical stack, verified certifications, or internship work.",
-    prompts: ["Top projects?", "Technical skills", "Major certifications", "Contact Info"],
+    keywords: ["who are you", "what is your name", "chatbot name"],
+    response: "I am the assistant on **ezhil.tech**. I answer from the same projects, certificates and resume that you can read on this site.",
+    prompts: ["Who is Ezhil?", "Top projects?", "Contact Info"],
   },
   {
-    keywords: ["who are you", "what is your name", "identify yourself", "chatbot name"],
+    keywords: ["who is ezhil", "who is ezhilarasan", "who is he", "about ezhil", "about ezhilarasan", "about him"],
     response:
-      "I am Ezhil's portfolio assistant on ezhil.tech! I answer questions directly using his verified projects, proctored certifications, and skills synced with Cloud Firestore.",
-    prompts: ["Top projects?", "View resume", "Contact Info"],
+      "**Ezhilarasan M (Ezhil)** is a full-stack developer from Sivakasi, Tamil Nadu, and a third-year Computer Science student at Ramco Institute of Technology. He has delivered five live client websites and won first prize at the RIT Project Expo 2026 with Medflix.",
+    prompts: ["Top projects?", "Technical skills", "Contact Info"],
+    routeLink: { label: "About Ezhilarasan", href: "/about" },
   },
   {
-    keywords: ["medflix"],
-    response:
-      "**Medflix** (`medflix1.web.app`) won **1st Prize at RIT Project Expo 2026**. Built with React 19, Vite, **Gemini Vision OCR** prescription parsing, **Firebase Cloud Firestore** (`runTransaction` atomic stock reservations), and Razorpay checkout.",
-    prompts: ["Tell me about Signify", "Top projects?", "Contact Info"],
-    routeLink: { label: "Explore Medflix Case Study", href: "/projects/medflix" },
+    keywords: ["project", "projects", "work", "works", "portfolio"],
+    response: `These projects have their own page here:\n${CURATED_PROJECTS.map((p) => `- **${visualOf(p).name}**: ${visualOf(p).line}`).join("\n")}`,
+    prompts: ["Tell me about Medflix", "Tell me about Signify", "Technical skills"],
+    routeLink: { label: "See all projects", href: "/projects" },
   },
   {
-    keywords: ["signify"],
-    response:
-      "**Signify** (`xforce-sign.web.app`) is an edge computer vision ASL-to-speech translator running **MediaPipe WASM** locally at **28.5 FPS**, paired with a **Three.js 3D Avatar** and Web Speech Synthesis across 6 languages — zero cloud video roundtrips.",
-    prompts: ["Tell me about Medflix", "Top projects?", "Technical skills"],
-    routeLink: { label: "Explore Signify Case Study", href: "/projects/signify" },
+    keywords: ["skills", "skill", "technical stack", "stack", "technologies", "frameworks", "tools", "languages", "programming"],
+    response: GENERAL_RESUME.skills.map((g) => `- **${g.label}:** ${g.items}`).join("\n"),
+    prompts: ["Top projects?", "Major certifications", "Contact Info"],
+    routeLink: { label: "See the skills page", href: "/skills" },
   },
   {
-    keywords: ["alamaari"],
-    response:
-      "**Alamaari Interiors** (`alamaari02.web.app`) is a production Next.js 16 + Firebase App Hosting & Cloud Firestore platform with a headless CMS, interactive estimation wizard, and responsive modular gallery (**93 Mobile / 95+ Desktop** score).",
-    prompts: ["Tell me about Annapoorna", "Top projects?", "Contact Info"],
-    routeLink: { label: "Explore Alamaari Case Study", href: "/projects/alamaari-interiors" },
+    keywords: ["certification", "certifications", "certificate", "certificates", "credentials", "nptel", "swayam", "hackerrank", "cisco", "mongodb", "aws", "celonis", "duke"],
+    response: `Certificates:\n${CURATED_CERTIFICATES.map((c) => `- **${c.title}**, ${c.issuer}${c.scoreOrLevel ? ` (${c.scoreOrLevel})` : ""}`).join("\n")}`,
+    prompts: ["Top projects?", "Studies and CGPA", "Contact Info"],
+    routeLink: { label: "See the certificates", href: "/certifications" },
   },
   {
-    keywords: ["examseat", "aj solutions", "internship"],
+    keywords: ["study", "studies", "studying", "college", "cgpa", "gpa", "education", "degree", "rit", "leetcode"],
     response:
-      "During his Full-Stack Development Internship at **AJ Solutions**, Ezhil engineered **ExamSeat**: a React + Node/Express + **PostgreSQL (3NF)** examination hall seating portal with three PDFKit print engines (Door Sheets, Bench Labels, Consolidated Attendance).",
-    prompts: ["Technical skills", "Study status / CGPA", "Contact Info"],
-    routeLink: { label: "Explore ExamSeat Case Study", href: "/projects/examseat-internship" },
-  },
-  {
-    keywords: ["project", "projects", "works", "annapoorna", "faces", "crackers"],
-    response:
-      "Ezhil highlights **7 flagship systems** across live commerce, internship, and Applied AI:\n- **Alamaari Interiors** (`alamaari02.web.app`): Next.js 16 + Firebase CMS\n- **Medflix** (`medflix1.web.app`): 1st Prize Expo — Gemini Vision OCR + Atomic Firestore + Razorpay\n- **Signify** (`xforce-sign.web.app`): Edge WASM MediaPipe (28.5 FPS) + Three.js 3D Avatar\n- **Annapoorna Mithai** (`annapoornamithai.in`): React 19 + Shopify GraphQL + WhatsApp CRM\n- **FACES** (`faces-001.web.app`): NAAC/NBA Governance + Gemini Flash + `writeBatch` counters\n- **ExamSeat**: AJ Solutions Internship — React, Node/Express, PostgreSQL & 3 PDFKit print engines\n- **Crackers Falls** (`crackersfalls.in`): 110+ SKU Wholesale Store + Three.js + POS billing",
-    prompts: ["Tell me about Medflix", "Technical skills", "Major certifications"],
-    routeLink: { label: "View All 7 Projects", href: "/projects" },
-  },
-  {
-    keywords: ["skills", "technical stack", "technologies", "frameworks", "tools", "languages", "programming"],
-    response:
-      "Ezhil's core capabilities span four primary tracks:\n- **Languages:** Java (NPTEL Elite Silver 83% + DSA 78%), TypeScript/JavaScript, Python (SWAYAM AI/ML 92%), SQL (HackerRank Advanced), C/C++\n- **Frontend & UI:** Next.js 16, React 19, Tailwind CSS v4, Framer Motion, Three.js, TanStack Start\n- **Backend & Databases:** Node.js/Express, Cloud Firestore & Security Rules, PostgreSQL (3NF), Shopify GraphQL\n- **AI, Cloud & QA:** Gemini Vision/Flash, MediaPipe WASM, Scikit-Learn, Playwright/Selenium, Git/Linux",
-    prompts: ["Top projects?", "Major certifications", "Study status / CGPA"],
-    routeLink: { label: "Explore Skills Matrix", href: "/skills" },
-  },
-  {
-    keywords: ["certification", "certifications", "credentials", "nptel", "swayam", "hackerrank", "aws", "celonis", "duke"],
-    response:
-      "Ezhil holds **8 major verified credentials**:\n- **AI/ML using Python** — SWAYAM Plus / IITM Pravartak (92% Proctored, NCrF 4.5)\n- **Programming in Java** — NPTEL IIT Kharagpur (Elite Silver, 83%)\n- **DSA using Java** — NPTEL IIT Kharagpur (Elite, 78%)\n- **SQL (Advanced)** — HackerRank\n- **AWS GenAI Developer Prep**, **Duke Cloud Computing**, **Celonis Rising Star**, and **AJ Solutions Internship Certificate**.",
-    prompts: ["Top projects?", "Study status / CGPA", "Contact Info"],
-    routeLink: { label: "View Verified Certificates", href: "/certifications" },
-  },
-  {
-    keywords: ["study", "college", "cgpa", "gpa", "education", "degree", "rit"],
-    response:
-      "Ezhil is pursuing **B.E. Computer Science & Engineering** at Ramco Institute of Technology (2024–2028) with a **7.57 CGPA**, completed a **Full-Stack Development Internship at AJ Solutions** (shipping ExamSeat on PostgreSQL), solved **222+ LeetCode challenges** (Top 4.86%), and holds **IEEE Member #102259844**.",
+      "Ezhil is in the third year of **B.E. Computer Science and Engineering** at Ramco Institute of Technology, Rajapalayam (2024 to 2028), with a CGPA of **7.57**. He has solved 222 problems on LeetCode and is a student member of IEEE.",
     prompts: ["Top projects?", "Technical skills", "View resume"],
-    routeLink: { label: "View Education Profile", href: "/education" },
+    routeLink: { label: "See his education", href: "/education" },
   },
   {
-    keywords: ["contact", "email", "phone", "whatsapp", "location", "india", "tamil nadu", "hire"],
+    keywords: ["contact", "email", "phone", "whatsapp", "location", "india", "tamil nadu", "hire", "freelance", "available"],
     response:
-      "You can reach Ezhilarasan M from anywhere via **ezhil.tech**:\n- **Email:** rcbezhil18@gmail.com\n- **WhatsApp / Phone:** +91 87542 63278\n- **GitHub:** github.com/rcbezhil18\n- **LinkedIn:** linkedin.com/in/ezhilarasan--m\n\nSubmitting the form on **/contact** logs straight to Cloud Firestore with an instant WhatsApp send button!",
-    prompts: ["Top projects?", "Download Resume"],
-    routeLink: { label: "Open Contact Page", href: "/contact" },
+      "You can reach Ezhilarasan here:\n- **Email:** rcbezhil18@gmail.com\n- **WhatsApp or phone:** +91 87542 63278\n- **LinkedIn:** linkedin.com/in/ezhilarasan--m\n- **GitHub:** github.com/rcbezhil18\n\nHe is open to software engineering roles, internships and freelance work.",
+    prompts: ["Top projects?", "View resume"],
+    routeLink: { label: "Open the contact page", href: "/contact" },
   },
   {
     keywords: ["resume", "cv", "download", "pdf"],
-    response:
-      "Visit **/resume** to print the clean A4 layout, download **Ezhilarasan_M_Resume_General.pdf**, or analyze role fit against a job description.",
+    response: "You can read the resume on this site, print it, or download the PDF.",
     prompts: ["Top projects?", "Contact Info"],
-    routeLink: { label: "Open Resume & PDF", href: "/resume" },
+    routeLink: { label: "Open the resume", href: "/resume" },
+  },
+  {
+    keywords: ["hi", "hello", "hey", "hola", "yo", "greetings", "vanakkam"],
+    response: "Hello, and welcome to **ezhil.tech**. Ask me about Ezhil's projects, skills, certificates or studies.",
+    prompts: ["Top projects?", "Technical skills", "Major certifications", "Contact Info"],
   },
 ];
 
@@ -120,8 +117,7 @@ export function getChatbotResponse(query: string): ChatbotResponse {
   }
 
   return {
-    message:
-      "I can share verified details about Ezhilarasan M's **7 flagship projects**, **8 major certifications**, **7.57 CGPA CSE '28 studies**, or **ezhil.tech** contact info. What would you like to explore?",
+    message: "I do not have an answer for that. I can tell you about Ezhil's projects, skills, certificates, studies, or how to contact him.",
     suggestedPrompts: ["Top projects?", "Technical skills", "Major certifications", "Contact Info"],
   };
 }

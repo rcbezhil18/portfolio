@@ -51,7 +51,7 @@ This document maps all **110 Backend & System Design concepts** against `ezhil.t
 33. **Connection Pooling** — Managed by Cloud Firestore & Cloudflare `fetch` keep-alive pools (and PostgreSQL pooler in ExamSeat).
 34. **Read Replicas** — Platform-managed multi-zone replication inside Cloud Firestore.
 35. **Sharding** — N/A (single portfolio dataset < 1MB; Firestore scales automatically).
-36. **Partitioning** — Logical collection separation (`bio`, `projects`, `skills`, `education`, `certificates`, `gallery`, `blogs`, `enquiries`).
+36. **Partitioning** — Logical collection separation (`bio`, `projects`, `skills`, `education`, `certificates`, `gallery`, `enquiries`).
 37. **Replication** — Platform-managed Cloud Firestore regional replication.
 38. **Database Migrations** — Schema-versioned via `firestore.rules`, `firestore.indexes.json`, and Zod schemas (`src/lib/validation.ts`).
 39. **Schema Versioning** — Tracked via `docs/DATA_CONTRACTS.md` & deterministic 1-click idempotent seeding (`seedCuratedFirestore`).
@@ -77,8 +77,8 @@ This document maps all **110 Backend & System Design concepts** against `ezhil.t
 55. **CDN** — Global Firebase Hosting CDN serving `out/` static bundles & WebP/PNG/SVG media.
 56. **Edge Caching** — Configured in `firebase.json` (`/_next/static/**` immutable 1yr, images 30d SWR, discovery files 1h SWR).
 57. **Cache Invalidation** — Content-hashed Next.js asset chunks + atomic Firebase Hosting deploys + explicit version bumps.
-58. **Memory Leaks** — `useEffect` cleanup handlers for timers, event listeners, `AbortController` timeouts, and `rAF` particle canvas loops; bounded rate-limit map pruning (`> 2000` keys).
-59. **Garbage Collection** — Small bounded JSON payloads (`<= 64KB`), capped particle counts (`<= 120`), no large in-memory buffers.
+58. **Memory Leaks** — `useEffect` cleanup handlers for timers, event listeners, `AbortController` timeouts, and `rAF` scroll and cursor loopss; bounded rate-limit map pruning (`> 2000` keys).
+59. **Garbage Collection** — Small bounded JSON payloads (`<= 64KB`), no large in-memory buffers.
 60. **Thread Safety** — Stateless request handlers; zero shared mutable cross-request user state.
 61. **Latency** — Parallel `Promise.all` reads, zero `opacity: 0` hero LCP blockers, self-hosted `@fontsource` fonts (zero external font DNS waterfall).
 62. **Throughput** — `writeBatch` Firestore seeding and static CDN asset delivery.

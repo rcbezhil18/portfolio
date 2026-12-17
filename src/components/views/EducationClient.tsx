@@ -1,9 +1,209 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { GraduationCap, Calendar, MapPin, Award, CheckSquare, Target } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { getEducation, type EducationItem } from "@/lib/supabase";
 import { CURATED_EDUCATION } from "@/data/curated-v1-seed";
+import { MILESTONES, type Milestone } from "@/data/milestones";
+import Btn from "@/components/motion/Btn";
+import PageHead from "@/components/motion/PageHead";
+import { Reveal, Rise, Shot } from "@/components/motion/Reveal";
+import { clamp, prefersStill } from "@/lib/motion/env";
+import { scrub } from "@/lib/motion/scrub";
+
+const list = (text?: string) =>
+  (text ?? "")
+    .split(/,(?![^(]*\))/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+/** "Aug 2024 - May 2028" starts at "2024-08", and "2024 - 2028" at "2024-00". */
+function startOf(duration: string) {
+  const m = /([a-z]{3})[a-z]*\s+(\d{4})|(\d{4})/i.exec(duration);
+  if (!m) return "0000-00";
+  return m[2] ? `${m[2]}-${String(MONTHS.indexOf(m[1].toLowerCase()) + 1).padStart(2, "0")}` : `${m[3]}-00`;
+}
+
+interface Stop extends Milestone {
+  figure?: string;
+  figureLabel?: string;
+  subjects?: string[];
+  points?: string[];
+}
+
+function stopsOf(education: EducationItem[]): Stop[] {
+  const schools = education.map((e): Stop => ({
+    at: startOf(e.duration),
+    when: e.duration.replace(/\s*[-–]\s*/, " to "),
+    title: e.degree,
+    place: `${e.institution}, ${e.location}`,
+    text: "",
+    figure: e.score,
+    figureLabel: e.scoreLabel,
+    subjects: list(e.coursework),
+    // The contest and the expo have stops of their own.
+    points: list(e.achievements).filter((a) => !/\bCTF\b|Project Expo/.test(a)),
+  }));
+  return [...schools, ...MILESTONES].sort((a, b) => a.at.localeCompare(b.at));
+}
+
+const monthsOf = (at: string) => {
+  const [y, m] = at.split("-").map(Number);
+  return y * 12 + m;
+};
+
+/** A road that winds from school to today, drawn as the visitor scrolls. */
+function Path({ stops }: { stops: Stop[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const [base, ahead, lit] = Array.from(el.querySelectorAll("path"));
+    const head = el.querySelector<HTMLElement>(".path-head")!;
+    const items = Array.from(el.querySelectorAll<HTMLElement>(".stop"));
+    let nodes: { x: number; y: number }[] = [];
+    /** Length along the road for evenly spaced heights. */
+    let table: { y: number; l: number; x: number }[] = [];
+    let end = 0;
+    let total = 1;
+
+    const draw = () => {
+      const box = el.getBoundingClientRect();
+      const still = prefersStill();
+      const y = still ? end : clamp(window.innerHeight * 0.64 - box.top, 0, end);
+      const row = table.find((t) => t.y >= y) ?? table[table.length - 1];
+      if (!row) return;
+      lit.style.strokeDasharray = `${row.l} ${total}`;
+      head.style.transform = `translate(${row.x}px, ${row.y}px)`;
+      const here = y >= end - 1;
+      head.toggleAttribute("data-here", here);
+      items.forEach((it, i) => it.toggleAttribute("data-lit", nodes[i].y <= y + 2));
+    };
+
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      nodes = items.map((it) => {
+        const r = it.querySelector(".stop-dot")!.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+      });
+      const step = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+        const my = (a.y + b.y) / 2;
+        return `C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`;
+      };
+      const from = { x: nodes[0].x, y: 0 };
+      const past = stops.filter((s) => !s.ahead).length;
+      let d = `M${from.x} 0L${nodes[0].x} ${nodes[0].y}`;
+      for (let i = 1; i < past; i++) d += step(nodes[i - 1], nodes[i]);
+      base.setAttribute("d", d);
+      const last = nodes[past - 1];
+      const next = nodes[past];
+      ahead.setAttribute("d", next ? `M${last.x} ${last.y}${step(last, next)}` : "");
+      lit.setAttribute("d", next ? d + step(last, next) : d);
+      total = lit.getTotalLength();
+      table = [];
+      for (let i = 0; i <= 320; i++) {
+        const l = (total * i) / 320;
+        const p = lit.getPointAtLength(l);
+        table.push({ y: p.y, l, x: p.x });
+      }
+      // The road is drawn as far as today, part of the way to the next stop. Where the cards
+      // fill the width, "Today" waits for the space below the last one.
+      const now = new Date();
+      const [a, b] = [monthsOf(stops[past - 1].at), monthsOf(stops[past]?.at ?? "9999-01")];
+      const gone = clamp((now.getFullYear() * 12 + now.getMonth() + 1 - a) / (b - a), 0.12, 0.9);
+      const card = items[past - 1].querySelector(".stop-card")!.getBoundingClientRect();
+      const narrow = window.matchMedia("(max-width: 900px)").matches;
+      end = !next ? last.y : narrow ? card.bottom - box.top + (next.y - (card.bottom - box.top)) * 0.42 : last.y + (next.y - last.y) * gone;
+      head.toggleAttribute("data-left", !narrow && past % 2 === 0);
+      draw();
+    };
+
+    measure();
+    const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    watch?.observe(el);
+    const stop = prefersStill() ? () => {} : scrub(el, "through", draw);
+    return () => {
+      watch?.disconnect();
+      stop();
+    };
+  }, [stops]);
+
+  return (
+    <div ref={ref} className="wrap path">
+      <svg aria-hidden="true">
+        <path className="path-base" />
+        <path className="path-ahead" />
+        <path className="path-lit" />
+      </svg>
+      <p className="path-head" aria-hidden="true">
+        <span>Today</span>
+      </p>
+      <ol>
+        {stops.map((s, i) => (
+          <li key={`${s.at}${s.title}`} className={`stop ${i % 2 ? "right" : "left"} ${s.ahead ? "ahead" : ""}`}>
+            <i className="stop-dot" aria-hidden="true" />
+            <div className="stop-card">
+              <Reveal as="p" className="display d4 text-brass">
+                {s.when}
+              </Reveal>
+              <Rise className="d3" text={s.title} />
+              {s.place && (
+                <Reveal as="p" className="small">
+                  {s.place}
+                </Reveal>
+              )}
+              {s.figure && (
+                <Reveal as="p" className="stop-figure">
+                  <span className="display">{s.figure}</span> <span className="small">{s.figureLabel}</span>
+                </Reveal>
+              )}
+              {s.text && <Reveal as="p">{s.text}</Reveal>}
+              {s.image && <Shot look="stairs" className="stop-pic" src={s.image} alt={s.alt} />}
+              {!!s.subjects?.length && (
+                <Reveal>
+                  <h3 className="font-semibold">Coursework</h3>
+                  <p className="flex flex-wrap gap-2 pt-3">
+                    {s.subjects.map((c) => (
+                      <span key={c} className="chip">
+                        {c}
+                      </span>
+                    ))}
+                  </p>
+                </Reveal>
+              )}
+              {!!s.points?.length && (
+                <Reveal>
+                  <h3 className="font-semibold">Along the way</h3>
+                  <ul className="case-list">
+                    {s.points.map((a) => (
+                      <li key={a}>{a}</li>
+                    ))}
+                  </ul>
+                </Reveal>
+              )}
+              {s.href && (
+                <Reveal as="p">
+                  <Link href={s.href} className="tl tl-on">
+                    {s.link} <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Reveal>
+              )}
+              {s.ahead && (
+                <Reveal className="flex flex-wrap gap-3 pt-2">
+                  <Btn href="/contact?intent=hire" tone="brass" label="Hire me" icon={<ArrowRight className="go" aria-hidden="true" />} />
+                  <Btn href="/resume" label="Resume" />
+                </Reveal>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 export default function EducationClient({
   initialEducation = CURATED_EDUCATION,
@@ -22,106 +222,15 @@ export default function EducationClient({
     };
   }, []);
 
+  const stops = useMemo(() => stopsOf(education), [education]);
+
   return (
-    <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-6 sm:py-12 space-y-6 sm:space-y-12">
-      <div className="text-center space-y-2 sm:space-y-3">
-        <p className="text-[11px] sm:text-xs uppercase tracking-widest text-violet-400 font-bold">
-          My Academic Record
-        </p>
-        <h1 className="text-2xl sm:text-4xl md:text-5xl font-black">Education Profile</h1>
-        <p className="max-w-lg mx-auto text-xs sm:text-sm text-white/60 font-light">
-          Academic qualifications, Ramco Institute of Technology CSE (&apos;28) record, and scholastic achievements of Ezhilarasan M (Ezhil).
-        </p>
-      </div>
-
-      <div className="space-y-5 sm:space-y-10">
-        {education.map((item, idx) => {
-          const courseworkList = item.coursework
-            ? item.coursework.split(",").map((c) => c.trim()).filter(Boolean)
-            : [];
-          const achievementsList = item.achievements
-            ? item.achievements.split(",").map((a) => a.trim()).filter(Boolean)
-            : [];
-
-          return (
-            <div
-              key={item.id || idx}
-              className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-slate-950/40 shadow-xl backdrop-blur-md space-y-4 sm:space-y-6"
-            >
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 sm:gap-4 border-b border-white/5 pb-4 sm:pb-5">
-                <div className="space-y-1.5 sm:space-y-2">
-                  <div className="flex items-start sm:items-center gap-2">
-                    <span className="p-1.5 sm:p-2 rounded-xl bg-violet-600/15 border border-violet-500/20 text-violet-400 shrink-0 mt-0.5 sm:mt-0">
-                      <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </span>
-                    <h2 className="text-base sm:text-2xl font-bold text-white leading-snug">
-                      {item.degree}
-                    </h2>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-white/60 font-light">
-                    <span className="font-medium text-white/80">{item.institution}</span>
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                      {item.location}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                      {item.duration}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 bg-violet-600/10 border border-violet-500/25 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl w-fit shrink-0">
-                  <div className="text-left sm:text-right">
-                    <div className="text-sm sm:text-lg font-extrabold text-white leading-none">
-                      {item.score}
-                    </div>
-                    <div className="text-[9px] uppercase tracking-wider text-violet-300 font-semibold mt-1">
-                      {item.scoreLabel}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8 pt-1 sm:pt-2">
-                {courseworkList.length > 0 && (
-                  <div className="space-y-2.5 sm:space-y-4">
-                    <h3 className="text-[11px] sm:text-xs uppercase font-bold tracking-widest text-violet-400 flex items-center gap-1.5">
-                      <CheckSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      Relevant Coursework
-                    </h3>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 text-xs text-white/70 font-light">
-                      {courseworkList.map((course) => (
-                        <li key={course} className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-violet-400 shrink-0" />
-                          {course}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {achievementsList.length > 0 && (
-                  <div className="space-y-2.5 sm:space-y-4">
-                    <h3 className="text-[11px] sm:text-xs uppercase font-bold tracking-widest text-cyan-400 flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      Academic Achievements
-                    </h3>
-                    <ul className="space-y-2 sm:space-y-3 text-xs text-white/65 font-light">
-                      {achievementsList.map((achieve) => (
-                        <li key={achieve} className="flex items-start gap-2 leading-relaxed">
-                          <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400 shrink-0 mt-0.5" />
-                          <span>{achieve}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <>
+      <PageHead
+        title="Education"
+        lede="Computer Science and Engineering at Ramco Institute of Technology, Rajapalayam, and what happened along the way."
+      />
+      <Path stops={stops} />
+    </>
   );
 }

@@ -4,11 +4,11 @@ import JsonLd from "@/components/ui/JsonLd";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Contact & Hire Ezhilarasan M (Ezhil)",
+  title: "Hire Ezhilarasan M, Full-Stack Developer",
   description:
-    "Contact Ezhilarasan M (Ezhil) for software engineering roles, internships, or freelance web & AI builds via ezhil.tech, rcbezhil18@gmail.com, or +91 87542 63278.",
+    "Contact Ezhilarasan M (Ezhil), a full-stack developer in Sivakasi, Tamil Nadu, for jobs, internships or a website. Email, WhatsApp or the contact form.",
   path: "/contact",
-  keywords: ["Hire Ezhilarasan M", "Contact Ezhil", "Freelance Full Stack Developer India"],
+  keywords: ["Hire full stack developer Tamil Nadu", "Freelance web developer Sivakasi"],
 });
 
 export default function ContactPage() {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import AboutClient from "@/components/views/AboutClient";
 import JsonLd from "@/components/ui/JsonLd";
-import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageMetadata, buildProfileJsonLd } from "@/lib/seo";
 import {
   CURATED_BIO,
   CURATED_CERTIFICATES,
@@ -9,17 +9,18 @@ import {
 } from "@/data/curated-v1-seed";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "About Ezhilarasan M (Ezhil) | CSE Engineer & Developer",
+  title: "About Ezhilarasan M (Ezhil), Full-Stack Developer",
   description:
-    "Biography, career objective, academic metrics (7.57 CGPA at RIT), AJ Solutions internship, and engineering timeline of Ezhilarasan M (Ezhil).",
+    "Who Ezhilarasan M (Ezhil) is: a full-stack developer from Sivakasi and a third-year Computer Science student at Ramco Institute of Technology, Rajapalayam.",
   path: "/about",
   type: "profile",
-  keywords: ["About Ezhilarasan M", "About Ezhil", "Ramco Institute of Technology", "AJ Solutions Intern"],
+  keywords: ["Ramco Institute of Technology", "RIT Rajapalayam", "Sivakasi"],
 });
 
 export default function AboutPage() {
   return (
     <>
+      <JsonLd data={buildProfileJsonLd("/about", "About Ezhilarasan M (Ezhil)")} />
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },

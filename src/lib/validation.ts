@@ -58,9 +58,6 @@ export const SkillSchema = z
   .object({
     id: z.string().trim().min(2).max(80).regex(slugRegex, "Slug must be lowercase kebab-case"),
     name: z.string().trim().min(1).max(100),
-    level: z.number().int().min(1).max(100),
-    status: z.string().trim().min(1).max(60),
-    years: z.string().trim().min(1).max(40),
     category: z.string().trim().min(2).max(80),
     sortOrder: z.number().int().min(0).max(9999).optional(),
   })
@@ -87,7 +84,7 @@ export const CertificateSchema = z
     title: z.string().trim().min(2).max(180),
     issuer: z.string().trim().min(2).max(120),
     date: z.string().trim().min(2).max(60),
-    credentialId: z.string().trim().min(1).max(120),
+    credentialId: z.string().trim().max(120).optional(),
     downloadUrl: urlOrPathSchema,
     previewUrl: urlOrPathSchema,
     verifyUrl: urlOrPathSchema.optional(),
@@ -103,19 +100,6 @@ export const GallerySchema = z
     category: z.enum(["project", "certificate", "achievement"]),
     imageUrl: urlOrPathSchema,
     sortOrder: z.number().int().min(0).max(9999).optional(),
-  })
-  .strict();
-
-export const BlogSchema = z
-  .object({
-    slug: z.string().trim().min(2).max(120).regex(slugRegex, "Slug must be lowercase kebab-case"),
-    title: z.string().trim().min(2).max(200),
-    excerpt: z.string().trim().min(10).max(800),
-    content: z.string().trim().min(20).max(20000),
-    category: z.string().trim().min(2).max(80),
-    date: z.string().trim().min(2).max(60),
-    readTime: z.string().trim().min(2).max(40),
-    tags: z.array(z.string().trim().min(1).max(40)).min(1).max(12),
   })
   .strict();
 

@@ -7,12 +7,10 @@ import {
   EducationSchema,
   CertificateSchema,
   GallerySchema,
-  BlogSchema,
   ContactPayloadSchema,
 } from "@/lib/validation";
 import {
   CURATED_BIO,
-  CURATED_BLOGS,
   CURATED_CERTIFICATES,
   CURATED_EDUCATION,
   CURATED_GALLERY,
@@ -48,19 +46,16 @@ describe("Cosmic v1 + Firebase Curated Data Integrity", () => {
     }
   });
 
-  it("validates strictly 8 verified CURATED_CERTIFICATES against CertificateSchema", () => {
-    expect(CURATED_CERTIFICATES.length).toBe(8);
+  it("validates CURATED_CERTIFICATES against CertificateSchema", () => {
+    expect(CURATED_CERTIFICATES.length).toBe(14);
     for (const c of CURATED_CERTIFICATES) {
       expect(CertificateSchema.safeParse(c).success, `Certificate ${c.id} invalid`).toBe(true);
     }
   });
 
-  it("validates CURATED_GALLERY and CURATED_BLOGS cleanly", () => {
+  it("validates CURATED_GALLERY", () => {
     for (const g of CURATED_GALLERY) {
       expect(GallerySchema.safeParse(g).success, `Gallery ${g.id} invalid`).toBe(true);
-    }
-    for (const b of CURATED_BLOGS) {
-      expect(BlogSchema.safeParse(b).success, `Blog ${b.slug} invalid`).toBe(true);
     }
   });
 });

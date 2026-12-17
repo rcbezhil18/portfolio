@@ -10,6 +10,7 @@ import {
   type Project,
   type Skill,
 } from "@/data/curated-v1-seed";
+import { hasRepo } from "@/data/project-visuals";
 
 export interface PortfolioSnapshot {
   bio?: BioData;
@@ -28,7 +29,7 @@ export function buildPortfolioSystemContext(snapshot?: PortfolioSnapshot): strin
 
   const groupedSkills = skills.reduce<Record<string, string[]>>((acc, s) => {
     if (!acc[s.category]) acc[s.category] = [];
-    acc[s.category].push(`${s.name} (${s.level}%)`);
+    acc[s.category].push(s.name);
     return acc;
   }, {});
 
@@ -36,7 +37,7 @@ export function buildPortfolioSystemContext(snapshot?: PortfolioSnapshot): strin
     .slice(0, 10)
     .map(
       (p) =>
-        `- ${p.title} [id=${p.id}, route=/projects/${p.id}, category=${p.category}, timeline=${p.timeline}]: ${p.description} | Stack: ${p.techStack.join(", ")} | Architecture: ${p.architecture} | DB: ${p.databaseSchema}${p.liveUrl ? ` | Live: ${p.liveUrl}` : ""}`
+        `- ${p.title} [id=${p.id}, route=/projects/${p.id}, category=${p.category}, timeline=${p.timeline}]: ${p.description} | Stack: ${p.techStack.join(", ")} | How it works: ${p.architecture}${p.liveUrl ? ` | Live: ${p.liveUrl}` : ""}`
     )
     .join("\n");
 
@@ -45,23 +46,23 @@ export function buildPortfolioSystemContext(snapshot?: PortfolioSnapshot): strin
     .join("\n");
 
   const certLines = certs
-    .slice(0, 12)
-    .map((c) => `- ${c.title} | ${c.issuer} | ${c.date} | ID: ${c.credentialId}${c.scoreOrLevel ? ` | ${c.scoreOrLevel}` : ""}`)
+    .slice(0, 20)
+    .map((c) => `- ${c.title} | ${c.issuer} | ${c.date}${c.scoreOrLevel ? ` | ${c.scoreOrLevel}` : ""}${c.credentialId ? ` | ID: ${c.credentialId}` : ""}`)
     .join("\n");
 
   const eduLines = edus
-    .map((e) => `- ${e.degree} at ${e.institution} (${e.duration}) — ${e.score}; ${e.achievements}`)
+    .map((e) => `- ${e.degree} at ${e.institution} (${e.duration}) — ${e.score}${e.achievements ? `; ${e.achievements}` : ""}`)
     .join("\n");
 
   return [
-    `OWNER: ${bio.name || "Ezhilarasan M"} | SITE: https://ezhil.tech | CONTACT: rcbezhil18@gmail.com | WHATSAPP/PHONE: +91 87542 63278 | GITHUB: https://github.com/rcbezhil18 | LINKEDIN: https://linkedin.com/in/ezhilarasan--m`,
+    `OWNER: ${bio.name || "Ezhilarasan M"} | SITE: https://ezhil.tech | CONTACT: rcbezhil18@gmail.com | WHATSAPP/PHONE: +91 87542 63278 | GITHUB: https://github.com/rcbezhil18 | LINKEDIN: https://www.linkedin.com/in/ezhilarasan--m`,
     `OBJECTIVE: ${bio.objective}`,
     `BIOGRAPHY: ${bio.biography.replace(/\n+/g, " ")}`,
     `EDUCATION:\n${eduLines}`,
     `SKILLS:\n${skillLines}`,
     `PROJECTS:\n${projectLines}`,
     `CERTIFICATIONS:\n${certLines}`,
-    `ROUTES: /, /about, /projects, /projects/<id>, /skills, /certifications, /education, /gallery, /blog, /resume, /contact`,
+    `ROUTES: /, /about, /projects, /projects/<id>, /skills, /certifications, /education, /design, /gallery, /resume, /contact`,
   ].join("\n\n");
 }
 
@@ -72,13 +73,12 @@ export function buildProjectFocusContext(project: Project): string {
     `Category & Timeline: ${project.category} (${project.timeline})`,
     `Problem: ${project.problem}`,
     `Solution: ${project.solution}`,
-    `Architecture: ${project.architecture}`,
-    `Database Schema: ${project.databaseSchema}`,
-    `Data Flow: ${project.flowDiagram}`,
+    `How it works: ${project.architecture}`,
+    `Steps: ${project.flowDiagram}`,
     `Tech Stack: ${project.techStack.join(", ")}`,
     `Key Features: ${project.features.join("; ")}`,
     project.liveUrl ? `Live URL: ${project.liveUrl}` : "",
-    project.githubUrl ? `GitHub URL: ${project.githubUrl}` : "",
+    hasRepo(project.githubUrl) ? `GitHub URL: ${project.githubUrl}` : "",
   ]
     .filter(Boolean)
     .join("\n");

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { Search, Terminal, Laptop, FileText, Sparkles, BookOpen, Mail, Award, X } from "lucide-react";
+import { Search, Terminal, Laptop, FileText, Sparkles, Mail, Award, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { navigateTo } from "@/components/motion/RouteStage";
+import { toggleTheme as switchTheme } from "@/lib/theme";
 
 interface CommandOption {
   title: string;
@@ -22,25 +23,13 @@ export default function CommandPalette({
   onClose: () => void;
   onTerminalOpen: () => void;
 }) {
-  const router = useRouter();
   const [search, setSearch] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const toggleTheme = () => {
-    const root = document.documentElement;
-    if (root.classList.contains("light-theme")) {
-      root.classList.remove("light-theme");
-    } else {
-      root.classList.add("light-theme");
-    }
-    try {
-      localStorage.setItem("ezhil-theme", root.classList.contains("light-theme") ? "light" : "dark");
-    } catch {
-      // Ignore storage failures
-    }
-    window.dispatchEvent(new Event("ezhil:theme-change"));
     onClose();
+    switchTheme();
   };
 
   const options: CommandOption[] = [
@@ -48,171 +37,147 @@ export default function CommandPalette({
       title: "Go to Home",
       category: "Navigation",
       icon: Laptop,
-      action: () => { router.push("/"); onClose(); }
+      action: () => { navigateTo("/"); onClose(); },
     },
     {
       title: "Go to About",
       category: "Navigation",
       icon: Sparkles,
-      action: () => { router.push("/about"); onClose(); }
+      action: () => { navigateTo("/about"); onClose(); },
     },
     {
       title: "Go to Projects",
       category: "Navigation",
       icon: Laptop,
-      action: () => { router.push("/projects"); onClose(); }
+      action: () => { navigateTo("/projects"); onClose(); },
+    },
+    {
+      title: "Go to Design Work",
+      category: "Navigation",
+      icon: Sparkles,
+      action: () => { navigateTo("/design"); onClose(); },
     },
     {
       title: "Go to Skills",
       category: "Navigation",
       icon: Sparkles,
-      action: () => { router.push("/skills"); onClose(); }
+      action: () => { navigateTo("/skills"); onClose(); },
     },
     {
       title: "Go to Certifications",
       category: "Navigation",
       icon: Award,
-      action: () => { router.push("/certifications"); onClose(); }
+      action: () => { navigateTo("/certifications"); onClose(); },
     },
     {
       title: "Go to Resume",
       category: "Navigation",
       icon: FileText,
-      action: () => { router.push("/resume"); onClose(); }
-    },
-    {
-      title: "Go to Blog",
-      category: "Navigation",
-      icon: BookOpen,
-      action: () => { router.push("/blog"); onClose(); }
+      action: () => { navigateTo("/resume"); onClose(); },
     },
     {
       title: "Go to Contact",
       category: "Navigation",
       icon: Mail,
-      action: () => { router.push("/contact"); onClose(); }
+      action: () => { navigateTo("/contact"); onClose(); },
     },
     {
-      title: "Open Developer Terminal",
+      title: "Open the terminal",
       category: "Utility",
       icon: Terminal,
       shortcut: "T",
-      action: () => { onTerminalOpen(); onClose(); }
+      action: () => { onTerminalOpen(); onClose(); },
     },
     {
-      title: "Toggle Light/Dark Theme",
+      title: "Change light or dark theme",
       category: "Utility",
       icon: Sparkles,
       shortcut: "D",
       action: () => { toggleTheme(); }
     },
     {
-      title: "Project: Alamaari Interiors CMS",
+      title: "Project: Alamaari Interiors",
       category: "Projects",
       icon: Laptop,
-      action: () => { router.push("/projects/alamaari-interiors"); onClose(); }
+      action: () => { navigateTo("/projects/alamaari-interiors"); onClose(); },
     },
     {
-      title: "Project: Medflix (1st Prize AI Rx)",
+      title: "Project: Medflix",
       category: "Projects",
       icon: Laptop,
-      action: () => { router.push("/projects/medflix"); onClose(); }
+      action: () => { navigateTo("/projects/medflix"); onClose(); },
     },
     {
-      title: "Project: Signify (Edge Vision AI)",
+      title: "Project: Signify",
       category: "Projects",
       icon: Laptop,
-      action: () => { router.push("/projects/signify"); onClose(); }
+      action: () => { navigateTo("/projects/signify"); onClose(); },
     },
     {
-      title: "Project: Annapoorna Mithai D2C",
+      title: "Project: Annapoorna Mithai",
       category: "Projects",
       icon: Laptop,
-      action: () => { router.push("/projects/annapoorna-mithai"); onClose(); }
+      action: () => { navigateTo("/projects/annapoorna-mithai"); onClose(); },
     },
     {
-      title: "Project: FACES Governance Portal",
+      title: "Project: FACES",
       category: "Projects",
       icon: Laptop,
-      action: () => { router.push("/projects/faces-analytics"); onClose(); }
+      action: () => { navigateTo("/projects/faces-analytics"); onClose(); },
     },
     {
-      title: "Project: ExamSeat (AJ Internship)",
+      title: "Project: ExamSeat",
       category: "Projects",
       icon: Laptop,
-      action: () => { router.push("/projects/examseat-internship"); onClose(); }
+      action: () => { navigateTo("/projects/examseat-internship"); onClose(); },
     },
     {
-      title: "Project: Crackers Falls Store",
+      title: "Project: Crackers Falls",
       category: "Projects",
       icon: Laptop,
-      action: () => { router.push("/projects/crackers-falls"); onClose(); }
+      action: () => { navigateTo("/projects/crackers-falls"); onClose(); },
     },
     {
-      title: "Go to Education Profile",
+      title: "Go to Education",
       category: "Navigation",
       icon: Award,
-      action: () => { router.push("/education"); onClose(); }
+      action: () => { navigateTo("/education"); onClose(); },
     },
     {
-      title: "Go to Visual Gallery",
+      title: "Go to Gallery",
       category: "Navigation",
       icon: Sparkles,
-      action: () => { router.push("/gallery"); onClose(); }
-    },
-    {
-      title: "Article: Real-Time Edge AI with MediaPipe WASM",
-      category: "Articles",
-      icon: BookOpen,
-      action: () => { router.push("/blog/edge-computer-vision-with-mediapipe-wasm"); onClose(); }
-    },
-    {
-      title: "Article: Hardening Static Next.js & Firestore Rules",
-      category: "Articles",
-      icon: BookOpen,
-      action: () => { router.push("/blog/atomic-transactions-and-firestore-security-rules"); onClose(); }
-    },
-    {
-      title: "Article: ExamSeat PostgreSQL & PDFKit Internship",
-      category: "Articles",
-      icon: BookOpen,
-      action: () => { router.push("/blog/engineering-examseat-during-aj-solutions-internship"); onClose(); }
-    },
-    {
-      title: "Article: Backend & System Design in Production",
-      category: "Articles",
-      icon: BookOpen,
-      action: () => { router.push("/blog/backend-and-system-design-in-production"); onClose(); }
+      action: () => { navigateTo("/gallery"); onClose(); },
     },
     {
       title: "FAQ: Who is Ezhilarasan M (Ezhil)?",
       category: "FAQ",
       icon: Sparkles,
-      action: () => { router.push("/#faq"); onClose(); }
+      action: () => { navigateTo("/#faq"); onClose(); },
     },
     {
-      title: "Legal: Privacy Policy (India DPDP Act)",
+      title: "Legal: Privacy Policy",
       category: "Legal",
       icon: FileText,
-      action: () => { router.push("/privacy"); onClose(); }
+      action: () => { navigateTo("/privacy"); onClose(); },
     },
     {
       title: "Legal: Terms & Conditions",
       category: "Legal",
       icon: FileText,
-      action: () => { router.push("/terms"); onClose(); }
+      action: () => { navigateTo("/terms"); onClose(); },
     },
     {
-      title: "Legal: Cookie Policy & Consent",
+      title: "Legal: Cookie Policy",
       category: "Legal",
       icon: FileText,
-      action: () => { router.push("/cookies"); onClose(); }
+      action: () => { navigateTo("/cookies"); onClose(); },
     },
     {
-      title: "Legal: Freelance Refund Policy",
+      title: "Legal: Refund Policy",
       category: "Legal",
       icon: FileText,
-      action: () => { router.push("/refund-policy"); onClose(); }
+      action: () => { navigateTo("/refund-policy"); onClose(); },
     }
   ];
 
@@ -268,7 +233,7 @@ export default function CommandPalette({
           role="dialog"
           aria-modal="true"
           aria-label="Search site and commands"
-          className="fixed inset-0 z-[60] flex items-start justify-center pt-12 sm:pt-24 px-3 sm:px-4 bg-black/65 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex items-start justify-center pt-12 sm:pt-24 px-3 sm:px-4 bg-[var(--scrim)]"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: -20 }}
@@ -276,7 +241,7 @@ export default function CommandPalette({
             exit={{ opacity: 0, scale: 0.95, y: -20 }}
             transition={{ duration: 0.2 }}
             ref={containerRef}
-            className="w-full max-w-xl overflow-hidden rounded-xl border border-white/10 bg-slate-950/90 shadow-2xl backdrop-blur-xl"
+            className="w-full max-w-xl overflow-hidden rounded-xl border border-white/10 bg-slate-950 shadow-2xl"
           >
             {/* Search Input bar */}
             <div className="flex items-center gap-2.5 sm:gap-3 border-b border-white/10 px-3.5 sm:px-4 py-2.5 sm:py-3">
@@ -303,7 +268,7 @@ export default function CommandPalette({
             </div>
 
             {/* List options */}
-            <div className="max-h-[350px] overflow-y-auto p-2 no-scrollbar">
+            <div data-lenis-prevent className="max-h-[min(440px,60dvh)] overflow-y-auto p-2 no-scrollbar">
               {filtered.length === 0 ? (
                 <div className="px-4 py-8 text-center text-sm text-white/40">
                   No matching commands found.
@@ -328,7 +293,7 @@ export default function CommandPalette({
                         <span>{item.title}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded tracking-wider ${
+                        <span className={`text-xs uppercase px-1.5 py-0.5 rounded tracking-wider ${
                           isSelected ? "bg-violet-500/40 text-white" : "bg-white/10 text-white/75"
                         }`}>
                           {item.category}
@@ -348,7 +313,7 @@ export default function CommandPalette({
             </div>
 
             {/* Footer tips */}
-            <div className="hidden sm:flex border-t border-white/5 bg-slate-900/40 px-4 py-2 items-center justify-between text-[11px] text-white/70">
+            <div className="hidden sm:flex border-t border-white/5 bg-slate-900/40 px-4 py-2 items-center justify-between text-xs text-white/70">
               <div className="flex gap-3">
                 <span>↑↓ to navigate</span>
                 <span>↵ to select</span>

@@ -3,6 +3,8 @@ import {
   CURATED_PROJECTS,
   CURATED_SKILLS,
 } from "@/data/curated-v1-seed";
+import { visualOf } from "@/data/project-visuals";
+import { splitName } from "@/data/skill-proof";
 import { buildPortfolioSystemContext } from "./ai-context";
 import { getChatbotResponse, type ChatbotResponse, type ChatbotRouteLink } from "./chatbot";
 
@@ -77,15 +79,15 @@ export function isAiGatewayConfigured(): boolean {
 }
 
 const ROUTE_LABELS: Record<string, string> = {
-  "/": "Go to Home",
-  "/about": "View About & Journey",
-  "/projects": "Browse All Projects",
-  "/skills": "Explore Skills Matrix",
-  "/certifications": "View Verified Certificates",
-  "/education": "View Education Profile",
-  "/gallery": "View Visual Gallery",
-  "/blog": "Read Technical Articles",
-  "/resume": "Open Resume & PDF",
+  "/": "Go to the home page",
+  "/about": "About Ezhilarasan",
+  "/projects": "See all projects",
+  "/design": "See the design work",
+  "/skills": "See the skills page",
+  "/certifications": "See the certificates",
+  "/education": "See his education",
+  "/gallery": "Open the gallery",
+  "/resume": "Open the resume",
   "/contact": "Contact Ezhilarasan",
 };
 
@@ -99,7 +101,7 @@ export function sanitizeInternalRouteLink(rawRoute?: string): ChatbotRouteLink |
   }
   const projMatch = CURATED_PROJECTS.find((p) => `/projects/${p.id}` === clean);
   if (projMatch) {
-    return { label: `Open ${projMatch.title.split(":")[0].trim()}`, href: clean };
+    return { label: `Open ${visualOf(projMatch).name}`, href: clean };
   }
   return undefined;
 }
@@ -182,69 +184,56 @@ export async function askPortfolioAssistant(params: {
   };
 }
 
+/** Words in a skill's name that say nothing about the skill itself. */
+const PLAIN_WORDS = new Set(["and", "api", "apis", "rest", "css", "auth", "hosting", "security", "webdriver", "start"]);
+
+const mentions = (text: string, word: string) =>
+  new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z0-9])`).test(text);
+
+/** Compares a job description with the site's own records. It says so when little matches. */
 function buildLocalJdMatch(jd: string): JdMatchResult {
-  const tokens = jd.toLowerCase();
-  const matchedSkills = CURATED_SKILLS.filter((s) =>
-    s.name
-      .toLowerCase()
-      .split(/[\s/&(),+.-]+/)
-      .filter((w) => w.length >= 2)
-      .some((w) => tokens.includes(w))
-  )
-    .map((s) => s.name)
+  const text = jd.toLowerCase();
+  const matchedSkills = CURATED_SKILLS.map((s) => splitName(s.name).name)
+    .filter((name) =>
+      name
+        .toLowerCase()
+        .split(/[\s&,]+/)
+        .filter((w) => w.length > 1 && !/^\d+$/.test(w) && !PLAIN_WORDS.has(w))
+        .some((w) => mentions(text, w) || mentions(text, w.replace(".js", "")))
+    )
     .slice(0, 8);
 
-  const rankedProjects = CURATED_PROJECTS.map((p) => {
-    const haystack = `${p.title} ${p.description} ${p.techStack.join(" ")} ${p.category}`.toLowerCase();
-    let score = 0;
-    for (const kw of ["react", "next", "typescript", "firebase", "firestore", "postgresql", "sql", "node", "python", "ai", "gemini", "graphql", "shopify", "tailwind", "three"]) {
-      if (tokens.includes(kw) && haystack.includes(kw)) score += 1;
-    }
-    return { p, score };
-  })
+  const matchedProjects = CURATED_PROJECTS.map((p) => ({
+    p,
+    score: p.techStack.filter((t) => mentions(text, t.toLowerCase().replace(/ \d+$/, ""))).length,
+  }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
     .map(({ p }) => ({
-      title: p.title,
-      relevance: `${p.category} (${p.techStack.slice(0, 4).join(", ")})`,
+      title: visualOf(p).name,
+      relevance: `${visualOf(p).line}. Built with ${p.techStack.slice(0, 4).join(", ")}.`,
       route: `/projects/${p.id}`,
     }));
 
-  const matchedCerts = CURATED_CERTIFICATES.filter((c) => {
-    const t = `${c.title} ${c.issuer}`.toLowerCase();
-    return (
-      (tokens.includes("python") && t.includes("python")) ||
-      (tokens.includes("java") && t.includes("java")) ||
-      (tokens.includes("sql") && t.includes("sql")) ||
-      (tokens.includes("aws") && t.includes("aws")) ||
-      (tokens.includes("cloud") && t.includes("cloud")) ||
-      t.includes("internship")
-    );
-  })
-    .map((c) => c.title)
+  const matchedCerts = CURATED_CERTIFICATES.filter((c) =>
+    ["python", "java", "sql", "aws", "cloud", "mongodb", "security"].some(
+      (w) => mentions(text, w) && mentions(c.title.toLowerCase(), w)
+    )
+  )
+    .map((c) => `${c.title}, ${c.issuer}`)
     .slice(0, 4);
 
+  const n = matchedSkills.length;
   return {
+    matchScoreLabel: n >= 4 ? "A good match" : n > 0 ? "A partial match" : "Few direct matches",
     fitSummary:
-      matchedSkills.length > 0
-        ? `Strong verified alignment across ${matchedSkills.slice(0, 4).join(", ")}, backed by production Firebase/Next.js commercial launches and PostgreSQL internship systems.`
-        : "Solid engineering fit across Next.js 16, React 19, TypeScript, Cloud Firestore, PostgreSQL, Java, Python AI/ML, and automated QA.",
-    matchScoreLabel: matchedSkills.length >= 4 ? "High Engineering Fit" : "Strong Full-Stack Fit",
-    matchedSkills:
-      matchedSkills.length > 0
-        ? matchedSkills
-        : ["Next.js 16 & React 19", "TypeScript & JavaScript", "Cloud Firestore & Security Rules", "PostgreSQL & Java"],
-    matchedProjects: rankedProjects,
-    matchedCerts:
-      matchedCerts.length > 0
-        ? matchedCerts
-        : [
-            "AI_ML using Python (NCrF Level 4.5, 92%)",
-            "Programming In Java (Elite Silver, 83%)",
-            "Full Stack Development Internship Certificate",
-          ],
-    closingPitch:
-      "B.E. CSE '28 undergraduate (7.57 CGPA) with live client storefronts, 1st Prize RIT Project Expo 2026 (Medflix), and AJ Solutions internship deployment experience.",
+      n > 0
+        ? `This description mentions ${n} of the skills listed on this site: ${matchedSkills.join(", ")}. These projects are the closest to it.`
+        : "This description does not mention the skills listed on this site. These projects show what Ezhilarasan does, or you can ask him directly.",
+    matchedSkills,
+    matchedProjects,
+    matchedCerts,
+    closingPitch: "Third-year Computer Science student with five live client websites, an internship at AJ Solutions and first prize at the RIT Project Expo 2026.",
   };
 }
 
@@ -287,8 +276,8 @@ export async function polishContactNotes(notes: string): Promise<ContactPolishRe
   }
 
   return {
-    suggestedSubject: "Project Collaboration / Engineering Inquiry via ezhil.tech",
-    polishedMessage: `Hi Ezhilarasan,\n\nI would like to discuss the following scope:\n${clean}\n\nPlease share your availability and next steps.\n\nBest regards,`,
+    suggestedSubject: "Enquiry from ezhil.tech",
+    polishedMessage: `Hi Ezhilarasan,\n\nI would like to talk to you about this:\n${clean}\n\nPlease let me know when you are free.\n\nThank you,`,
     source: "local-template",
   };
 }

@@ -204,46 +204,6 @@ export function GallerySkeleton() {
   );
 }
 
-export function BlogListSkeleton() {
-  return (
-    <div role="status" aria-busy="true" aria-label="Fetching articles" className="space-y-4 sm:space-y-8">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/10 bg-slate-950/40 space-y-3">
-          <div className="flex gap-3">
-            <SkeletonBlock className="h-3.5 w-24" />
-            <SkeletonBlock className="h-3.5 w-20" />
-            <SkeletonBlock className="h-4 w-24 ml-auto" />
-          </div>
-          <SkeletonBlock className="h-5 w-4/5" />
-          <SkeletonBlock className="h-3.5 w-full" />
-          <SkeletonBlock className="h-3.5 w-2/3" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function BlogDetailSkeleton() {
-  return (
-    <div role="status" aria-busy="true" aria-label="Loading article" className="max-w-3xl mx-auto px-3.5 sm:px-6 py-6 sm:py-12 space-y-6">
-      <SkeletonBlock className="h-4 w-28" />
-      <div className="space-y-3 border-b border-white/10 pb-6">
-        <SkeletonBlock className="h-4 w-24" />
-        <SkeletonBlock className="h-8 w-full" />
-        <SkeletonBlock className="h-8 w-3/4" />
-        <SkeletonBlock className="h-3.5 w-40" />
-      </div>
-      <div className="space-y-3">
-        <SkeletonBlock className="h-5 w-48" />
-        <SkeletonBlock className="h-4 w-full" />
-        <SkeletonBlock className="h-4 w-11/12" />
-        <SkeletonBlock className="h-32 w-full rounded-xl my-2" />
-        <SkeletonBlock className="h-4 w-5/6" />
-      </div>
-    </div>
-  );
-}
-
 export function RoleFitSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Analyzing role fit" className="pt-3 border-t border-white/10 space-y-4">

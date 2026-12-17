@@ -12,14 +12,12 @@ import {
 import { getFirebaseClientDb, isFirebaseConfigured } from "@/lib/firebase";
 import {
   CURATED_BIO,
-  CURATED_BLOGS,
   CURATED_CERTIFICATES,
   CURATED_EDUCATION,
   CURATED_GALLERY,
   CURATED_PROJECTS,
   CURATED_SKILLS,
   type BioData,
-  type Blog,
   type Certificate,
   type EducationItem,
   type Enquiry,
@@ -40,7 +38,6 @@ import {
 
 export type {
   BioData,
-  Blog,
   Certificate,
   EducationItem,
   Enquiry,
@@ -173,8 +170,6 @@ export async function saveSkill(skill: Skill): Promise<boolean> {
     ...skill,
     id: sanitizeText(skill.id).toLowerCase(),
     name: sanitizeText(skill.name),
-    status: sanitizeText(skill.status),
-    years: sanitizeText(skill.years),
     category: sanitizeText(skill.category),
   });
   if (!parsed.success) {
@@ -317,7 +312,7 @@ export async function saveCertificate(cert: Certificate): Promise<boolean> {
     title: sanitizeText(cert.title),
     issuer: sanitizeText(cert.issuer),
     date: sanitizeText(cert.date),
-    credentialId: sanitizeText(cert.credentialId),
+    credentialId: sanitizeText(cert.credentialId ?? ""),
   });
   if (!parsed.success) {
     throw new Error(parsed.error.issues[0]?.message || "Invalid certificate fields.");
@@ -375,33 +370,6 @@ export async function saveGalleryItem(item: GalleryItem): Promise<boolean> {
     { merge: true }
   );
   return true;
-}
-
-export async function getBlogs(): Promise<Blog[]> {
-  const db = getFirebaseClientDb();
-  if (!db) return CURATED_BLOGS;
-
-  try {
-    const snap = await getDocs(collection(db, "blogs"));
-    if (snap.empty) return CURATED_BLOGS;
-    return snap.docs.map((d) => d.data() as Blog);
-  } catch {
-    return CURATED_BLOGS;
-  }
-}
-
-export async function getBlogBySlug(slug: string): Promise<Blog | null> {
-  const localMatch = CURATED_BLOGS.find((b) => b.slug === slug) ?? null;
-  const db = getFirebaseClientDb();
-  if (!db || !slug) return localMatch;
-
-  try {
-    const snap = await getDoc(doc(db, "blogs", slug));
-    if (snap.exists()) return snap.data() as Blog;
-    return localMatch;
-  } catch {
-    return localMatch;
-  }
 }
 
 export async function saveEnquiry(payload: {
@@ -519,7 +487,6 @@ export async function seedCuratedFirestore(): Promise<{
   education: number;
   certificates: number;
   gallery: number;
-  blogs: number;
 }> {
   const db = getFirebaseClientDb();
   if (!db) throw new Error("Firebase is not initialized.");
@@ -544,9 +511,6 @@ export async function seedCuratedFirestore(): Promise<{
   for (const g of CURATED_GALLERY) {
     batch.set(doc(db, "gallery", g.id), { ...g, createdAt: now, updatedAt: now }, { merge: true });
   }
-  for (const b of CURATED_BLOGS) {
-    batch.set(doc(db, "blogs", b.slug), { ...b, updatedAt: now }, { merge: true });
-  }
 
   await batch.commit();
 
@@ -556,6 +520,5 @@ export async function seedCuratedFirestore(): Promise<{
     education: CURATED_EDUCATION.length,
     certificates: CURATED_CERTIFICATES.length,
     gallery: CURATED_GALLERY.length,
-    blogs: CURATED_BLOGS.length,
   };
 }

@@ -16,7 +16,7 @@ interface Message {
   source?: "gemini" | "local-fallback";
 }
 
-interface OpenAiEventDetail {
+export interface OpenAiEventDetail {
   prompt?: string;
   projectFocus?: string;
 }
@@ -33,7 +33,7 @@ function renderInlineMarkdown(line: string) {
     }
     if (part.startsWith("`") && part.endsWith("`")) {
       return (
-        <code key={idx} className="px-1 py-0.5 rounded bg-white/10 text-violet-200 font-mono text-[11px]">
+        <code key={idx} className="px-1 py-0.5 rounded bg-white/10 text-violet-200 font-mono text-xs">
           {part.slice(1, -1)}
         </code>
       );
@@ -42,22 +42,22 @@ function renderInlineMarkdown(line: string) {
   });
 }
 
-export default function AiChatbot() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function AiChatbot({ startWith }: { startWith?: OpenAiEventDetail }) {
+  const [isOpen, setIsOpen] = useState(Boolean(startWith));
   const [messages, setMessages] = useState<Message[]>([
     {
       sender: "bot",
-      text: "Hi there! I am Ezhil's digital assistant. Ask me anything about his flagship projects, system architectures, certifications, or career goals!",
+      text: "Hi! I can tell you about Ezhil's projects, skills, certificates and studies. What would you like to know?",
       timestamp: new Date(),
     },
   ]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [activeProjectFocus, setActiveProjectFocus] = useState<string | undefined>(undefined);
+  const [activeProjectFocus, setActiveProjectFocus] = useState<string | undefined>(startWith?.projectFocus);
   const [suggestions, setSuggestions] = useState<string[]>([
     "Top projects?",
     "Technical skills",
-    "Study status / CGPA",
+    "Studies and CGPA",
     "Contact Info",
   ]);
   const [lastSource, setLastSource] = useState<"gemini" | "local-fallback">(
@@ -136,6 +136,14 @@ export default function AiChatbot() {
     [activeProjectFocus]
   );
 
+  // A question can arrive together with the click that loaded this component.
+  const firstQuestion = useRef(startWith);
+  useEffect(() => {
+    const first = firstQuestion.current;
+    firstQuestion.current = undefined;
+    if (first?.prompt) void handleSend(first.prompt, first.projectFocus);
+  }, [handleSend]);
+
   useEffect(() => {
     const onOpenAi = (event: Event) => {
       const custom = event as CustomEvent<OpenAiEventDetail>;
@@ -154,28 +162,25 @@ export default function AiChatbot() {
 
   return (
     <>
-      <motion.button
+      <button
         type="button"
         data-floating-utility="true"
         aria-label={isOpen ? "Close AI assistant chat" : "Open AI assistant chat"}
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-[4.5rem] sm:bottom-6 right-3 sm:right-6 z-40 p-3 sm:p-4 rounded-full bg-violet-600 hover:bg-violet-500 text-white shadow-2xl transition-transform active:scale-95 cursor-pointer flex items-center justify-center border border-violet-400/20 print:hidden"
-        whileHover={{ scale: 1.1 }}
-        initial={{ scale: 0.85, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.2, delay: 0.05 }}
+        className="icon-btn chat-open"
       >
-        {isOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />}
-      </motion.button>
+        {isOpen ? <X aria-hidden="true" /> : <MessageSquare aria-hidden="true" />}
+      </button>
 
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 50, scale: 0.95 }}
+            initial={{ opacity: 0, y: 24, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 50, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-2.5 bottom-[4.75rem] sm:inset-auto sm:bottom-24 sm:right-6 z-50 sm:w-full sm:max-w-sm h-[min(450px,calc(100dvh-8.75rem))] sm:h-[min(500px,calc(100vh-11rem))] flex flex-col rounded-2xl border border-white/10 bg-slate-950/90 shadow-2xl backdrop-blur-xl overflow-hidden glass-panel print:hidden"
+            exit={{ opacity: 0, y: 16, scale: 0.92 }}
+            transition={{ duration: 0.32, ease: [0.16, 0.84, 0.24, 1] }}
+            data-lenis-prevent
+            className="fixed inset-x-2.5 bottom-[5.25rem] sm:inset-x-auto sm:right-6 z-50 origin-bottom-right sm:w-full sm:max-w-md h-[min(560px,calc(100dvh-7.5rem))] flex flex-col rounded-2xl border border-white/10 bg-slate-950 shadow-2xl overflow-hidden print:hidden"
           >
             <div className="flex items-center justify-between gap-2 bg-violet-600/10 px-3.5 py-2.5 sm:px-4 sm:py-3.5 border-b border-white/5 select-none">
               <div className="flex items-center gap-2.5 sm:gap-3">
@@ -184,9 +189,9 @@ export default function AiChatbot() {
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-semibold text-white">Ezhil&apos;s Assistant</h4>
-                  <p data-ai-source={lastSource} className="text-[10px] text-green-400 flex items-center gap-1">
+                  <p data-ai-source={lastSource} className="text-xs text-green-400 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                    {lastSource === "gemini" ? "Online | Gemini AI" : "Online | Portfolio AI"}
+                    {lastSource === "gemini" ? "Answers by Gemini AI" : "Answers from this site"}
                   </p>
                 </div>
               </div>
@@ -196,7 +201,7 @@ export default function AiChatbot() {
                   <button
                     type="button"
                     onClick={() => setActiveProjectFocus(undefined)}
-                    className="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-300 hover:bg-violet-500/30 inline-flex items-center gap-1 cursor-pointer"
+                    className="text-xs px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-300 hover:bg-violet-500/30 inline-flex items-center gap-1 cursor-pointer"
                     title="Clear project focus"
                   >
                     <Sparkles className="w-2.5 h-2.5" />
@@ -251,7 +256,7 @@ export default function AiChatbot() {
                           <Link
                             href={msg.routeLink.href}
                             onClick={() => setIsOpen(false)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/30 text-[11px] font-medium text-violet-300 transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/30 text-xs font-medium text-violet-300 transition-colors"
                           >
                             {msg.routeLink.label}
                             <ArrowUpRight className="w-3 h-3" />
@@ -262,7 +267,7 @@ export default function AiChatbot() {
                           onClick={() => void handleCopyReply(msg.text)}
                           aria-label="Copy response"
                           title="Copy reply"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] text-white/60 hover:text-white transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-white/60 hover:text-white transition-colors cursor-pointer"
                         >
                           <Copy className="w-2.5 h-2.5" />
                           Copy
@@ -283,12 +288,12 @@ export default function AiChatbot() {
                       {[0, 0.14, 0.28, 0.42].map((d, i) => (
                         <span
                           key={i}
-                          className="w-1 h-3.5 rounded-full bg-gradient-to-t from-violet-500 to-cyan-400 origin-bottom"
+                          className="w-1 h-3.5 rounded-full bg-brass origin-bottom"
                           style={{ animation: `eqPulse 0.72s ease-in-out ${d}s infinite` }}
                         />
                       ))}
                     </div>
-                    <span className="text-[11px] text-white/55 font-medium">Thinking...</span>
+                    <span className="text-xs text-white/55 font-medium">Thinking...</span>
                   </div>
                 </div>
               )}

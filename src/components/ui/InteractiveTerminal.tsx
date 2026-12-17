@@ -4,6 +4,9 @@ import { useEffect, useState, useRef } from "react";
 import { Terminal as TerminalIcon, X, Maximize2, Minimize2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { askPortfolioAssistant } from "@/lib/ai-client";
+import { CURATED_BIO, CURATED_CERTIFICATES, CURATED_EDUCATION, CURATED_PROJECTS } from "@/data/curated-v1-seed";
+import { GENERAL_RESUME } from "@/data/general-resume";
+import { visualOf } from "@/data/project-visuals";
 
 interface HistoryItem {
   command: string;
@@ -21,7 +24,7 @@ export default function InteractiveTerminal({
   const [history, setHistory] = useState<HistoryItem[]>([
     {
       command: "system-init",
-      output: "ezhil.tech Portfolio Shell v1.5 (Firebase Spark + Firestore CMS) initialized.\nType 'help' to see available commands.",
+      output: "Welcome to ezhil.tech.\nType 'help' to see the commands.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -60,7 +63,7 @@ export default function InteractiveTerminal({
       try {
         const res = await askPortfolioAssistant({ query: prompt });
         const cleanReply = res.message.replace(/\*\*/g, "");
-        const tag = res.source === "gemini" ? "[Gemini AI]" : "[Portfolio Shell]";
+        const tag = res.source === "gemini" ? "[Gemini AI]" : "[ezhil.tech]";
         setHistory((prev) => [
           ...prev,
           { command: cmd, output: `${tag}\n${cleanReply}` },
@@ -73,49 +76,31 @@ export default function InteractiveTerminal({
 
     switch (lower) {
       case "help":
-        output = `Available commands:
-  about           - Ezhilarasan M biography & background
-  projects        - List all 7 curated flagship projects
-  skills          - Primary technical capabilities
-  certs           - List 8 verified major certifications
-  education       - RIT CSE '28 study details & CGPA
-  contact         - ezhil.tech emails, WhatsApp & socials
-  ask <question>  - Ask AI assistant directly from shell
-  clear           - Clear terminal screen
-  exit            - Close terminal`;
+        output = `Commands:
+  about           - Who Ezhilarasan M is
+  projects        - Projects with case studies
+  skills          - Languages, frameworks and tools
+  certs           - Certificates
+  education       - College and CGPA
+  contact         - Email, WhatsApp and links
+  ask <question>  - Ask the assistant
+  clear           - Clear the screen
+  exit            - Close the terminal`;
         break;
       case "about":
-        output =
-          "Ezhilarasan M — B.E. CSE (2024–2028) at Ramco Institute of Technology & Full-Stack / Applied AI Engineer at ezhil.tech. Shipped live commercial platforms, AJ Solutions ExamSeat internship portal, and 1st Prize Medflix.";
+        output = CURATED_BIO.biography;
         break;
       case "projects":
-        output = `7 Flagship Projects:
-  1. Alamaari Interiors   -> Next.js 16 + Firebase CMS (alamaari02.web.app)
-  2. Medflix              -> 1st Prize Expo · React 19 + Gemini OCR + Razorpay
-  3. Signify              -> Edge WASM MediaPipe (28.5 FPS) + Three.js 3D
-  4. Annapoorna Mithai    -> React 19 + Shopify GraphQL + WhatsApp CRM
-  5. FACES Analytics      -> NAAC/NBA RBAC + Gemini Flash + writeBatch
-  6. ExamSeat             -> AJ Solutions Intern (React, Node, PostgreSQL, PDFKit)
-  7. Crackers Falls       -> 110+ SKU Wholesale + Three.js + POS billing`;
+        output = CURATED_PROJECTS.map((p, i) => `${i + 1}. ${visualOf(p).name}\n   ${visualOf(p).line}\n   ${p.liveUrl}`).join("\n");
         break;
       case "skills":
-        output =
-          "Languages: Java, TypeScript, Python, SQL, C/C++\nFrontend: Next.js 16, React 19, Tailwind CSS, Three.js, Framer Motion\nBackend & DB: Node/Express, Cloud Firestore, PostgreSQL, Shopify GraphQL\nAI & Cloud: Gemini Vision/Flash, MediaPipe WASM, Playwright QA";
+        output = GENERAL_RESUME.skills.map((g) => `${g.label}: ${g.items}`).join("\n");
         break;
       case "certs":
-        output = `8 Major Verified Certifications:
-  - AI/ML using Python (SWAYAM Plus / IITM Pravartak, 92%)
-  - Programming In Java (NPTEL IIT Kharagpur, Elite Silver 83%)
-  - DSA using Java (NPTEL IIT Kharagpur, Elite 78%)
-  - SQL (Advanced) (HackerRank)
-  - AWS GenAI Developer Prep (LinkedIn Learning)
-  - Cloud Computing Foundations (Duke University)
-  - Process Intelligence Rising Star (Celonis)
-  - Full-Stack Development Internship (AJ Solutions)`;
+        output = CURATED_CERTIFICATES.map((c) => `- ${c.title}, ${c.issuer}${c.scoreOrLevel ? ` (${c.scoreOrLevel})` : ""}`).join("\n");
         break;
       case "education":
-        output =
-          "B.E. Computer Science & Engineering · Ramco Institute of Technology (2024–2028) · CGPA 7.57 · 222+ LeetCode Solved · IEEE #102259844";
+        output = CURATED_EDUCATION.map((e) => `${e.degree}\n${e.institution}, ${e.duration}\n${e.score}`).join("\n\n");
         break;
       case "gpa":
         output = "Current CGPA: 7.57 — Ramco Institute of Technology (Autonomous)";
@@ -155,18 +140,18 @@ export default function InteractiveTerminal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-2.5 sm:p-4 bg-[var(--scrim)]">
           <motion.div
             data-terminal="true"
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            transition={{ duration: 0.2 }}
-            className={`w-full overflow-hidden rounded-xl border border-white/10 bg-[#0d1117]/95 shadow-2xl transition-all duration-300 ${
+            transition={{ duration: 0.32, ease: [0.16, 0.84, 0.24, 1] }}
+            className={`w-full overflow-hidden rounded-xl border border-white/10 bg-[#0f0919] shadow-2xl ${
               isFullscreen ? "h-[90dvh] max-w-6xl" : "max-w-3xl h-[80dvh] sm:h-[460px]"
             }`}
           >
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#161b22] px-4 py-2.5">
+            <div className="flex items-center justify-between border-b border-white/10 bg-[#1a1129] px-4 py-2.5">
               <div className="flex items-center gap-2">
                 <div className="flex gap-1.5">
                   <button
@@ -189,18 +174,21 @@ export default function InteractiveTerminal({
 
               <div className="flex items-center gap-2 text-white/40">
                 <button
+                  type="button"
+                  aria-label={isFullscreen ? "Make the terminal smaller" : "Make the terminal larger"}
                   onClick={() => setIsFullscreen(!isFullscreen)}
-                  className="hover:text-white transition-colors cursor-pointer"
+                  className="p-2 hover:text-white transition-colors cursor-pointer"
                 >
                   {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
                 </button>
-                <button onClick={onClose} className="hover:text-white transition-colors cursor-pointer">
+                <button type="button" aria-label="Close terminal" onClick={onClose} className="p-2 hover:text-white transition-colors cursor-pointer">
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
             <div
+              data-lenis-prevent
               className="h-[calc(100%-82px)] sm:h-[calc(100%-44px)] overflow-y-auto p-3 sm:p-4 font-mono text-xs sm:text-sm text-[#c9d1d9] space-y-3"
               onClick={() => inputRef.current?.focus()}
             >
@@ -247,13 +235,13 @@ export default function InteractiveTerminal({
               <div ref={bottomRef} />
             </div>
 
-            <div className="sm:hidden flex items-center gap-1.5 px-3 py-1.5 border-t border-white/10 bg-[#161b22] overflow-x-auto no-scrollbar">
+            <div className="sm:hidden flex items-center gap-1.5 px-3 py-1.5 border-t border-white/10 bg-[#1a1129] overflow-x-auto no-scrollbar">
               {["help", "projects", "skills", "contact", "clear"].map((quickCmd) => (
                 <button
                   key={quickCmd}
                   type="button"
                   onClick={() => void handleCommand(quickCmd)}
-                  className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[11px] font-mono text-violet-300 shrink-0"
+                  className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-xs font-mono text-violet-300 shrink-0"
                 >
                   {quickCmd}
                 </button>

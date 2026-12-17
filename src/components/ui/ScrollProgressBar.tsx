@@ -1,45 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
-/**
- * Thin fixed reading progress indicator tracking vertical page scroll percentage.
- */
+/** Brass reading line on case studies. Moves by transform only. */
 export default function ScrollProgressBar() {
-  const [pct, setPct] = useState(0);
+  const pathname = usePathname() || "/";
+  const ref = useRef<HTMLDivElement>(null);
+  const shown = /^\/projects\/./.test(pathname);
 
   useEffect(() => {
-    const update = () => {
-      const doc = document.documentElement;
-      const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
-      if (maxScroll <= 0) {
-        setPct(0);
-        return;
-      }
-      setPct(Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100))));
+    if (!shown) return;
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      if (ref.current) ref.current.style.transform = `scaleX(${p.toFixed(4)})`;
     };
-
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
+    const ask = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+    draw();
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask, { passive: true });
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
     };
-  }, []);
+  }, [shown, pathname]);
 
-  if (pct <= 1) return null;
-
+  if (!shown) return null;
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       data-scroll-progress="true"
-      className="fixed top-0 left-0 right-0 z-[45] h-[2px] pointer-events-none print:hidden"
-    >
-      <div
-        className="h-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-cyan-400 transition-[width] duration-75 ease-out"
-        style={{ width: `${pct}%` }}
-      />
-    </div>
+      className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-brass"
+      style={{ transform: "scaleX(0)" }}
+    />
   );
 }

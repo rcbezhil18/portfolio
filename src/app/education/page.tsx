@@ -5,11 +5,11 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { CURATED_EDUCATION } from "@/data/curated-v1-seed";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Education Profile | Ezhilarasan M (Ezhil)",
+  title: "Education",
   description:
-    "Academic record of Ezhilarasan M (Ezhil): B.E. Computer Science & Engineering at Ramco Institute of Technology (2024–2028, 7.57 CGPA), coursework, IEEE #102259844 & awards.",
+    "Ezhilarasan M (Ezhil) studies B.E. Computer Science and Engineering at Ramco Institute of Technology, Rajapalayam (2024 to 2028), with a CGPA of 7.57.",
   path: "/education",
-  keywords: ["Ramco Institute of Technology", "B.E. CSE", "CGPA 7.57", "IEEE 102259844"],
+  keywords: ["Ramco Institute of Technology", "RIT Rajapalayam", "B.E. CSE"],
 });
 
 export default function EducationPage() {

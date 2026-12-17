@@ -1,39 +1,58 @@
-# Ezhilarasan M (Ezhil) — Complete Grounded Profile (`ezhil.tech`)
+# Ezhilarasan M (Ezhil), full profile
 
-## Identity & Contact
-- **Full Name**: Ezhilarasan M (also searched as **Ezhil**, **Ezhilarasan**, **rcbezhil18**)
-- **Role**: Full-Stack Developer, Applied AI & Cloud Engineer, B.E. CSE Undergraduate ('28)
-- **Institution**: Ramco Institute of Technology (Autonomous), Rajapalayam, Tamil Nadu, India (2024–2028, CGPA 7.57)
-- **Base Location**: Sivakasi / Rajapalayam, Tamil Nadu, India (Open to Remote & Relocation)
-- **Website**: https://ezhil.tech
-- **Email**: rcbezhil18@gmail.com
-- **Phone / WhatsApp**: +91 87542 63278
-- **GitHub**: https://github.com/rcbezhil18
-- **LinkedIn**: https://www.linkedin.com/in/ezhilarasan--m
-- **IEEE Membership**: #102259844
+## Who he is
 
-## Work & Production Experience
-1. **Freelance Full-Stack Web Developer (Live Client Systems, Sep 2026 – Dec 2026)**
-   - Built and shipped five live production client sites (`alamaari.in`, `annapoornamithai.in`, `crackersfalls.in`, `rbksivakasi.in`, `amirthamdoc.in`) using Next.js 16, React 19, TypeScript, TanStack Start, Three.js, Shopify Storefront GraphQL, and Firebase (Cloud Firestore, Auth, Hosting).
-   - Achieved 93 Mobile and 95+ Desktop PageSpeed scores via responsive WebP pipelines, hardened Cloud Firestore Security Rules, CMS admin portals, jsPDF billing, and WhatsApp CRM handoff.
-2. **Full-Stack Development Intern — AJ Solutions, Sivakasi (Jun 2026)**
-   - Engineered and shipped **ExamSeat** (`https://exam-seating-allocation-system.vercel.app`) using React, Vite, Tailwind CSS, Node.js, Express, PostgreSQL (3NF), JWT, Excel bulk ingestion, QR/UTR fee verification, and 3 PDFKit print engines (`https://ezhil.tech/projects/examseat-internship`).
+- Name: Ezhilarasan M. Also known as Ezhil or Ezhilarasan.
+- Work: full-stack developer, with an interest in applied AI
+- College: Ramco Institute of Technology (Autonomous), Rajapalayam, Tamil Nadu. B.E. Computer Science and Engineering, 2024 to 2028, third year, CGPA 7.57
+- School: Higher Secondary Certificate (HSC), 84.5%, 2024
+- Place: Sivakasi, Tamil Nadu, India. Open to remote work and relocation
+- Website: https://ezhil.tech
+- Email: rcbezhil18@gmail.com
+- WhatsApp and phone: +91 87542 63278
+- LinkedIn: https://www.linkedin.com/in/ezhilarasan--m
+- GitHub: https://github.com/rcbezhil18
 
-## Flagship Engineering Projects
-1. **Alamaari Interiors (`https://ezhil.tech/projects/alamaari-interiors`)**: Next.js 16 + React 19 + Firebase CMS marketing platform & cost estimation wizard (`https://alamaari02.web.app`).
-2. **Medflix (`https://ezhil.tech/projects/medflix`)**: 1st Prize RIT Project Expo 2026 — React 19 + Gemini Vision OCR prescription parser + human pharmacist Schedule-H verification gate + atomic Cloud Firestore `runTransaction` stock locking + Razorpay (`https://medflix1.web.app`).
-3. **Signify (`https://ezhil.tech/projects/signify`)**: Offline edge sign-language AI running 28.5 FPS MediaPipe WASM (13.2 ms latency, 97.07% ISL / 99.24% ASL accuracy) with Three.js 3D skeletal avatar and 6-language Web Speech TTS (`https://xforce-sign.web.app`).
-4. **Annapoorna Mithai (`https://ezhil.tech/projects/annapoorna-mithai`)**: React 19 + TanStack Start + Shopify Storefront GraphQL + Firebase CRM + WhatsApp checkout (`https://annapoornamithai.in`).
-5. **FACES (`https://ezhil.tech/projects/faces-analytics`)**: 4-role NAAC/NBA academic evaluation portal serving 190+ students and 59 courses using atomic Firestore `writeBatch` rollups and Gemini Flash synthesis (`https://faces-001.web.app`).
-6. **ExamSeat (`https://ezhil.tech/projects/examseat-internship`)**: Cohort-alternating exam hall seating portal built at AJ Solutions on React, Node.js/Express, PostgreSQL, JWT, and PDFKit.
-7. **Crackers Falls (`https://ezhil.tech/projects/crackers-falls`)**: Wholesale catalog and counter POS engine serving 110+ SKUs with Three.js showcase, multi-page jsPDF invoices, and WhatsApp order summaries (`https://crackersfalls.in`).
+## Work
 
-## Backend, Security & System Design Practices on ezhil.tech
-- Edge AI Gateway (`ai-gateway/` on Cloudflare Workers) enforces sliding-window IP rate limiting (`429 Retry-After`), explicit `AbortController` timeouts, bounded retries with exponential backoff + full jitter, `CLOSED -> OPEN -> HALF_OPEN` circuit breaker, `/healthz` + `/readyz` probes, `X-Request-Id` structured JSON logging, strict CORS origin allowlists, and RS256 Google JWKS verification for admin endpoints.
-- Static Next.js 16 export served over HTTPS/HTTP2/HTTP3 via Firebase Hosting CDN with immutable chunk caching, strict CSP/HSTS/X-Frame-Options headers, Zod `.strict()` schema validation, Cloud Firestore CEL security rules, and India DPDP Act 2023 affirmative consent enforcement.
+1. Freelance full-stack web developer, September to December 2026. Five live client websites: alamaari.com, annapoornamithai.in, crackersfalls.in, rbksivakasi.in and amirthamdoc.in.
+2. Full-stack development intern, AJ Solutions, Sivakasi, June 2026. Built ExamSeat, https://exam-seating-allocation-system.vercel.app
 
-## Verified Technical Skills & Credentials
-- **Languages**: Java (NPTEL Elite Silver 83%, DSA Elite 78%), TypeScript & JavaScript, Python (SWAYAM Plus IITM AI/ML 92%), SQL (HackerRank Advanced), C/C++.
-- **Frontend & 3D**: Next.js 16, React 19, Tailwind CSS v4, Framer Motion, Three.js, TanStack Start, Vite, Recharts.
-- **Backend & Databases**: Node.js, Express.js, PostgreSQL (3NF), Cloud Firestore, Firebase Auth & Hosting, Cloudflare Workers, Shopify Storefront GraphQL, MongoDB, MySQL.
-- **AI, QA & Tooling**: Gemini Vision/Flash Multimodal API, MediaPipe WASM, Scikit-Learn, Playwright, Selenium WebDriver, Git, GitHub Actions, Linux, Docker.
+## Projects
+
+1. Alamaari Interiors, https://alamaari.com. Website for a modular kitchen and home interiors company in Udumalpet, with a portfolio, an estimated cost and a booking form. Next.js 16, React 19, TypeScript, Firebase. Case study: https://ezhil.tech/projects/alamaari-interiors
+2. Medflix, https://medflix1.web.app. Online pharmacy project where a pharmacist approves every scanned prescription. First prize, RIT Project Expo 2026. React 19, Firebase, Gemini Vision OCR, Razorpay. Case study: https://ezhil.tech/projects/medflix
+3. Signify, https://xforce-sign.web.app. Sign language interpreter that runs inside the browser, even offline. 61 Indian signs at 97.07% accuracy and 29 American signs at 99.24%. MediaPipe, Scikit-Learn, Three.js, React. Case study: https://ezhil.tech/projects/signify
+4. Annapoorna Mithai, https://annapoornamithai.in. Online shop for a traditional sweet maker, with Shopify and WhatsApp ordering. TanStack Start, React 19, Shopify API, Firebase. Case study: https://ezhil.tech/projects/annapoorna-mithai
+5. FACES, https://faces-001.web.app. Anonymous course feedback for 190 students, 37 faculty and 59 courses, with reports for NAAC and NBA. React 18, Firebase, Gemini Flash, Recharts. Case study: https://ezhil.tech/projects/faces-analytics
+6. ExamSeat, https://exam-seating-allocation-system.vercel.app. Exam hall seating, fee checks and hall tickets for colleges. React, Node.js, Express, PostgreSQL, JWT. Case study: https://ezhil.tech/projects/examseat-internship
+7. Crackers Falls, https://crackersfalls.in. Online catalogue and billing for a fireworks seller in Sivakasi. React, Three.js, jsPDF, WhatsApp. Case study: https://ezhil.tech/projects/crackers-falls
+
+## Skills
+
+- Languages: Java, C, SQL, HTML5, CSS3, JavaScript, Python
+- Frontend and web: React 19, Next.js 16, TypeScript, Tailwind CSS, Vite, TanStack Start, Three.js, Recharts
+- Backend, cloud and databases: Firebase (Cloud Firestore, Auth, Hosting, App Hosting), Node.js, Express.js, PostgreSQL, MongoDB, MySQL, REST APIs, JWT
+- AI, testing and security: MediaPipe, Scikit-Learn, Gemini API, Pandas, NumPy, Flask, Selenium WebDriver, TestNG, Endpoint Security
+- Computer science and tools: Data Structures, Algorithms, OOP, DBMS, Operating Systems, Computer Networks, Git, GitHub, Docker, Linux, Vercel
+
+## Certificates
+
+- AI and ML using Python, IITM Pravartak and SWAYAM Plus, 92%, July 2026
+- Programming in Java, NPTEL, 83%, July to October 2025
+- Data Structures and Algorithms using Java, NPTEL, 78%, July to October 2026
+- SQL (Advanced) and Problem Solving (Intermediate), HackerRank
+- Cloud Computing Foundations, Duke University, October 2026
+- Endpoint Security, Cisco Networking Academy, August 2026
+- MongoDB Basics for Students, MongoDB, July 2026
+- Applied Generative AI, Infosys Springboard, March 2026
+- Troubleshooting and Debugging Techniques, Google, August 2025
+- Process Intelligence Rising Star, Celonis Academy, December 2026
+- Responsive Web Design, freeCodeCamp, December 2024
+
+## Prizes and memberships
+
+- First prize, RIT Project Expo, 15 September 2026, with Medflix
+- First place, Cipher Carnival CTF, July 2026
+- Student member of IEEE and the IEEE Computer Society
+- Student coordinator, Code Sprint 2026 and Rapid Fire Debugging

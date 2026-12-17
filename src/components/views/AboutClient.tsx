@@ -1,63 +1,77 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Award, GraduationCap, Milestone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { getBio, getProjects, getCertifications, type BioData } from "@/lib/supabase";
-import {
-  CURATED_BIO,
-  CURATED_CERTIFICATES,
-  CURATED_PROJECTS,
-} from "@/data/curated-v1-seed";
+import { CURATED_BIO, CURATED_CERTIFICATES, CURATED_PROJECTS } from "@/data/curated-v1-seed";
+import { DESIGN_ONLY } from "@/data/project-visuals";
+import Btn from "@/components/motion/Btn";
+import CountUp from "@/components/motion/CountUp";
+import { Reveal, Rise, Shot } from "@/components/motion/Reveal";
+import { prefersStill } from "@/lib/motion/env";
+import { scrub } from "@/lib/motion/scrub";
 
-interface StatItem {
-  value: number;
-  suffix: string;
-  label: string;
-}
-
-interface TimelineEvent {
-  year: string;
-  title: string;
-  location: string;
-  description: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
-const timelineData: TimelineEvent[] = [
+const TIMELINE = [
   {
-    year: "Aug 2024 - May 2028",
-    title: "B.E. Computer Science & Engineering",
-    location: "Ramco Institute of Technology (RIT), Tamil Nadu",
+    year: "Sep to Dec 2026",
+    title: "Freelance web developer",
+    location: "Remote, India",
     description:
-      "3rd Year CSE undergraduate maintaining 7.57 CGPA, building full-stack platforms, relational/Firestore databases, and edge computer vision.",
-    icon: GraduationCap,
+      "Five live client websites: Alamaari Interiors, Annapoorna Mithai, Crackers Falls, RBK Agencies and Amirtham.",
+  },
+  {
+    year: "Jul and Sep 2026",
+    title: "Two first prizes",
+    location: "Ramco Institute of Technology",
+    description: "First place in the Cipher Carnival CTF, then first prize at the Project Expo for Medflix.",
   },
   {
     year: "Jun 2026",
-    title: "Full-Stack Development Intern — AJ Solutions",
+    title: "Full-stack development intern, AJ Solutions",
     location: "Sivakasi, Tamil Nadu",
-    description:
-      "Engineered and shipped ExamSeat with React, Node/Express, PostgreSQL, cohort-alternating allocation logic, and 3 PDFKit engines.",
-    icon: Award,
+    description: "Built ExamSeat, which arranges exam hall seating and prints the charts and hall tickets.",
   },
   {
-    year: "2026",
-    title: "1st Prize — RIT Project Expo & CTF Winner",
-    location: "Rajapalayam, Tamil Nadu",
-    description:
-      "Awarded 1st Prize for Medflix (Gemini Vision OCR + Schedule-H pharmacy platform) and Cipher Carnival CTF First Place.",
-    icon: Award,
+    year: "2024 to 2028",
+    title: "B.E. Computer Science and Engineering",
+    location: "Ramco Institute of Technology, Rajapalayam",
+    description: "Now in the third year, with a CGPA of 7.57.",
   },
   {
-    year: "2022 - 2024",
-    title: "Higher Secondary School Certificate (12th Grade)",
+    year: "2024",
+    title: "Higher Secondary Certificate (HSC)",
     location: "Tamil Nadu State Board",
-    description:
-      "Completed secondary education focusing on Computer Science, Physics, Chemistry, and Mathematics with 84.5% aggregate.",
-    icon: Milestone,
+    description: "Finished 12th standard with 84.5%.",
   },
 ];
+
+function Timeline() {
+  const ref = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersStill()) return;
+    el.style.setProperty("--p", "0");
+    return scrub(el, "through", () => {
+      const r = el.getBoundingClientRect();
+      const p = (window.innerHeight * 0.72 - r.top) / r.height;
+      el.style.setProperty("--p", Math.min(1, Math.max(0, p)).toFixed(4));
+    });
+  }, []);
+  return (
+    <ol ref={ref} className="timeline">
+      {TIMELINE.map((e) => (
+        <Reveal as="li" key={e.title}>
+          <p className="display d4 text-brass">{e.year}</p>
+          <div>
+            <h3 className="display d3">{e.title}</h3>
+            <p className="small">{e.location}</p>
+            <p>{e.description}</p>
+          </div>
+        </Reveal>
+      ))}
+    </ol>
+  );
+}
 
 export default function AboutClient({
   initialBio = CURATED_BIO,
@@ -72,133 +86,73 @@ export default function AboutClient({
   const [projectsCount, setProjectsCount] = useState(initialProjectsCount);
   const [certsCount, setCertsCount] = useState(initialCertsCount);
 
-  const stats: StatItem[] = [
-    { value: projectsCount, suffix: "+", label: "Major Builds" },
-    { value: 222, suffix: "+", label: "LeetCode Solved" },
-    { value: parseFloat(bio.gpaValue) || 7.57, suffix: "", label: "Academic CGPA" },
-    { value: certsCount, suffix: "+", label: "Major Credentials" },
-  ];
-
   useEffect(() => {
     let active = true;
-    Promise.all([getBio(), getProjects(), getCertifications()]).then(
-      ([bioData, projects, certs]) => {
-        if (!active) return;
-        setBio(bioData);
-        setProjectsCount(projects.length);
-        setCertsCount(certs.length);
-      }
-    );
+    Promise.all([getBio(), getProjects(), getCertifications()]).then(([bioData, projects, certs]) => {
+      if (!active) return;
+      setBio(bioData);
+      setProjectsCount(projects.length);
+      setCertsCount(certs.length);
+    });
     return () => {
       active = false;
     };
   }, []);
 
+  const [opening, ...rest] = bio.biography.split(/\n\s*\n/);
+  const stats = [
+    { value: projectsCount + DESIGN_ONLY.length, label: "live projects" },
+    { value: 222, label: "LeetCode problems solved" },
+    { value: parseFloat(bio.gpaValue) || 7.57, label: "CGPA, third year" },
+    { value: certsCount, label: "certificates" },
+  ];
+
   return (
-    <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-6 sm:py-12 space-y-8 sm:space-y-16">
-      {/* Page Header */}
-      <div className="text-center space-y-2 sm:space-y-3">
-        <p className="text-[11px] sm:text-xs uppercase tracking-widest text-violet-400 font-bold">
-          My Journey
-        </p>
-        <h1 className="text-2xl sm:text-4xl md:text-5xl font-black leading-tight">
-          About <span className="whitespace-nowrap">Ezhilarasan M (Ezhil)</span>
-        </h1>
-      </div>
-
-      {/* Intro Grid (Rendered immediately in static HTML) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8 items-start">
-        <div className="order-first md:order-last rounded-2xl border border-white/10 bg-slate-950/40 p-4 sm:p-6 space-y-3.5 sm:space-y-6 shadow-xl backdrop-blur-md">
-          <h2 className="text-xs sm:text-sm font-semibold text-white tracking-wide uppercase border-b border-white/5 pb-2.5 sm:pb-3">
-            Quick Metrics
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-1 gap-3.5 sm:gap-6">
-            {stats.map((stat) => (
-              <div key={stat.label} className="space-y-0.5 sm:space-y-1">
-                <div className="text-2xl sm:text-3xl font-extrabold text-white flex items-baseline tabular-nums">
-                  <span>{stat.value}</span>
-                  <span className="text-violet-400 text-lg sm:text-xl font-bold ml-0.5">
-                    {stat.suffix}
-                  </span>
-                </div>
-                <div className="text-[10px] sm:text-xs text-white/75 font-medium uppercase tracking-wider">
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </div>
+    <>
+      <section className="wrap page-top page-head about-top">
+        <div>
+          <Rise as="h1" className="d1" text="About Ezhilarasan" />
+          <Reveal as="p" className="lede about-open" delay={160}>
+            {opening}
+          </Reveal>
         </div>
+        <Shot
+          eager
+          className="about-photo"
+          src="/images/ezhilarasan-portrait.webp"
+          alt="Ezhilarasan M (Ezhil), full-stack developer, portrait"
+        />
+      </section>
 
-        <div className="md:col-span-2 space-y-4 sm:space-y-6 text-white/75 leading-relaxed font-light text-[13px] sm:text-base">
-          <p className="whitespace-pre-wrap">{bio.biography}</p>
+      <section className="wrap band about-story" aria-label="Biography">
+        {rest.map((p) => (
+          <Reveal as="p" key={p.slice(0, 24)}>
+            {p}
+          </Reveal>
+        ))}
+      </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2 sm:pt-4">
-            <div className="p-3.5 sm:p-5 rounded-xl border border-white/5 bg-white/[0.01] space-y-1.5 sm:space-y-2">
-              <h3 className="text-xs sm:text-sm font-semibold text-violet-400">
-                Career Objective
-              </h3>
-              <p className="text-xs text-white/60 leading-relaxed">{bio.objective}</p>
-            </div>
-            <div className="p-3.5 sm:p-5 rounded-xl border border-white/5 bg-white/[0.01] space-y-1.5 sm:space-y-2">
-              <h3 className="text-xs sm:text-sm font-semibold text-cyan-400">
-                Engineering Philosophy
-              </h3>
-              <p className="text-xs text-white/60 leading-relaxed">
-                Focusing on resilient backend &amp; system design, modular architectures, database optimization, and high-craft user interfaces.
+      <section className="stats on-velvet" aria-label="In numbers">
+        <div className="wrap">
+          {stats.map((s, i) => (
+            <Reveal key={s.label} delay={i * 80}>
+              <p className="display d1">
+                <CountUp value={s.value} />
               </p>
-            </div>
-          </div>
+              <p>{s.label}</p>
+            </Reveal>
+          ))}
         </div>
-      </div>
+      </section>
 
-      {/* Timeline Section */}
-      <div className="space-y-5 sm:space-y-8 pt-4 sm:pt-8">
-        <div className="text-center md:text-left space-y-1.5 sm:space-y-2">
-          <h2 className="text-lg sm:text-2xl font-bold flex items-center justify-center md:justify-start gap-2 sm:gap-2.5">
-            <Milestone className="w-4 h-4 sm:w-5 sm:h-5 text-violet-400" />
-            Career &amp; Academic Timeline
-          </h2>
-          <p className="text-xs sm:text-sm text-white/75 font-light">
-            A chronological look at my engineering internship, awards, and milestones.
-          </p>
-        </div>
-
-        <div className="relative border-l border-white/10 pl-4 ml-2.5 sm:pl-6 sm:ml-4 space-y-7 sm:space-y-12 py-1 sm:py-2">
-          {timelineData.map((event, idx) => {
-            const Icon = event.icon;
-            return (
-              <motion.div
-                key={event.title}
-                initial={false}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.35, delay: idx * 0.05 }}
-                className="relative space-y-1.5 sm:space-y-2"
-              >
-                <div className="absolute -left-[29px] sm:-left-[38px] top-0.5 sm:top-1 p-1 sm:p-1.5 rounded-full bg-slate-950 border border-white/10 text-violet-400 shadow-lg">
-                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[10px] sm:text-xs font-semibold text-violet-400 uppercase tracking-widest bg-violet-600/10 px-2 py-0.5 rounded border border-violet-500/20 w-fit">
-                    {event.year}
-                  </span>
-                  <span className="text-[11px] sm:text-xs text-white/75 font-light">
-                    {event.location}
-                  </span>
-                </div>
-
-                <h3 className="text-base sm:text-lg font-bold text-white leading-snug">
-                  {event.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-white/60 leading-relaxed font-light">
-                  {event.description}
-                </p>
-              </motion.div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+      <section className="wrap band" aria-labelledby="timeline-heading">
+        <Rise id="timeline-heading" className="d2" text="How I got here" />
+        <Timeline />
+        <Reveal className="flex flex-wrap gap-3 pt-14">
+          <Btn href="/resume" tone="brass" label="Read the resume" icon={<ArrowRight className="go" aria-hidden="true" />} />
+          <Btn href="/gallery" label="See the gallery" />
+        </Reveal>
+      </section>
+    </>
   );
 }

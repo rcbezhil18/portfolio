@@ -40,7 +40,7 @@ export default function MediaFrame({
         className={`flex flex-col items-center justify-center gap-1.5 bg-slate-900 text-white/45 p-3 text-center ${containerClassName}`}
       >
         <ImageOff className="w-5 h-5 text-violet-400 shrink-0" />
-        <span className="text-[10px] font-medium line-clamp-2">{fallbackText}</span>
+        <span className="text-xs font-medium line-clamp-2">{fallbackText}</span>
       </div>
     );
   }

@@ -47,7 +47,7 @@ npm run build
    - In `ai-gateway/`, run `npx wrangler rollback` or revert via Cloudflare Workers Dashboard -> Deployments -> Rollback.
 3. **Cloud Firestore Recovery**:
    - Static `CURATED_*` seed (`src/data/curated-v1-seed.ts`) renders public portfolio pages seamlessly even if Firestore is empty/unreachable.
-   - Sign into `/admin` and click **Seed Curated Firestore** to restore all baseline collections (`bio`, `projects`, `skills`, `education`, `certificates`, `gallery`, `blogs`) atomically via `writeBatch`.
+   - Sign into `/admin` and click **Seed Curated Firestore** to restore all baseline collections (`bio`, `projects`, `skills`, `education`, `certificates`, `gallery`) atomically via `writeBatch`.
    - Export enquiries regularly via `/admin` -> **Export JSON**.
 
 ---

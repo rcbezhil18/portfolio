@@ -38,7 +38,7 @@ export default function NetworkStatusBanner() {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed top-14 md:top-3 left-1/2 -translate-x-1/2 z-[9990] px-3.5 py-1.5 rounded-full border bg-slate-950/90 backdrop-blur-md text-[11px] font-medium flex items-center gap-2 shadow-lg max-w-[92vw] ${
+      className={`fixed top-14 md:top-3 left-1/2 -translate-x-1/2 z-[9990] px-3.5 py-1.5 rounded-full border bg-slate-950/90 text-xs font-medium flex items-center gap-2 shadow-lg max-w-[92vw] ${
         isOnline
           ? "border-emerald-500/40 text-emerald-400"
           : "border-amber-500/40 text-amber-400"
@@ -47,12 +47,12 @@ export default function NetworkStatusBanner() {
       {isOnline ? (
         <>
           <Wifi className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">Back online · Live Firestore &amp; AI connected</span>
+          <span className="truncate">You are back online</span>
         </>
       ) : (
         <>
           <WifiOff className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">Offline mode · Showing cached portfolio data</span>
+          <span className="truncate">You are offline</span>
         </>
       )}
     </div>

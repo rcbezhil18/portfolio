@@ -5,11 +5,11 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { CURATED_GALLERY } from "@/data/curated-v1-seed";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Visual Gallery & Photos | Ezhilarasan M (Ezhil)",
+  title: "Photos and certificates",
   description:
-    "Verified portrait photos, award trophies, RIT Project Expo 1st Prize, AJ Solutions internship certificate, and live UI screenshots by Ezhilarasan M (Ezhil).",
+    "Photos of Ezhilarasan M (Ezhil), his first prize at the RIT Project Expo 2026, the Cipher Carnival CTF win, his certificates and project screens.",
   path: "/gallery",
-  keywords: ["Ezhilarasan M Photo", "Ezhil Image", "RIT Project Expo", "Certificate Gallery"],
+  keywords: ["Ezhilarasan M photo", "RIT Project Expo"],
 });
 
 export default function GalleryPage() {

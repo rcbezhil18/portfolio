@@ -4,15 +4,15 @@ import JsonLd from "@/components/ui/JsonLd";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Refund & Cancellation Policy",
+  title: "Refund and Cancellation Policy",
   description:
-    "Freelance software consulting cancellation and milestone refund policy for engagements initiated via ezhil.tech.",
+    "Refund and cancellation terms for freelance work agreed with Ezhilarasan M.",
   path: "/refund-policy",
 });
 
 export default function RefundPolicyPage() {
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 text-white/75 text-xs sm:text-sm leading-relaxed font-light">
+    <article className="max-w-3xl mx-auto px-4 sm:px-6  page-top pb-28 space-y-6 text-white/75 text-base leading-relaxed ">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -21,42 +21,39 @@ export default function RefundPolicyPage() {
       />
 
       <header className="space-y-2 border-b border-white/10 pb-5">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-violet-400">
-          Commercial Transparency
-        </p>
-        <h1 className="text-2xl sm:text-4xl font-black text-white">
+        <h1 className="display d2">
           Service Cancellation &amp; Refund Policy
         </h1>
-        <p className="text-xs font-mono text-white/75">Last updated: 2026-12-14</p>
+        <p className="text-sm font-mono text-white/75">Last updated: 17 December 2026</p>
       </header>
 
       <section className="space-y-2">
-        <h2 className="text-base sm:text-lg font-bold text-white">1. Free Informational Portfolio</h2>
+        <h2 className="display d4">1. This website</h2>
         <p>
-          <strong className="text-white">https://ezhil.tech</strong> is an informational software engineering portfolio and does not collect automated online payments or subscriptions directly through the website. All case studies, technical articles, and resume downloads are provided free of charge.
+          <strong className="text-white">https://ezhil.tech</strong> is a personal portfolio. It does not take payments, and everything on it, including the resume, is free to read.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-base sm:text-lg font-bold text-white">2. Freelance &amp; Consulting Engagements</h2>
+        <h2 className="display d4">2. Freelance work</h2>
         <p>
-          For custom web development, applied AI, or consulting work agreed separately in writing with <strong className="text-white">Ezhilarasan M</strong>:
+          For website or software work agreed in writing with <strong className="text-white">Ezhilarasan M</strong>:
         </p>
         <ul className="list-disc pl-5 space-y-1">
-          <li><strong className="text-white">Before Work Starts:</strong> Cancellations requested within 48 hours of an advance deposit and prior to kickoff/architecture delivery qualify for a 100% refund of the unearned deposit.</li>
-          <li><strong className="text-white">Milestone-Based Progress:</strong> Completed, reviewed, and delivered project milestones (code commits, staging deploys, or approved designs) are non-refundable once delivered; any remaining unstarted milestone balance is refundable upon written cancellation.</li>
-          <li><strong className="text-white">Timeline &amp; Method:</strong> Approved refunds are processed within 7 business days back to the original payment method.</li>
+          <li><strong className="text-white">Before work starts:</strong> If you cancel within 48 hours of paying an advance, and before work has started, the advance is refunded in full.</li>
+          <li><strong className="text-white">Once work has started:</strong> Stages that are finished and delivered are not refunded. Money paid for stages that have not started is refunded when you cancel in writing.</li>
+          <li><strong className="text-white">When and how:</strong> Refunds are sent within 7 business days, to the account the payment came from.</li>
         </ul>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-base sm:text-lg font-bold text-white">3. Requesting Support or Clarification</h2>
+        <h2 className="display d4">3. Questions</h2>
         <p>
-          To request cancellation, milestone review, or billing clarification, email{" "}
+          To cancel, or to ask about a bill, email{" "}
           <a href="mailto:rcbezhil18@gmail.com" className="text-violet-300 underline">
             rcbezhil18@gmail.com
           </a>{" "}
-          or reach out via{" "}
+          or write through{" "}
           <Link href="/contact" className="text-violet-300 underline">/contact</Link>.
         </p>
       </section>

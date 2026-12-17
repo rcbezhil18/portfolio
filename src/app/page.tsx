@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
 import HomeClient from "@/components/views/HomeClient";
 import JsonLd from "@/components/ui/JsonLd";
-import { buildPageMetadata, HOME_FAQS } from "@/lib/seo";
+import { buildPageMetadata, buildProfileJsonLd, HOME_FAQS } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Ezhilarasan M (Ezhil) | Full-Stack, Cloud & Applied AI Engineer",
+  title: "Ezhilarasan M (Ezhil) | Full-Stack Developer in Tamil Nadu",
   description:
-    "Official portfolio of Ezhilarasan M (Ezhil) on ezhil.tech — B.E. CSE '28 student at RIT, AJ Solutions intern, Next.js, Firebase, PostgreSQL & Applied AI Engineer.",
+    "Ezhilarasan M (Ezhil) is a full-stack developer from Sivakasi, Tamil Nadu. See his live React, Next.js and Firebase projects, his resume and contact details.",
   path: "/",
   type: "profile",
-  keywords: [
-    "Ezhil portfolio",
-    "Ezhilarasan portfolio",
-    "Ezhilarasan M ezhil.tech",
-    "Full Stack Developer Tamil Nadu",
-  ],
+  keywords: ["Ezhil portfolio", "Ezhilarasan portfolio", "Full Stack Developer Tamil Nadu", "Full Stack Developer Sivakasi"],
 });
 
 const HOME_FAQ_JSON_LD: Record<string, unknown> = {
@@ -33,6 +28,7 @@ const HOME_FAQ_JSON_LD: Record<string, unknown> = {
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={buildProfileJsonLd("/", "Ezhilarasan M (Ezhil), full-stack developer")} />
       <JsonLd data={HOME_FAQ_JSON_LD} />
       <HomeClient />
     </>

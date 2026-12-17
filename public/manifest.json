@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "ezhil.tech | Ezhilarasan M (Ezhil)",
-  "short_name": "ezhil.tech",
-  "description": "Portfolio of Ezhilarasan M (Ezhil) — Full-Stack, Cloud & Applied AI Engineer in Tamil Nadu, India.",
+  "name": "Ezhilarasan M (Ezhil)",
+  "short_name": "Ezhil",
+  "description": "Portfolio of Ezhilarasan M (Ezhil), full-stack developer from Tamil Nadu, India.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#02040a",

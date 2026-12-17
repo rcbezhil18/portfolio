@@ -27,18 +27,17 @@ function ToastTrigger() {
 }
 
 describe("Preloader & Complete UX States", () => {
-  it("renders luxury EZHILARASAN silk split-curtain preloader without Skip Intro or rhythm bars", () => {
+  it("hangs a closed pearl curtain with the name and real progress, and no Skip Intro", () => {
     vi.useFakeTimers();
     render(<Preloader />);
 
     const dialog = screen.getByRole("dialog", { name: "Loading Ezhilarasan portfolio" });
     expect(dialog.getAttribute("data-preloader-state")).toBe("loading");
     expect(screen.getByText("EZHILARASAN")).toBeDefined();
-    expect(screen.getByText("</>")).toBeDefined();
-    expect(screen.getByText("LOADING PORTFOLIO")).toBeDefined();
     expect(screen.getByRole("progressbar", { name: "Portfolio loading progress" })).toBeDefined();
     expect(dialog.querySelector('[data-curtain="left"]')).toBeTruthy();
     expect(dialog.querySelector('[data-curtain="right"]')).toBeTruthy();
+    expect(dialog.querySelector(".valance")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Skip Intro/i })).toBeNull();
   });
 

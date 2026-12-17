@@ -4,15 +4,15 @@ import JsonLd from "@/components/ui/JsonLd";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Cookie & Storage Policy",
+  title: "Cookie Policy",
   description:
-    "Cookie Policy and consent management for ezhil.tech: essential local storage vs consent-gated Firebase Analytics.",
+    "What ezhil.tech stores in your browser, and how to switch analytics on or off.",
   path: "/cookies",
 });
 
 export default function CookiesPolicyPage() {
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 text-white/75 text-xs sm:text-sm leading-relaxed font-light">
+    <article className="max-w-3xl mx-auto px-4 sm:px-6  page-top pb-28 space-y-6 text-white/75 text-base leading-relaxed ">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -21,34 +21,31 @@ export default function CookiesPolicyPage() {
       />
 
       <header className="space-y-2 border-b border-white/10 pb-5">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-violet-400">
-          Cookie &amp; Browser Storage
-        </p>
-        <h1 className="text-2xl sm:text-4xl font-black text-white">Cookie Policy</h1>
-        <p className="text-xs font-mono text-white/75">Last updated: 2026-12-14</p>
+        <h1 className="display d2">Cookie Policy</h1>
+        <p className="text-sm font-mono text-white/75">Last updated: 17 December 2026</p>
       </header>
 
       <section className="space-y-2">
-        <h2 className="text-base sm:text-lg font-bold text-white">1. Essential Storage (Always Active)</h2>
+        <h2 className="display d4">1. Always on</h2>
         <p>
-          To keep ezhil.tech fast and respect your theme and privacy settings without server roundtrips, we store strictly functional keys in browser storage:
+          The site remembers a few things in your own browser so that it works the way you left it:
         </p>
         <ul className="list-disc pl-5 space-y-1">
-          <li><code className="text-violet-300">ezhil-theme</code> (localStorage): Remembers Light or Dark theme selection.</li>
-          <li><code className="text-violet-300">ezhil-cookie-consent</code> (localStorage): Stores your Accept / Essential-Only analytics preference.</li>
-          <li><code className="text-violet-300">ezhil-utm-attribution</code> (sessionStorage): Temporarily holds referral UTM query parameters during your visit until tab close.</li>
+          <li><code className="text-violet-300">ezhil-theme</code> (localStorage): Remembers the light or dark theme.</li>
+          <li><code className="text-violet-300">ezhil-cookie-consent</code> (localStorage): Remembers your answer about analytics.</li>
+          <li><code className="text-violet-300">ezhil-utm-attribution</code> (sessionStorage): Remembers which link brought you here, until you close the tab.</li>
         </ul>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-base sm:text-lg font-bold text-white">2. Consent-Gated Analytics</h2>
+        <h2 className="display d4">2. Analytics, only if you agree</h2>
         <p>
-          Optional <strong className="text-white">Firebase Analytics</strong> is <strong className="text-white">disabled by default</strong> and loads only if you explicitly click <strong className="text-white">Accept Analytics</strong>. All web fonts (`@fontsource`) and icons are self-hosted on ezhil.tech with zero external font-tracking beacons.
+          Optional <strong className="text-white">Firebase Analytics</strong> is <strong className="text-white">disabled by default</strong> and loads only if you press <strong className="text-white">Accept Analytics</strong>.
         </p>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base sm:text-lg font-bold text-white">3. Manage Your Consent</h2>
+        <h2 className="display d4">3. Your choice</h2>
         <CookiePreferencesControl />
       </section>
     </article>

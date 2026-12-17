@@ -7,7 +7,7 @@ All collections mirror Zod v4 validation schemas (`src/lib/validation.ts`) and C
 ## 1. `profile/{docId}` (Primary Document: `main`)
 - **Public Read:** `true` (contains public showcase metadata & explicitly public portfolio contact details only).
 - **Admin Write:** `isAdmin()` only.
-- **Fields:** `id`, `name`, `registerNumber`, `programme`, `department`, `institution`, `studyPeriod`, `cgpa`, `location`, `emailPrimary` (`rcbezhil18@gmail.com`), `emailAcademic` (`953624104043@ritrjpm.ac.in`), `phone`, `githubUrl`, `linkedinUrl`, `ieeeMemberId`, `headline`, `subheadline`, `bio`, `careerObjective`, `availabilityBadge`, `lastUpdated`, `updatedAt`.
+- **Fields:** `id`, `name`, `programme`, `department`, `institution`, `studyPeriod`, `cgpa`, `location`, `emailPrimary` (`rcbezhil18@gmail.com`), `phone`, `githubUrl`, `linkedinUrl`, `ieeeMemberId`, `headline`, `subheadline`, `bio`, `careerObjective`, `availabilityBadge`, `lastUpdated`, `updatedAt`.
 
 ## 2. `projects/{projectId}`
 - **Public Read:** `true` | **Admin Write:** `isAdmin()`

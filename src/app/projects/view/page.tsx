@@ -4,9 +4,9 @@ import DynamicProjectViewClient from "@/components/views/DynamicProjectViewClien
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Dynamic Project Case Study",
-  description: "Live Cloud Firestore project case study on ezhil.tech.",
-  path: "/projects",
+  title: "Project",
+  description: "A project by Ezhilarasan M (Ezhil).",
+  path: "/projects/view",
   noIndex: true,
 });
 

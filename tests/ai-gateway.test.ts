@@ -29,7 +29,7 @@ describe("AI Grounding & Security Guardrails", () => {
     expect(medflix).toBeDefined();
     const focus = buildProjectFocusContext(medflix!);
     expect(focus).toContain("Route: /projects/medflix");
-    expect(focus).toContain("Database Schema:");
+    expect(focus).toContain("Steps:");
   });
 
   it("sanitizes actionRoute to verified internal portfolio routes only", () => {

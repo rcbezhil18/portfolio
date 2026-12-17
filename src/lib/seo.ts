@@ -3,7 +3,16 @@ import type { Metadata } from "next";
 export const SITE_URL = "https://ezhil.tech";
 export const OWNER_NAME = "Ezhilarasan M";
 export const OWNER_DISPLAY = "Ezhilarasan M (Ezhil)";
-export const DEFAULT_OG_IMAGE = "/og-image.png";
+export const DEFAULT_OG_IMAGE = "/og-cover.jpg";
+
+/** Cuts a description at the end of a word, not in the middle of one. */
+export function clip(text: string, max = 158) {
+  if (text.length <= max) return text;
+  return `${text.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[,;:.]$/, "")}…`;
+}
+
+/** The layout adds the name after short titles. Titles that are long, or already have the name, stay as they are. */
+const pageTitle = (title: string) => (title.length > 36 || title.includes("Ezhilarasan") ? { absolute: title } : title);
 
 export interface PageSeoInput {
   title: string;
@@ -26,17 +35,9 @@ export function buildPageMetadata({
 }: PageSeoInput): Metadata {
   const canonicalUrl = path === "/" ? SITE_URL : `${SITE_URL}${path}`;
   return {
-    title,
+    title: pageTitle(title),
     description,
-    keywords: [
-      "Ezhil",
-      "Ezhilarasan",
-      "Ezhilarasan M",
-      "ezhil.tech",
-      "Full Stack Developer",
-      "Software Engineer",
-      ...keywords,
-    ],
+    keywords: ["Ezhilarasan M", "Ezhil", "Ezhilarasan", "Full Stack Developer", ...keywords],
     alternates: {
       canonical: canonicalUrl,
     },
@@ -44,15 +45,15 @@ export function buildPageMetadata({
       title,
       description,
       url: canonicalUrl,
-      siteName: "ezhil.tech",
-      locale: "en_US",
+      siteName: "Ezhilarasan M (Ezhil)",
+      locale: "en_IN",
       type,
       images: [
         {
           url: image,
           width: 1200,
           height: 630,
-          alt: `${title} — ${OWNER_DISPLAY}`,
+          alt: `${title}, ${OWNER_DISPLAY}`,
         },
       ],
     },
@@ -98,30 +99,47 @@ export interface HomeFaqItem {
   answer: string;
 }
 
+/** Shown on the home page, and given to search engines word for word. */
 export const HOME_FAQS: HomeFaqItem[] = [
   {
     question: "Who is Ezhilarasan M (Ezhil)?",
     answer:
-      "Ezhilarasan M, widely known as Ezhil, is a third-year B.E. Computer Science & Engineering student (2024–2028, 7.57 CGPA) at Ramco Institute of Technology in Tamil Nadu, India. He is a Full-Stack Developer and Applied AI Engineer who has shipped live client storefronts, completed a full-stack internship at AJ Solutions, and won 1st Prize at RIT Project Expo 2026.",
+      "Ezhilarasan M, also known as Ezhil, is a full-stack developer from Sivakasi, Tamil Nadu, India. He is in the third year of B.E. Computer Science and Engineering at Ramco Institute of Technology, Rajapalayam (2024 to 2028), with a CGPA of 7.57.",
   },
   {
-    question: "What live production projects and internships has Ezhil built?",
+    question: "What has Ezhil built?",
     answer:
-      "During his Full-Stack Development Internship at AJ Solutions, Ezhil engineered ExamSeat on React, Node.js, Express, PostgreSQL (3NF), and PDFKit. He also delivered live commercial sites including Alamaari Interiors, Annapoorna Mithai, and Crackers Falls, alongside award-winning AI systems Medflix (1st Prize RIT Project Expo) and Signify (28.5 FPS MediaPipe WASM edge sign-language AI).",
+      "Five live websites for clients: Alamaari Interiors, Annapoorna Mithai, Crackers Falls, RBK Agencies and Amirtham. He also built ExamSeat during his internship at AJ Solutions, the course feedback system FACES, the sign language app Signify, and Medflix, which won first prize at the RIT Project Expo 2026.",
   },
   {
-    question: "What backend, cloud, and system design stack does ezhil.tech specialize in?",
+    question: "Which technologies does he work with?",
     answer:
-      "His production stack spans Next.js 16, React 19, TypeScript, Node.js/Express, PostgreSQL, Cloud Firestore, Firebase Auth & Hosting, Cloudflare Workers, and Shopify Storefront GraphQL. His systems apply sliding-window rate limiting, AbortController timeouts, jittered retries, circuit breakers, atomic transactions, strict CORS, Zod validation, and India DPDP Act privacy controls.",
+      "React, Next.js, TypeScript and Tailwind CSS for the screens. Node.js, Express, Firebase and PostgreSQL behind them. Gemini, MediaPipe and Scikit-Learn for AI features. He also writes Java, Python, C and SQL.",
   },
   {
-    question: "What certifications and competitive programming benchmarks does Ezhilarasan hold?",
+    question: "Which certificates does he have?",
     answer:
-      "Ezhilarasan holds verified credentials including SWAYAM Plus IITM Pravartak AI/ML using Python (92% proctored), NPTEL IIT Kharagpur Programming in Java (Elite Silver 83%) and DSA using Java (Elite 78%), HackerRank SQL (Advanced), Duke University Cloud Computing Foundations, and Celonis Process Intelligence Rising Star, plus 222+ LeetCode problems solved (Beats 94.2%).",
+      "Programming in Java (83%) and Data Structures and Algorithms using Java (78%) from NPTEL, AI and ML using Python (92%) from IITM Pravartak, and SQL (Advanced) and Problem Solving (Intermediate) from HackerRank. He also has course certificates from Duke University, Google, Cisco and MongoDB.",
   },
   {
-    question: "How can recruiters or freelance clients contact Ezhilarasan M?",
+    question: "How can I hire or contact Ezhil?",
     answer:
-      "Recruiters and clients can reach Ezhil directly via ezhil.tech/contact, email at rcbezhil18@gmail.com, or WhatsApp/phone at +91 87542 63278. His verified resume and PDF download are also available at ezhil.tech/resume.",
+      "Email rcbezhil18@gmail.com, send a WhatsApp message to +91 87542 63278, or use the contact page. He is open to software engineering roles, internships and freelance work, on site or remote.",
   },
 ];
+
+const DATES = { dateModified: "2026-12-17T20:30:00+05:30" };
+
+/** Tells search engines that this page is about one person, and who that is. */
+export function buildProfileJsonLd(path: string, name: string): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${SITE_URL}${path}#profile`,
+    url: path === "/" ? SITE_URL : `${SITE_URL}${path}`,
+    name,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    mainEntity: { "@id": `${SITE_URL}/#person` },
+    ...DATES,
+  };
+}

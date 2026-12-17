@@ -43,7 +43,7 @@ vi.mock("@/lib/supabase", () => ({
 }));
 
 import HomeClient from "@/components/views/HomeClient";
-import { HOME_FAQS } from "@/lib/seo";
+import { HOME_FAQS, buildProfileJsonLd } from "@/lib/seo";
 import ContactClient from "@/components/views/ContactClient";
 import CookieBanner from "@/components/ui/CookieBanner";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -135,11 +135,11 @@ describe("SEO, India DPDP Compliance, and UX Interactions", () => {
     fireEvent.change(screen.getByPlaceholderText("you@company.com"), {
       target: { value: "karthik@example.com" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Project Collaboration, Internship..."), {
+    fireEvent.change(screen.getByPlaceholderText("A role, an internship, a website..."), {
       target: { value: "Backend Engineering Role" },
     });
     fireEvent.change(
-      screen.getByPlaceholderText("Write your details, scope of work, timeline..."),
+      screen.getByPlaceholderText("What do you need, and by when?"),
       {
         target: { value: "Interested in discussing your distributed systems experience." },
       }
@@ -182,11 +182,11 @@ describe("SEO, India DPDP Compliance, and UX Interactions", () => {
     fireEvent.change(screen.getByPlaceholderText("you@company.com"), {
       target: { value: "ananya@example.com" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Project Collaboration, Internship..."), {
+    fireEvent.change(screen.getByPlaceholderText("A role, an internship, a website..."), {
       target: { value: "Full-Stack Freelance Build" },
     });
     fireEvent.change(
-      screen.getByPlaceholderText("Write your details, scope of work, timeline..."),
+      screen.getByPlaceholderText("What do you need, and by when?"),
       {
         target: { value: "Need a Next.js + Firebase production web application built." },
       }
@@ -327,22 +327,8 @@ describe("SEO, India DPDP Compliance, and UX Interactions", () => {
     }
   });
 
-  it("formats ProfilePage and BlogPosting JSON-LD dates as strict ISO 8601 DateTime with timezone", () => {
-    const isoDateTimeWithTz = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/;
-    const layoutSrc = fs.readFileSync(path.join(process.cwd(), "src", "app", "layout.tsx"), "utf-8");
-    const blogSrc = fs.readFileSync(
-      path.join(process.cwd(), "src", "app", "blog", "[slug]", "page.tsx"),
-      "utf-8"
-    );
-
-    const matches = [
-      ...layoutSrc.matchAll(/date(?:Created|Modified|Published):\s*"([^"]+)"/g),
-      ...blogSrc.matchAll(/date(?:Created|Modified|Published):\s*"([^"]+)"/g),
-    ];
-
-    expect(matches.length).toBeGreaterThanOrEqual(4);
-    for (const match of matches) {
-      expect(match[1]).toMatch(isoDateTimeWithTz);
-    }
+  it("writes dates for search engines with a time and a time zone", () => {
+    const profile = buildProfileJsonLd("/about", "About");
+    expect(profile.dateModified).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/);
   });
 });

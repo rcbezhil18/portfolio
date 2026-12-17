@@ -17,7 +17,7 @@ Portfolio v1 (`D:\Source Codes\portfolio`, July 2026) contains outdated 2nd-year
    - Scan above-the-fold proof, LeetCode (222 solved, Beats 94.2%) and Gradious (100%) benchmarks, AJ Solutions full-stack internship, and B.E. CSE (CGPA 7.57, Batch 2024-2028) record.
    - Inspect live deployed systems, system architecture flows, verified certificate scans/PDFs (34 online courses + 5 workshops + IEEE `#102259844`), and download or print the ATS Resume PDF.
 2. **Freelance Clients & Business Founders:**
-   - Evaluate 5 live client production systems (`alamaari.in`, `annapoornamithai.in`, `crackersfalls.in`, `rbksivakasi.in`, `amirthamdoc.in`) with real UI screenshots and measurable performance/business outcomes.
+   - Evaluate 5 live client production systems (`alamaari.com`, `annapoornamithai.in`, `crackersfalls.in`, `rbksivakasi.in`, `amirthamdoc.in`) with real UI screenshots and measurable performance/business outcomes.
    - Submit project briefs via Contact with instant Cloud Firestore capture, email alert, and 1-click pre-filled WhatsApp handoff (`+91 87542 63278`).
 3. **Portfolio Owner (`ezhil-tech` Admin):**
    - Sign in on `/admin` via **Firebase Authentication** (Google Sign-In or Email/Password allowlisted in `firestore.rules`).

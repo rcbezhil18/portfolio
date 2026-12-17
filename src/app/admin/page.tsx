@@ -61,13 +61,12 @@ import {
   type BioData,
   type Certificate,
 } from "@/lib/supabase";
-import confetti from "canvas-confetti";
 
 const SKILL_CATEGORIES = [
   "Languages",
-  "Frontend & UI",
+  "Frontend",
   "Backend & Databases",
-  "AI, Cloud & QA",
+  "AI, Testing & Tools",
 ];
 
 async function fetchAdminDataset() {
@@ -208,11 +207,6 @@ export default function AdminDashboard() {
     }
   };
 
-  const triggerCelebration = () => {
-    confetti({ particleCount: 50, angle: 60, spread: 55, origin: { x: 0 } });
-    confetti({ particleCount: 50, angle: 120, spread: 55, origin: { x: 1 } });
-  };
-
   const applyDataset = useCallback(
     (data: Awaited<ReturnType<typeof fetchAdminDataset>>) => {
       setEnquiries(data.enqs);
@@ -285,7 +279,6 @@ export default function AdminDashboard() {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      triggerCelebration();
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Google Sign-In failed.");
     } finally {
@@ -305,7 +298,6 @@ export default function AdminDashboard() {
     try {
       await signInWithEmailAndPassword(auth, emailInput.trim(), passwordInput);
       setPasswordInput("");
-      triggerCelebration();
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Invalid Firebase email or password.");
     } finally {
@@ -326,7 +318,7 @@ export default function AdminDashboard() {
     setPendingConfirm({
       title: "Seed Portfolio Data",
       description:
-        "Seed all curated major projects (7), skills (17), certificates (8), education, gallery, blogs, and bio into Cloud Firestore?",
+        "Copy the site's own projects, skills, certificates, education, gallery and biography into Cloud Firestore?",
       confirmLabel: "Seed Firestore",
       variant: "warning",
       onConfirm: () => {
@@ -341,7 +333,6 @@ export default function AdminDashboard() {
     try {
       const counts = await seedCuratedFirestore();
       await loadAllData();
-      triggerCelebration();
       showToast(
         `Seeded Firestore: ${counts.projects} projects, ${counts.skills} skills, ${counts.certificates} certificates, ${counts.gallery} gallery items.`,
         "success"
@@ -467,9 +458,6 @@ export default function AdminDashboard() {
     const skillToSave: Skill = {
       id: generatedSlug,
       name: editingSkill.name,
-      level: editingSkill.level ?? 85,
-      status: editingSkill.status || "Production",
-      years: editingSkill.years || "2 Years",
       category: editingSkill.category || "Languages",
       sortOrder: editingSkill.sortOrder ?? skills.length + 1,
     };
@@ -516,7 +504,7 @@ export default function AdminDashboard() {
       title: editingCert.title,
       issuer: editingCert.issuer,
       date: editingCert.date || "2026",
-      credentialId: editingCert.credentialId || "VERIFIED",
+      credentialId: editingCert.credentialId || "",
       downloadUrl: editingCert.downloadUrl || "",
       previewUrl: editingCert.previewUrl || "",
       verifyUrl: editingCert.verifyUrl || "",
@@ -622,7 +610,7 @@ export default function AdminDashboard() {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-sm p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-slate-950/40 shadow-2xl backdrop-blur-md space-y-5 sm:space-y-6"
+          className="w-full max-w-sm p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-slate-950/40 shadow-2xl space-y-5 sm:space-y-6"
         >
           <div className="text-center space-y-2">
             <span className="p-2.5 sm:p-3 rounded-full bg-violet-600/10 border border-violet-500/20 text-violet-400 inline-block">
@@ -642,7 +630,7 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="px-3 py-1 rounded-full bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold cursor-pointer"
+                className="px-3 py-1 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-semibold cursor-pointer"
               >
                 Sign out
               </button>
@@ -658,7 +646,7 @@ export default function AdminDashboard() {
             Continue with Google
           </button>
 
-          <div className="flex items-center gap-3 text-[10px] text-white/70">
+          <div className="flex items-center gap-3 text-xs text-white/70">
             <div className="h-px flex-1 bg-white/10" />
             <span>or Firebase Email</span>
             <div className="h-px flex-1 bg-white/10" />
@@ -735,7 +723,7 @@ export default function AdminDashboard() {
             <LayoutDashboard className="w-6 h-6 sm:w-7 sm:h-7 text-violet-400" />
             Admin Dashboard
           </h1>
-          <p className="text-[11px] sm:text-xs text-white/75 font-light">
+          <p className="text-xs sm:text-xs text-white/75 font-light">
             Connected to Cloud Firestore (ezhil-tech) · Signed in as {firebaseUser.email}
           </p>
         </div>
@@ -743,14 +731,14 @@ export default function AdminDashboard() {
           <button
             onClick={handleSeedFirestore}
             disabled={seeding}
-            className="px-3.5 sm:px-4 py-2 rounded-full bg-amber-950/20 hover:bg-amber-950/40 border border-amber-500/25 text-[11px] sm:text-xs font-semibold text-amber-400 flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer w-fit disabled:opacity-50"
+            className="px-3.5 sm:px-4 py-2 rounded-full bg-amber-950/20 hover:bg-amber-950/40 border border-amber-500/25 text-xs sm:text-xs font-semibold text-amber-400 flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer w-fit disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${seeding ? "animate-spin" : ""}`} />
             Seed Curated Firestore
           </button>
           <button
             onClick={handleSignOut}
-            className="px-3.5 sm:px-4 py-2 rounded-full bg-red-950/20 hover:bg-red-950/40 border border-red-500/25 text-[11px] sm:text-xs font-semibold text-red-400 flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer w-fit"
+            className="px-3.5 sm:px-4 py-2 rounded-full bg-red-950/20 hover:bg-red-950/40 border border-red-500/25 text-xs sm:text-xs font-semibold text-red-400 flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer w-fit"
           >
             <LogOut className="w-3.5 h-3.5" />
             Logout Console
@@ -760,19 +748,19 @@ export default function AdminDashboard() {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
         <div className="p-3.5 sm:p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
-          <p className="text-[10px] text-white/75 font-semibold uppercase tracking-wider">Case Studies</p>
+          <p className="text-xs text-white/75 font-semibold uppercase tracking-wider">Case Studies</p>
           <p className="text-xl sm:text-2xl font-black mt-1 text-violet-400">{projects.length}</p>
         </div>
         <div className="p-3.5 sm:p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
-          <p className="text-[10px] text-white/75 font-semibold uppercase tracking-wider">Skill Items</p>
+          <p className="text-xs text-white/75 font-semibold uppercase tracking-wider">Skill Items</p>
           <p className="text-xl sm:text-2xl font-black mt-1 text-cyan-400">{skills.length}</p>
         </div>
         <div className="p-3.5 sm:p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
-          <p className="text-[10px] text-white/75 font-semibold uppercase tracking-wider">Certifications</p>
+          <p className="text-xs text-white/75 font-semibold uppercase tracking-wider">Certifications</p>
           <p className="text-xl sm:text-2xl font-black mt-1 text-amber-400">{certs.length}</p>
         </div>
         <div className="p-3.5 sm:p-5 rounded-2xl border border-white/10 bg-slate-950/40 shadow-md">
-          <p className="text-[10px] text-white/75 font-semibold uppercase tracking-wider">Form Enquiries</p>
+          <p className="text-xs text-white/75 font-semibold uppercase tracking-wider">Form Enquiries</p>
           <p className="text-xl sm:text-2xl font-black mt-1 text-emerald-400">{enquiries.length}</p>
         </div>
       </div>
@@ -780,7 +768,7 @@ export default function AdminDashboard() {
       <div className="flex border-b border-white/5 pb-2 gap-2 sm:gap-4 overflow-x-auto no-scrollbar px-0.5">
         <button
           onClick={() => setActiveTab("messages")}
-          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-xs sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
             activeTab === "messages" ? "border-violet-500 text-white" : "border-transparent text-white/50 hover:text-white"
           }`}
         >
@@ -789,7 +777,7 @@ export default function AdminDashboard() {
         </button>
         <button
           onClick={() => setActiveTab("projects")}
-          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-xs sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
             activeTab === "projects" ? "border-violet-500 text-white" : "border-transparent text-white/50 hover:text-white"
           }`}
         >
@@ -798,7 +786,7 @@ export default function AdminDashboard() {
         </button>
         <button
           onClick={() => setActiveTab("skills")}
-          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-xs sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
             activeTab === "skills" ? "border-violet-500 text-white" : "border-transparent text-white/50 hover:text-white"
           }`}
         >
@@ -807,7 +795,7 @@ export default function AdminDashboard() {
         </button>
         <button
           onClick={() => setActiveTab("certs")}
-          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-xs sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
             activeTab === "certs" ? "border-violet-500 text-white" : "border-transparent text-white/50 hover:text-white"
           }`}
         >
@@ -816,7 +804,7 @@ export default function AdminDashboard() {
         </button>
         <button
           onClick={() => setActiveTab("bio")}
-          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border-b-2 text-xs sm:text-xs font-semibold transition-all cursor-pointer uppercase tracking-wider whitespace-nowrap shrink-0 ${
             activeTab === "bio" ? "border-violet-500 text-white" : "border-transparent text-white/50 hover:text-white"
           }`}
         >
@@ -855,16 +843,16 @@ export default function AdminDashboard() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/5 pb-2.5">
                       <div>
                         <h4 className="text-sm font-bold text-white">{enq.name}</h4>
-                        <p className="text-[11px] text-white/50 font-light mt-0.5">
+                        <p className="text-xs text-white/50 font-light mt-0.5">
                           {enq.email} | {enq.phone || "No phone"}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="text-right">
-                          <span className="text-[9px] font-semibold text-cyan-400 bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/40 uppercase tracking-widest">
+                          <span className="text-xs font-semibold text-cyan-400 bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/40 uppercase tracking-widest">
                             Contact: {enq.method}
                           </span>
-                          <p className="text-[9px] text-white/35 font-light mt-1">
+                          <p className="text-xs text-white/35 font-light mt-1">
                             {new Date(enq.createdAt).toLocaleString()}
                           </p>
                         </div>
@@ -872,7 +860,7 @@ export default function AdminDashboard() {
                           type="button"
                           onClick={() => handleAiDraftReply(enq)}
                           disabled={aiReplyingId === enq.id}
-                          className="px-2.5 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/30 text-[11px] font-semibold text-violet-300 flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/30 text-xs font-semibold text-violet-300 flex items-center gap-1 cursor-pointer disabled:opacity-50"
                         >
                           <Sparkles className="w-3 h-3" />
                           {aiReplyingId === enq.id ? "Drafting..." : "AI Reply"}
@@ -894,13 +882,13 @@ export default function AdminDashboard() {
                       {replyDrafts[enq.id] && (
                         <div className="mt-2 p-3 rounded-xl border border-violet-500/25 bg-violet-950/15 space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-semibold text-violet-300 flex items-center gap-1">
+                            <span className="text-xs font-semibold text-violet-300 flex items-center gap-1">
                               <Sparkles className="w-3 h-3" />
                               Gemini Reply Draft: {replyDrafts[enq.id].subject}
                             </span>
                             <a
                               href={`mailto:${enq.email}?subject=${encodeURIComponent(replyDrafts[enq.id].subject)}&body=${encodeURIComponent(replyDrafts[enq.id].replyDraft)}`}
-                              className="text-[11px] font-semibold text-cyan-300 hover:underline"
+                              className="text-xs font-semibold text-cyan-300 hover:underline"
                             >
                               Open in Email
                             </a>
@@ -950,7 +938,7 @@ export default function AdminDashboard() {
                 </h3>
 
                 <div className="p-3 rounded-xl border border-violet-500/20 bg-violet-950/15 space-y-2">
-                  <label className="text-[10px] font-bold text-violet-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-violet-300 uppercase tracking-wider flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     Gemini Case-Study Copilot (Optional)
                   </label>
@@ -976,7 +964,7 @@ export default function AdminDashboard() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Project Slug ID *</label>
+                    <label className="text-xs font-bold text-white/60">Project Slug ID *</label>
                     <input
                       type="text"
                       required
@@ -987,7 +975,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Project Title *</label>
+                    <label className="text-xs font-bold text-white/60">Project Title *</label>
                     <input
                       type="text"
                       required
@@ -1000,7 +988,7 @@ export default function AdminDashboard() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Category</label>
+                    <label className="text-xs font-bold text-white/60">Category</label>
                     <input
                       type="text"
                       value={editingProject.category || ""}
@@ -1010,7 +998,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Timeline</label>
+                    <label className="text-xs font-bold text-white/60">Timeline</label>
                     <input
                       type="text"
                       value={editingProject.timeline || ""}
@@ -1020,7 +1008,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Tech Stack (comma separated)</label>
+                    <label className="text-xs font-bold text-white/60">Tech Stack (comma separated)</label>
                     <input
                       type="text"
                       value={
@@ -1042,7 +1030,7 @@ export default function AdminDashboard() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Cover Image Path / URL</label>
+                    <label className="text-xs font-bold text-white/60">Cover Image Path / URL</label>
                     <input
                       type="text"
                       value={editingProject.image || ""}
@@ -1052,7 +1040,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Live URL</label>
+                    <label className="text-xs font-bold text-white/60">Live URL</label>
                     <input
                       type="text"
                       value={editingProject.liveUrl || ""}
@@ -1061,7 +1049,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">GitHub URL</label>
+                    <label className="text-xs font-bold text-white/60">GitHub URL</label>
                     <input
                       type="text"
                       value={editingProject.githubUrl || ""}
@@ -1072,7 +1060,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-white/60">Description *</label>
+                  <label className="text-xs font-bold text-white/60">Description *</label>
                   <textarea
                     required
                     rows={3}
@@ -1084,7 +1072,7 @@ export default function AdminDashboard() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Problem Statement</label>
+                    <label className="text-xs font-bold text-white/60">Problem Statement</label>
                     <textarea
                       rows={2}
                       value={editingProject.problem || ""}
@@ -1093,7 +1081,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Engineering Solution</label>
+                    <label className="text-xs font-bold text-white/60">Engineering Solution</label>
                     <textarea
                       rows={2}
                       value={editingProject.solution || ""}
@@ -1117,7 +1105,7 @@ export default function AdminDashboard() {
                   <div key={proj.id} className="p-4 rounded-xl border border-white/10 bg-slate-950/40 flex justify-between items-center gap-4">
                     <div>
                       <h4 className="text-sm font-bold text-white">{proj.title}</h4>
-                      <p className="text-[10px] text-white/50 uppercase tracking-widest mt-1">{proj.category}</p>
+                      <p className="text-xs text-white/50 uppercase tracking-widest mt-1">{proj.category}</p>
                     </div>
                     <div className="flex gap-2">
                       <button
@@ -1149,9 +1137,6 @@ export default function AdminDashboard() {
                   onClick={() =>
                     setEditingSkill({
                       name: "",
-                      level: 85,
-                      status: "Production",
-                      years: "2 Years",
                       category: "Languages",
                     })
                   }
@@ -1174,7 +1159,7 @@ export default function AdminDashboard() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Skill Name *</label>
+                    <label className="text-xs font-bold text-white/60">Skill Name *</label>
                     <input
                       type="text"
                       required
@@ -1185,7 +1170,7 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Category *</label>
+                    <label className="text-xs font-bold text-white/60">Category *</label>
                     <select
                       value={editingSkill.category || "Languages"}
                       onChange={(e) => setEditingSkill({ ...editingSkill, category: e.target.value })}
@@ -1197,41 +1182,6 @@ export default function AdminDashboard() {
                         </option>
                       ))}
                     </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Level (1-100) *</label>
-                    <input
-                      type="number"
-                      required
-                      min={1}
-                      max={100}
-                      value={editingSkill.level ?? 85}
-                      onChange={(e) =>
-                        setEditingSkill({ ...editingSkill, level: parseInt(e.target.value, 10) || 85 })
-                      }
-                      className="w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Status Tag</label>
-                    <input
-                      type="text"
-                      value={editingSkill.status || ""}
-                      onChange={(e) => setEditingSkill({ ...editingSkill, status: e.target.value })}
-                      className="w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Experience</label>
-                    <input
-                      type="text"
-                      value={editingSkill.years || ""}
-                      onChange={(e) => setEditingSkill({ ...editingSkill, years: e.target.value })}
-                      className="w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500"
-                    />
                   </div>
                 </div>
 
@@ -1257,9 +1207,6 @@ export default function AdminDashboard() {
                           <div key={sk.id} className="p-3 rounded-xl border border-white/10 bg-slate-950/40 flex justify-between items-center gap-2">
                             <div>
                               <h4 className="text-xs font-bold text-white">{sk.name}</h4>
-                              <p className="text-[9px] text-white/40">
-                                {sk.level}% · {sk.status} ({sk.years})
-                              </p>
                             </div>
                             <div className="flex gap-1">
                               <button
@@ -1313,7 +1260,7 @@ export default function AdminDashboard() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Title *</label>
+                    <label className="text-xs font-bold text-white/60">Title *</label>
                     <input
                       type="text"
                       required
@@ -1323,7 +1270,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Issuer *</label>
+                    <label className="text-xs font-bold text-white/60">Issuer *</label>
                     <input
                       type="text"
                       required
@@ -1333,7 +1280,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Date</label>
+                    <label className="text-xs font-bold text-white/60">Date</label>
                     <input
                       type="text"
                       value={editingCert.date || ""}
@@ -1342,7 +1289,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Credential ID</label>
+                    <label className="text-xs font-bold text-white/60">Credential ID</label>
                     <input
                       type="text"
                       value={editingCert.credentialId || ""}
@@ -1351,7 +1298,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Preview Image / Path</label>
+                    <label className="text-xs font-bold text-white/60">Preview Image / Path</label>
                     <input
                       type="text"
                       value={editingCert.previewUrl || ""}
@@ -1360,7 +1307,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Download / PDF URL</label>
+                    <label className="text-xs font-bold text-white/60">Download / PDF URL</label>
                     <input
                       type="text"
                       value={editingCert.downloadUrl || ""}
@@ -1384,7 +1331,7 @@ export default function AdminDashboard() {
                   <div key={c.id} className="p-4 rounded-xl border border-white/10 bg-slate-950/40 flex justify-between items-center gap-4">
                     <div>
                       <h4 className="text-xs font-bold text-white">{c.title}</h4>
-                      <p className="text-[10px] text-white/40 mt-1">
+                      <p className="text-xs text-white/40 mt-1">
                         {c.issuer} · {c.date}
                       </p>
                     </div>
@@ -1418,7 +1365,7 @@ export default function AdminDashboard() {
               </h2>
               <form onSubmit={handleSaveBio} className="p-5 rounded-2xl border border-white/10 bg-slate-950/40 space-y-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-white/60">Career Objective</label>
+                  <label className="text-xs font-bold text-white/60">Career Objective</label>
                   <textarea
                     rows={4}
                     value={bioState.objective}
@@ -1428,7 +1375,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-white/60">Biography Statement</label>
+                  <label className="text-xs font-bold text-white/60">Biography Statement</label>
                   <textarea
                     rows={6}
                     value={bioState.biography}
@@ -1438,7 +1385,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-white/60">Current CGPA Score</label>
+                  <label className="text-xs font-bold text-white/60">Current CGPA Score</label>
                   <input
                     type="text"
                     value={bioState.gpaValue}
@@ -1474,7 +1421,7 @@ export default function AdminDashboard() {
                         scoreLabel: "Current Aggregate",
                       })
                     }
-                    className="px-3 py-1 rounded-full bg-cyan-600 hover:bg-cyan-500 text-[10px] font-semibold text-white flex items-center gap-0.5 cursor-pointer"
+                    className="px-3 py-1 rounded-full bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white flex items-center gap-0.5 cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                     New Entry
@@ -1492,7 +1439,7 @@ export default function AdminDashboard() {
                   </h3>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Degree Name *</label>
+                    <label className="text-xs font-bold text-white/60">Degree Name *</label>
                     <input
                       type="text"
                       required
@@ -1502,7 +1449,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Institution *</label>
+                    <label className="text-xs font-bold text-white/60">Institution *</label>
                     <input
                       type="text"
                       required
@@ -1513,7 +1460,7 @@ export default function AdminDashboard() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-white/60">Location</label>
+                      <label className="text-xs font-bold text-white/60">Location</label>
                       <input
                         type="text"
                         value={editingEdu.location || ""}
@@ -1522,7 +1469,7 @@ export default function AdminDashboard() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-white/60">Duration</label>
+                      <label className="text-xs font-bold text-white/60">Duration</label>
                       <input
                         type="text"
                         value={editingEdu.duration || ""}
@@ -1531,7 +1478,7 @@ export default function AdminDashboard() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-white/60">Score</label>
+                      <label className="text-xs font-bold text-white/60">Score</label>
                       <input
                         type="text"
                         value={editingEdu.score || ""}
@@ -1540,7 +1487,7 @@ export default function AdminDashboard() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-white/60">Score Label</label>
+                      <label className="text-xs font-bold text-white/60">Score Label</label>
                       <input
                         type="text"
                         value={editingEdu.scoreLabel || ""}
@@ -1550,7 +1497,7 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Coursework (comma separated)</label>
+                    <label className="text-xs font-bold text-white/60">Coursework (comma separated)</label>
                     <input
                       type="text"
                       value={editingEdu.coursework || ""}
@@ -1559,7 +1506,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-white/60">Achievements</label>
+                    <label className="text-xs font-bold text-white/60">Achievements</label>
                     <textarea
                       rows={2}
                       value={editingEdu.achievements || ""}
@@ -1581,7 +1528,7 @@ export default function AdminDashboard() {
                     <div key={ed.id} className="p-4 rounded-xl border border-white/10 bg-slate-950/40 flex justify-between items-center gap-4">
                       <div>
                         <h4 className="text-xs font-bold text-white">{ed.degree}</h4>
-                        <p className="text-[9px] text-white/40 mt-1">
+                        <p className="text-xs text-white/40 mt-1">
                           {ed.institution} ({ed.duration})
                         </p>
                       </div>

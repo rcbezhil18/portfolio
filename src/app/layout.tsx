@@ -4,13 +4,17 @@ import "@fontsource/plus-jakarta-sans/400.css";
 import "@fontsource/plus-jakarta-sans/500.css";
 import "@fontsource/plus-jakarta-sans/600.css";
 import "@fontsource/plus-jakarta-sans/700.css";
-import "@fontsource/space-grotesk/600.css";
-import "@fontsource/space-grotesk/700.css";
+import "@fontsource-variable/bodoni-moda/opsz.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "./globals.css";
 import ClientLayout from "@/components/layout/ClientLayout";
 import JsonLd from "@/components/ui/JsonLd";
 
+const SITE_TITLE = "Ezhilarasan M (Ezhil) | Full-Stack Developer in Tamil Nadu";
+const SITE_TEXT =
+  "Ezhilarasan M (Ezhil) is a full-stack developer from Sivakasi, Tamil Nadu. See his live projects in React, Next.js, Firebase and PostgreSQL, his resume and contact details.";
+
+/** One record of who the site is about. Every page points to it by `@id`. */
 const GLOBAL_JSON_LD: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@graph": [
@@ -18,20 +22,12 @@ const GLOBAL_JSON_LD: Record<string, unknown> = {
       "@type": "Person",
       "@id": "https://ezhil.tech/#person",
       name: "Ezhilarasan M",
-      alternateName: ["Ezhil", "Ezhilarasan", "Ezhilarasan M", "ezhil.tech", "rcbezhil18"],
-      givenName: "Ezhilarasan",
-      familyName: "M",
+      alternateName: ["Ezhil", "Ezhilarasan"],
       url: "https://ezhil.tech",
-      mainEntityOfPage: "https://ezhil.tech",
-      image: {
-        "@type": "ImageObject",
-        url: "https://ezhil.tech/logo-ezhil.png",
-        width: 512,
-        height: 512,
-      },
-      jobTitle: "Full-Stack Software Engineer & Applied AI Developer",
+      image: "https://ezhil.tech/images/ezhilarasan-portrait.jpg",
+      jobTitle: "Full-Stack Developer",
       description:
-        "Ezhilarasan M (Ezhil) is a Computer Science & Engineering undergraduate (2024–2028, CGPA 7.57) at Ramco Institute of Technology and Full-Stack, Cloud & Applied AI Developer from Sivakasi, Tamil Nadu, India.",
+        "Full-stack developer from Sivakasi, Tamil Nadu, India, and a third-year Computer Science and Engineering student at Ramco Institute of Technology.",
       email: "mailto:rcbezhil18@gmail.com",
       telephone: "+91-87542-63278",
       address: {
@@ -40,68 +36,43 @@ const GLOBAL_JSON_LD: Record<string, unknown> = {
         addressRegion: "Tamil Nadu",
         addressCountry: "IN",
       },
-      alumniOf: {
+      affiliation: {
         "@type": "CollegeOrUniversity",
         name: "Ramco Institute of Technology",
-        sameAs: "https://www.ritrjpm.ac.in",
+        url: "https://www.ritrjpm.ac.in",
+        address: { "@type": "PostalAddress", addressLocality: "Rajapalayam", addressRegion: "Tamil Nadu", addressCountry: "IN" },
       },
-      memberOf: {
-        "@type": "Organization",
-        name: "IEEE & IEEE Computer Society (Member #102259844)",
-      },
+      memberOf: [
+        { "@type": "Organization", name: "IEEE" },
+        { "@type": "Organization", name: "IEEE Computer Society" },
+      ],
+      knowsLanguage: ["ta", "en", "te"],
       knowsAbout: [
-        "Full-Stack Web Development",
-        "Next.js",
+        "Full-stack web development",
         "React",
+        "Next.js",
         "TypeScript",
         "Node.js",
-        "PostgreSQL",
         "Firebase",
-        "Cloud Firestore",
-        "Backend & System Design",
-        "Cloudflare Workers",
-        "Applied Artificial Intelligence",
-        "Gemini Multimodal AI",
-        "MediaPipe WASM",
+        "PostgreSQL",
         "Java",
         "Python",
         "SQL",
+        "Applied AI",
       ],
-      award: [
-        "1st Prize — RIT Project Expo 2026 (Medflix)",
-        "1st Prize — Cipher Carnival CTF",
-      ],
-      sameAs: [
-        "https://github.com/rcbezhil18",
-        "https://www.linkedin.com/in/ezhilarasan--m",
-        "https://www.credly.com/badges/8ae844ef-6232-4ff3-8216-12f6f0220727",
-      ],
+      award: ["First prize, RIT Project Expo 2026 (Medflix)", "First place, Cipher Carnival CTF 2026"],
+      sameAs: ["https://www.linkedin.com/in/ezhilarasan--m", "https://github.com/rcbezhil18"],
     },
     {
       "@type": "WebSite",
       "@id": "https://ezhil.tech/#website",
-      url: "https://ezhil.tech",
-      name: "Ezhilarasan M (Ezhil) — ezhil.tech",
-      description:
-        "Official developer portfolio, production case studies, technical articles, verified credentials, and resume of Ezhilarasan M (Ezhil).",
+      url: "https://ezhil.tech/",
+      name: "Ezhilarasan M",
+      alternateName: ["Ezhil", "ezhil.tech"],
+      description: SITE_TEXT,
+      author: { "@id": "https://ezhil.tech/#person" },
       publisher: { "@id": "https://ezhil.tech/#person" },
-      inLanguage: "en-US",
-      potentialAction: {
-        "@type": "SearchAction",
-        target: "https://ezhil.tech/projects?q={search_term_string}",
-        "query-input": "required name=search_term_string",
-      },
-    },
-    {
-      "@type": "ProfilePage",
-      "@id": "https://ezhil.tech/#profilepage",
-      url: "https://ezhil.tech",
-      name: "Ezhilarasan M (Ezhil) | Full-Stack, Cloud & Applied AI Engineer",
-      isPartOf: { "@id": "https://ezhil.tech/#website" },
-      about: { "@id": "https://ezhil.tech/#person" },
-      mainEntity: { "@id": "https://ezhil.tech/#person" },
-      dateCreated: "2025-01-15T09:00:00+05:30",
-      dateModified: "2026-12-15T19:45:00+05:30",
+      inLanguage: "en",
     },
   ],
 };
@@ -109,29 +80,11 @@ const GLOBAL_JSON_LD: Record<string, unknown> = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://ezhil.tech"),
   title: {
-    default: "Ezhilarasan M (Ezhil) | Full-Stack, Cloud & Applied AI Engineer — ezhil.tech",
-    template: "%s | Ezhilarasan M (Ezhil) — ezhil.tech",
+    default: SITE_TITLE,
+    template: "%s | Ezhilarasan M (Ezhil)",
   },
-  description:
-    "Official portfolio of Ezhilarasan M (Ezhil) on ezhil.tech — Full-Stack Developer, B.E. CSE '28 student at RIT, AJ Solutions intern, Next.js, Firebase, PostgreSQL & Applied AI systems.",
-  keywords: [
-    "Ezhil",
-    "Ezhilarasan",
-    "Ezhilarasan M",
-    "ezhil.tech",
-    "rcbezhil18",
-    "Full Stack Developer",
-    "Software Engineer",
-    "Backend & System Design",
-    "Next.js Developer",
-    "React Developer India",
-    "Firebase Developer",
-    "PostgreSQL Developer",
-    "Applied AI Engineer",
-    "Ramco Institute of Technology",
-    "Sivakasi Software Engineer",
-    "Tamil Nadu Software Engineer",
-  ],
+  description: SITE_TEXT,
+  keywords: ["Ezhilarasan M", "Ezhil", "Ezhilarasan", "Full Stack Developer", "Full Stack Developer Tamil Nadu", "Full Stack Developer Sivakasi"],
   authors: [{ name: "Ezhilarasan M (Ezhil)", url: "https://ezhil.tech" }],
   creator: "Ezhilarasan M",
   publisher: "Ezhilarasan M",
@@ -153,28 +106,19 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "Ezhilarasan M (Ezhil) | Full-Stack, Cloud & Applied AI Engineer",
-    description:
-      "Explore ezhil.tech — official portfolio of Ezhilarasan M (Ezhil): production Next.js & Shopify platforms, PostgreSQL & Cloud Firestore systems, and edge AI.",
+    title: SITE_TITLE,
+    description: SITE_TEXT,
     url: "https://ezhil.tech",
-    siteName: "ezhil.tech",
-    locale: "en_US",
+    siteName: "Ezhilarasan M (Ezhil)",
+    locale: "en_IN",
     type: "website",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Ezhilarasan M (Ezhil) — Full-Stack, Cloud & Applied AI Engineer",
-      },
-    ],
+    images: [{ url: "/og-cover.jpg", width: 1200, height: 630, alt: "Ezhilarasan M (Ezhil), full-stack developer" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ezhilarasan M (Ezhil) | ezhil.tech",
-    description:
-      "Computer Science Engineering student & Full-Stack / Applied AI Developer from Tamil Nadu, India.",
-    images: ["/og-image.png"],
+    title: SITE_TITLE,
+    description: SITE_TEXT,
+    images: ["/og-cover.jpg"],
   },
   robots: {
     index: true,
@@ -193,7 +137,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#02040a",
+  themeColor: "#08060d",
 };
 
 export default function RootLayout({
@@ -202,9 +146,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full scroll-smooth dark" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <JsonLd data={GLOBAL_JSON_LD} />
+        <link rel="preload" as="image" type="image/webp" href="/stage/pearl-l.webp" media="(min-width: 640px)" fetchPriority="high" />
+        <link rel="preload" as="image" type="image/webp" href="/stage/pearl-s.webp" media="(max-width: 639px)" fetchPriority="high" />
+        <noscript>
+          <style>{`[data-preloader]{display:none!important}`}</style>
+        </noscript>
       </head>
       <body className="min-h-screen flex flex-col antialiased">
         <Script src="/theme-init.js" strategy="beforeInteractive" />

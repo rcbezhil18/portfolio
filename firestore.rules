@@ -47,9 +47,9 @@ rules_version = '2';
 //   Fields:
 //     - id: string (required, 2..80, slug ^[a-z0-9-]+$, == skillId)
 //     - name: string (required, 1..100)
-//     - level: int (required, 1..100)
-//     - status: string (required, 1..60)
-//     - years: string (required, 1..40)
+//     - level: int (optional, 1..100)
+//     - status: string (optional, 1..60)
+//     - years: string (optional, 1..40)
 //     - category: string (required, 2..80)
 //     - sortOrder: int (optional, 0..9999)
 //     - createdAt: string (optional, ISO 8601 <= 64)
@@ -78,7 +78,7 @@ rules_version = '2';
 //     - title: string (required, 2..180)
 //     - issuer: string (required, 2..120)
 //     - date: string (required, 2..60)
-//     - credentialId: string (required, 1..120)
+//     - credentialId: string (optional, 0..120)
 //     - downloadUrl: string (required, '' or /path or http(s) URL <= 500)
 //     - previewUrl: string (required, '' or /path or http(s) URL <= 500)
 //     - verifyUrl: string (optional, '' or /path or http(s) URL <= 500)
@@ -96,19 +96,6 @@ rules_version = '2';
 //     - imageUrl: string (required, '' or /path or http(s) URL <= 500)
 //     - sortOrder: int (optional, 0..9999)
 //     - createdAt: string (optional, ISO 8601 <= 64)
-//     - updatedAt: string (optional, ISO 8601 <= 64)
-//
-// Collection: blogs/{slug}
-//   Public read; Admin create/update/delete only.
-//   Fields:
-//     - slug: string (required, 2..120, slug ^[a-z0-9-]+$, == doc slug)
-//     - title: string (required, 2..200)
-//     - excerpt: string (required, 10..800)
-//     - content: string (required, 20..20000)
-//     - category: string (required, 2..80)
-//     - date: string (required, 2..60)
-//     - readTime: string (required, 2..40)
-//     - tags: list<string> (required, 1..12 items, each string 1..40)
 //     - updatedAt: string (optional, ISO 8601 <= 64)
 //
 // Collection: enquiries/{enquiryId} (Strictly Private PII Intake)
@@ -406,13 +393,13 @@ service cloud.firestore {
           'sortOrder', 'createdAt', 'updatedAt'
         ])
         && hasRequiredFields([
-          'id', 'name', 'level', 'status', 'years', 'category'
+          'id', 'name', 'category'
         ])
         && d.id is string && d.id == skillId
         && validString(d.name, 1, 100)
-        && validIntRange(d.level, 1, 100)
-        && validString(d.status, 1, 60)
-        && validString(d.years, 1, 40)
+        && validOptionalIntRange('level', 1, 100)
+        && validOptionalString('status', 1, 60)
+        && validOptionalString('years', 1, 40)
         && validString(d.category, 2, 80)
         && validOptionalIntRange('sortOrder', 0, 9999)
         && validOptionalDateString('createdAt')
@@ -454,14 +441,14 @@ service cloud.firestore {
           'sortOrder', 'createdAt', 'updatedAt'
         ])
         && hasRequiredFields([
-          'id', 'title', 'issuer', 'date', 'credentialId',
+          'id', 'title', 'issuer', 'date',
           'downloadUrl', 'previewUrl'
         ])
         && d.id is string && d.id == certId
         && validString(d.title, 2, 180)
         && validString(d.issuer, 2, 120)
         && validString(d.date, 2, 60)
-        && validString(d.credentialId, 1, 120)
+        && validOptionalString('credentialId', 0, 120)
         && isValidUrlOrPath(d.downloadUrl)
         && isValidUrlOrPath(d.previewUrl)
         && validOptionalUrlOrPath('verifyUrl')
@@ -488,28 +475,6 @@ service cloud.firestore {
         && isValidUrlOrPath(d.imageUrl)
         && validOptionalIntRange('sortOrder', 0, 9999)
         && validOptionalDateString('createdAt')
-        && validOptionalDateString('updatedAt');
-    }
-
-    function isValidBlog(slug) {
-      let d = request.resource.data;
-      return isValidSlug(slug, 2, 120)
-        && hasOnlyAllowedFields([
-          'slug', 'title', 'excerpt', 'content', 'category',
-          'date', 'readTime', 'tags', 'updatedAt'
-        ])
-        && hasRequiredFields([
-          'slug', 'title', 'excerpt', 'content', 'category',
-          'date', 'readTime', 'tags'
-        ])
-        && d.slug is string && d.slug == slug
-        && validString(d.title, 2, 200)
-        && validString(d.excerpt, 10, 800)
-        && validString(d.content, 20, 20000)
-        && validString(d.category, 2, 80)
-        && validString(d.date, 2, 60)
-        && validString(d.readTime, 2, 40)
-        && validExactStringList12(d.tags, 1, 12, 1, 40)
         && validOptionalDateString('updatedAt');
     }
 
@@ -584,12 +549,6 @@ service cloud.firestore {
     match /gallery/{itemId} {
       allow read: if true;
       allow create, update: if isAdmin() && isValidGalleryItem(itemId);
-      allow delete: if isAdmin();
-    }
-
-    match /blogs/{slug} {
-      allow read: if true;
-      allow create, update: if isAdmin() && isValidBlog(slug);
       allow delete: if isAdmin();
     }
 
