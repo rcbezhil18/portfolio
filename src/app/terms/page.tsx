@@ -36,7 +36,7 @@ export default function TermsPage() {
       <section className="space-y-2">
         <h2 className="display d4">2. Who owns what</h2>
         <p>
-          The text, design, drawings and photographs on ezhil.tech belong to <strong className="text-white">Ezhilarasan M</strong>. Client names, logos and websites shown here belong to their owners, and appear only as examples of work done.
+          The text, design, drawings and photographs on ezhil.tech belong to <strong className="text-white">Ezhilarasan M</strong>. The names, logos and websites of other businesses shown here belong to their owners, and appear only as examples of work done.
         </p>
       </section>
 

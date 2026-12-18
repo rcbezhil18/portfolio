@@ -21,11 +21,9 @@
   max-width: 460px;
   height: 66px;
   margin-inline: auto;
-  border-radius: 22px;
-  overflow: hidden;
-  background: linear-gradient(#24134a, #170b33);
-  box-shadow: inset 0 0 0 1px rgb(249 245 236 / 0.14), 0 16px 36px -10px rgb(6 2 18 / 0.75);
-  color: #cfc4e2;
+  padding-inline: 6px;
+  border-radius: 33px;
+  color: var(--g-ink);
   transition: transform 0.55s var(--ease-soft);
 }
 .dock ul { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 100%; }
@@ -36,61 +34,47 @@ html.motion[data-stage="closed"]:not([data-wave]) .dock-box:not([data-ride]) .do
   html:has(:is(textarea, input:not([type="checkbox"], [type="radio"])):focus) .dock { transform: translateY(150%); }
 }
 
-/* ---------- the lamp ---------- */
-.dock-lamp { position: absolute; left: 0; top: 0; width: 20%; height: 100%; transform: translateX(calc(var(--at) * 100%)); transition: transform 0.62s cubic-bezier(0.62, 0, 0.12, 1), opacity 0.3s; pointer-events: none; }
-.dock-lamp[data-off] { opacity: 0; }
-.dock-lamp::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 0; width: 26px; height: 5px; margin-left: -13px; border-radius: 0 0 7px 7px; background: #ecc95c; box-shadow: 0 0 12px 2px color-mix(in srgb, var(--light) 65%, transparent); }
-.dock-lamp b {
-  position: absolute;
-  inset: 0 -4px;
-  transform-origin: 50% 0;
-  background:
-    radial-gradient(ellipse 46% 15% at 50% 92%, color-mix(in srgb, var(--light) 62%, transparent), transparent),
-    linear-gradient(color-mix(in srgb, var(--light) 52%, transparent), color-mix(in srgb, var(--light) 14%, transparent) 88%);
-  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
-  animation: lampSwing 1.15s var(--ease-soft) both;
-}
-@keyframes lampSwing {
-  0% { transform: rotate(0); }
-  28% { transform: rotate(13deg); }
-  56% { transform: rotate(-7deg); }
-  78% { transform: rotate(3deg); }
+/* ---------- the capsule: white on dark glass, black on clear glass ---------- */
+.dock-here { position: absolute; left: 6px; top: 0; width: calc((100% - 12px) / 5); height: 100%; transform: translateX(calc(var(--at) * 100%)); transition: transform 0.6s cubic-bezier(0.6, 0, 0.1, 1), opacity 0.3s; pointer-events: none; }
+.dock-here[data-off] { opacity: 0; }
+.dock-here b { position: absolute; left: 50%; top: 8px; width: 54px; height: 33px; margin-left: -27px; border-radius: 17px; background: var(--g-pill); box-shadow: var(--g-pill-edge); animation: capsuleGo 0.72s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes capsuleGo {
+  0% { transform: none; }
+  38% { transform: scale(1.5, 0.66); }
+  74% { transform: scale(0.93, 1.06); }
 }
 
 /* ---------- the buttons ---------- */
-.dock-btn { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.75rem; font-weight: 600; line-height: 1.2; -webkit-tap-highlight-color: transparent; transition: color 0.3s; }
-.dock-btn svg { width: 27px; height: 27px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease-spring); }
+.dock-btn { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 12.5px; font-size: 0.75rem; font-weight: 500; line-height: 1; letter-spacing: 0.005em; -webkit-tap-highlight-color: transparent; }
+.dock-btn span { color: var(--g-soft); text-shadow: var(--g-glow); transition: color 0.3s; }
+.dock-btn svg { width: 24px; height: 24px; overflow: visible; fill: none; stroke: var(--g-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease-spring), stroke 0.3s; }
 .dock-btn:active svg { transform: scale(0.84); transition-duration: 0.1s; }
-.dock-btn[data-here] { color: #fff; }
-.dock-btn[data-here] svg { transform: translateY(-1px) scale(1.08); }
-.dock-btn:focus-visible { outline: 2px solid #ecc95c; outline-offset: -5px; border-radius: 18px; }
-.dock-btn :is(.door, .code, .cups, .flap, .note, .head, .dots, .dots rect) { transition: transform 0.55s var(--ease-spring), fill 0.3s, stroke 0.3s, opacity 0.3s; }
+.dock-btn[data-here] span { color: var(--g-ink); font-weight: 700; }
+/* The other colour on the capsule, from the moment the capsule is under it. */
+.dock-btn[data-here] svg { stroke: var(--g-pill-ink); stroke-width: 2; transition-delay: 0s, 0.2s; }
+.dock-btn:focus-visible { outline: 2px solid var(--g-ink); outline-offset: -4px; border-radius: 26px; }
+.dock-btn :is(.door, .code, .cups, .flap, .note, .head, .dots, .dots rect) { transition: transform 0.55s var(--ease-spring), fill 0.3s, opacity 0.3s; }
 
 .dock .door { transform-origin: 11.4px 20px; }
-[data-here] .door { transform: scaleX(0.5); fill: #ecc95c; stroke: #ecc95c; }
+[data-here] .door { transform: scaleX(0.5); fill: var(--g-pill-ink); }
 .dock .code { stroke-dasharray: 1; }
-[data-here] .code { stroke: #ecc95c; animation: dockType 0.5s ease-out 0.25s backwards; }
-[data-here] .code + .code { animation-delay: 0.6s; }
+[data-here] .code { animation: dockType 0.5s ease-out 0.35s backwards; }
+[data-here] .code + .code { animation-delay: 0.7s; }
 @keyframes dockType { from { stroke-dashoffset: 1; } }
 .dock .head { transform-origin: 14px 15px; }
 .dock .cups { stroke-width: 3.2; }
-[data-here] .cups { stroke: #ecc95c; }
-[data-here] .head { animation: dockNod 0.8s ease-in-out 0.25s; }
+[data-here] .head { animation: dockNod 0.8s ease-in-out 0.35s; }
 @keyframes dockNod { 25%, 70% { transform: translateY(1.6px) rotate(5deg); } 48% { transform: translateY(-0.4px) rotate(-2deg); } }
 .dock .flap { transform-origin: 14px 8.4px; }
 [data-here] .flap { transform: scaleY(-0.62); }
 .dock .note { transform: translateY(3px); opacity: 0; }
-[data-here] .note { transform: none; opacity: 1; stroke: #ecc95c; transition-delay: 0.22s; }
+[data-here] .note { transform: none; opacity: 1; transition-delay: 0.3s; }
 .dock .dots { transform-origin: 14px 14px; }
-.dock .dots .gold { stroke: #ecc95c; }
-.dock .dots rect { transform-box: fill-box; transform-origin: center; }
-[data-here] .dots .gold { fill: #ecc95c; }
-[data-open] .dots { transform: rotate(45deg) scale(0.86); }
-[data-open] .dots rect { fill: currentColor; }
-[data-open] .dots .gold { fill: #ecc95c; }
+[data-here] .dots rect { fill: var(--g-pill-ink); }
+[data-open] .dots { transform: rotate(45deg) scale(0.88); }
 
 /* ---------- more pages ---------- */
-.dock-shade { position: fixed; inset: 0; z-index: 0; background: rgb(6 3 12 / 0.6); }
+.dock-shade { position: fixed; inset: 0; z-index: 0; background: var(--g-veil); }
 .dock-sheet {
   position: fixed;
   z-index: 1;
@@ -100,10 +84,8 @@ html.motion[data-stage="closed"]:not([data-wave]) .dock-box:not([data-ride]) .do
   max-width: 460px;
   margin-inline: auto;
   padding: 10px;
-  border-radius: 24px;
-  background: linear-gradient(#24134a, #170b33);
-  box-shadow: inset 0 0 0 1px rgb(249 245 236 / 0.14), 0 24px 60px -12px rgb(6 2 18 / 0.85);
-  color: #f9f5ec;
+  border-radius: 28px;
+  color: var(--g-ink);
   transform-origin: 90% 100%;
   animation: sheetUp 0.5s var(--ease-soft);
 }
@@ -111,17 +93,20 @@ html.motion[data-stage="closed"]:not([data-wave]) .dock-box:not([data-ride]) .do
 .dock-sheet ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .dock-sheet li { animation: sheetItem 0.5s var(--ease-soft) calc(0.08s + var(--i) * 45ms) backwards; }
 @keyframes sheetItem { from { opacity: 0; transform: translateY(26px); } }
-.dock-sheet a { display: grid; justify-items: center; align-content: center; gap: 9px; height: 92px; border-radius: 16px; background: rgb(249 245 236 / 0.07); font-size: 0.875rem; font-weight: 600; transition: background-color 0.25s, scale 0.35s var(--ease-spring); }
-.dock-sheet a:active { scale: 0.95; background: rgb(249 245 236 / 0.16); }
-.dock-sheet a:focus-visible { outline: 2px solid #ecc95c; outline-offset: -2px; }
-.dock-sheet svg { width: 25px; height: 25px; stroke-width: 1.7; color: #ecc95c; }
-.dock-sheet a[aria-current] { background: #ecc95c; color: #170b33; }
-.dock-sheet a[aria-current] svg { color: #170b33; }
+.dock-sheet a { display: grid; justify-items: center; align-content: center; gap: 9px; height: 92px; border-radius: 20px; background: var(--g-drop); box-shadow: var(--g-drop-edge); text-shadow: var(--g-glow); font-size: 0.875rem; font-weight: 600; transition: background-color 0.25s, scale 0.35s var(--ease-spring); }
+.dock-sheet a:active { scale: 0.95; background: var(--g-press); }
+.dock-sheet a:focus-visible { outline: 2px solid var(--g-ink); outline-offset: -2px; }
+.dock-sheet svg { width: 25px; height: 25px; stroke-width: 1.7; }
+.dock-sheet a[aria-current] { background: var(--g-pill); box-shadow: var(--g-pill-edge); color: var(--g-pill-ink); text-shadow: none; }
+/* The cookie card waits underneath while the pages are chosen. */
+html:has(.dock-sheet) .cookie-card { visibility: hidden; }
 
 /* A phone held sideways: pictures only, so that the page keeps its height. */
 @media (max-width: 1023px) and (max-height: 480px) {
   :root { --dock: calc(58px + env(safe-area-inset-bottom) * 0.6); }
-  .dock { height: 46px; bottom: calc(6px + env(safe-area-inset-bottom) * 0.6); border-radius: 18px; }
+  .dock { height: 46px; bottom: calc(6px + env(safe-area-inset-bottom) * 0.6); border-radius: 23px; }
+  .dock-btn { padding-top: 11px; }
+  .dock-here b { top: 6.5px; }
   .dock-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .dock-sheet ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .dock-sheet { max-width: 640px; }

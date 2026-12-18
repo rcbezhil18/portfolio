@@ -4,6 +4,7 @@
 @import "../styles/views.css" layer(components);
 @import "../styles/chat.css" layer(components);
 @import "../styles/dock.css" layer(components);
+@import "../styles/glass.css" layer(components);
 
 /* ------------------------------------------------------------------
    Colour tokens. Every Tailwind colour the older components use is

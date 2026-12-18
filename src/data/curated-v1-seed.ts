@@ -97,7 +97,7 @@ export const CURATED_PROJECTS: Project[] = [
   {
     id: "alamaari-interiors",
     title: "Alamaari Interiors : Interior design website",
-    category: "Client Websites",
+    category: "Real-Time Projects",
     tags: ["Next.js 16", "React 19", "TypeScript", "Firebase", "Tailwind CSS"],
     image: "/projects/alamaari-interiors.png",
     gallery: ["/projects/alamaari-interiors.png"],
@@ -192,7 +192,7 @@ export const CURATED_PROJECTS: Project[] = [
   {
     id: "annapoorna-mithai",
     title: "Annapoorna Mithai : Online sweet shop",
-    category: "Client Websites",
+    category: "Real-Time Projects",
     tags: ["React 19", "TanStack Start", "Shopify", "Firebase", "WhatsApp"],
     image: "/projects/annapoorna-mithai.png",
     gallery: ["/projects/annapoorna-mithai.png"],
@@ -286,7 +286,7 @@ export const CURATED_PROJECTS: Project[] = [
   {
     id: "crackers-falls",
     title: "Crackers Falls : Fireworks shop in Sivakasi",
-    category: "Client Websites",
+    category: "Real-Time Projects",
     tags: ["React", "Three.js", "jsPDF", "WhatsApp", "Tailwind CSS"],
     image: "/projects/crackers-falls.png",
     gallery: ["/projects/crackers-falls.png"],
@@ -531,7 +531,7 @@ export const CURATED_BIO: BioData = {
   objective:
     "Aspiring Software Engineer in full-stack development and applied AI, aiming to build reliable, user-centric software systems while growing into a versatile systems architect who drives scalable, impactful engineering solutions.",
   biography:
-    "I'm Ezhilarasan, and you can call me Ezhil. I'm a developer from Sivakasi, Tamil Nadu, in my third year of Computer Science at Ramco Institute of Technology.\n\nIn 2026 I built and launched five websites for clients: an interiors company, a sweet shop, two fireworks sellers and a document writing office. Before that I was an intern at AJ Solutions, where I built ExamSeat, software that arranges exam hall seating. Medflix, my online pharmacy project, won first prize at the RIT Project Expo.\n\nI work on both sides of a product: the screens people use, and the server and database behind them. I want to build software people can rely on, and to learn how larger systems are put together.",
+    "I'm Ezhilarasan, and you can call me Ezhil. I'm a developer from Sivakasi, Tamil Nadu, in my third year of Computer Science at Ramco Institute of Technology.\n\nIn 2026 I built and launched five real-time projects: websites for an interiors company, a sweet shop, two fireworks sellers and a document writing office. Before that I was an intern at AJ Solutions, where I built ExamSeat, software that arranges exam hall seating. Medflix, my online pharmacy project, won first prize at the RIT Project Expo.\n\nI work on both sides of a product: the screens people use, and the server and database behind them. I want to build software people can rely on, and to learn how larger systems are put together.",
   gpaValue: "On the resume",
 };
 

@@ -5,6 +5,7 @@ import sitemap from "@/app/sitemap";
 import { CURATED_BIO, CURATED_CERTIFICATES, CURATED_PROJECTS } from "@/data/curated-v1-seed";
 import { GENERAL_RESUME, GENERAL_RESUME_PDF_HREF } from "@/data/general-resume";
 import { matchResumeToJd } from "@/lib/ai-client";
+import { buildPortfolioSystemContext, buildProjectFocusContext } from "@/lib/ai-context";
 import { getChatbotResponse } from "@/lib/chatbot";
 
 const files = (dir: string): string[] =>
@@ -78,7 +79,15 @@ describe("what the site says", () => {
     expect(pages.match(/full[- ]stack/gi)?.length).toBe(2);
   });
 
+  it("speaks of real-time projects, not of clients", () => {
+    const own = words.filter(([f]) => /components.(views|layout|chat)|src.data|public.llms|lib.(seo|chatbot|ai-client)|src.app/.test(f) && !/general-resume|admin/.test(f));
+    const said = (text: string) => text.split("\n").filter((line) => !/^\s*(import\b|"use client"|\/\/)/.test(line)).join("\n");
+    for (const [file, text] of own) expect(/\bclients?\b/i.test(said(text)), file).toBe(false);
+  });
+
   it("never names the AI service in the chat", () => {
+    expect(buildPortfolioSystemContext()).not.toMatch(/gemini/i);
+    for (const p of CURATED_PROJECTS) expect(buildProjectFocusContext(p), p.id).not.toMatch(/gemini/i);
     for (const q of ["Tell me about Medflix", "Tell me about FACES", "What can he do?", "who are you", "what is his cgpa"]) {
       const a = getChatbotResponse(q);
       expect(`${a.message} ${a.short ?? ""}`, q).not.toMatch(/gemini|google ai/i);

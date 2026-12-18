@@ -10,7 +10,7 @@ import { lockScroll } from "@/lib/motion/scroll";
 
 const MAIN = [
   { label: "Home", href: "/" },
-  { label: "Work", href: "/projects" },
+  { label: "Projects", href: "/projects" },
   { label: "Skills", href: "/skills" },
   { label: "About", href: "/about" },
   { label: "Resume", href: "/resume" },

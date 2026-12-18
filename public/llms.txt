@@ -11,7 +11,7 @@
 
 ## In short
 
-- Five live client websites in 2026: Alamaari Interiors (alamaari.com), Annapoorna Mithai (annapoornamithai.in), Crackers Falls (crackersfalls.in), RBK Agencies (rbksivakasi.in) and Amirtham (amirthamdoc.in).
+- Five real-time projects for businesses in 2026, all live: Alamaari Interiors (alamaari.com), Annapoorna Mithai (annapoornamithai.in), Crackers Falls (crackersfalls.in), RBK Agencies (rbksivakasi.in) and Amirtham (amirthamdoc.in).
 - Intern at AJ Solutions, Sivakasi, June 2026. Built ExamSeat.
 - First prize at the RIT Project Expo 2026 with Medflix. First place in the Cipher Carnival CTF 2026.
 

@@ -3,16 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Moon, Search, Sun } from "lucide-react";
 import SiteMenu from "./SiteMenu";
 import { Roll } from "@/components/motion/Btn";
 import { canAnimate, prefersStill } from "@/lib/motion/env";
-import { nameOf } from "@/lib/motion/route-names";
-import { isDarkTheme, toggleTheme } from "@/lib/theme";
+import { isDarkTheme, keepTheme, toggleTheme } from "@/lib/theme";
 
 const LINKS = [
-  { label: "Work", href: "/projects" },
+  { label: "Projects", href: "/projects" },
   { label: "Skills", href: "/skills" },
   { label: "About", href: "/about" },
   { label: "Resume", href: "/resume" },
@@ -80,11 +78,9 @@ export default function SiteHeader({
   const menuButton = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState(false);
   const [dark, setDark] = useState(true);
-  const still = useReducedMotion();
   /** Where a page change is heading; the bar shows it before the page has changed. */
   const [next, setNext] = useState<string | null>(null);
   const here = next ?? pathname;
-  const word = here === "/" ? "ezhil.tech" : nameOf(here);
 
   useEffect(() => {
     const leave = (e: Event) => setNext((e as CustomEvent<string>).detail);
@@ -99,6 +95,7 @@ export default function SiteHeader({
 
   useEffect(() => {
     const sync = () => setDark(isDarkTheme());
+    keepTheme();
     sync();
     window.addEventListener("ezhil:theme-change", sync);
     return () => window.removeEventListener("ezhil:theme-change", sync);
@@ -141,21 +138,11 @@ export default function SiteHeader({
       <header ref={ref} className={`site-head ${/^\/projects\/./.test(pathname) ? "on-field" : ""}`}>
         <div className="wrap flex h-full items-center justify-between gap-5">
           <Link href="/" aria-label="Ezhilarasan M, home" className="brand-link">
-            <img src="/avatar-ring-132.webp" alt="" width={38} height={38} />
-            <span className="hidden lg:inline">ezhil.tech</span>
-            {/* Without room for the links, the bar says which page this is. */}
-            <span className="brand-now lg:hidden">
-              <AnimatePresence initial={false}>
-                <motion.span
-                  key={word}
-                  initial={{ y: "115%" }}
-                  animate={{ y: "0%" }}
-                  exit={{ y: "-115%" }}
-                  transition={{ duration: still ? 0 : 0.55, ease: [0.6, 0, 0.1, 1] }}
-                >
-                  {word}
-                </motion.span>
-              </AnimatePresence>
+            <span className="brand-face">
+              <img src="/avatar.webp" alt="" width={44} height={44} />
+            </span>
+            <span className="brand-site">
+              ezhil<i>.tech</i>
             </span>
           </Link>
 

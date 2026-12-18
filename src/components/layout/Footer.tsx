@@ -11,7 +11,7 @@ import { scrollToTop } from "@/lib/motion/scroll";
 
 const GROUPS = [
   {
-    title: "Work",
+    title: "Explore",
     links: [
       { label: "Projects", href: "/projects" },
       { label: "Skills", href: "/skills" },
@@ -20,7 +20,7 @@ const GROUPS = [
     ],
   },
   {
-    title: "Me",
+    title: "Profile",
     links: [
       { label: "About", href: "/about" },
       { label: "Resume", href: "/resume" },
@@ -53,7 +53,9 @@ export default function Footer() {
       <div className="wrap foot-in">
         <div className="foot-lead">
           <Link href="/" className="foot-brand">
-            <img src="/avatar-ring-132.webp" alt="Ezhilarasan M (Ezhil)" width={44} height={44} loading="lazy" />
+            <span className="brand-face">
+              <img src="/avatar.webp" alt="Ezhilarasan M (Ezhil)" width={44} height={44} loading="lazy" />
+            </span>
             <span className="display d4">Ezhilarasan M</span>
           </Link>
           <p>Developer from Sivakasi, Tamil Nadu. Open to roles, internships and freelance work.</p>

@@ -2,13 +2,27 @@ import { prefersStill } from "@/lib/motion/env";
 
 export const isDarkTheme = () => !document.documentElement.classList.contains("light-theme");
 
-function swap() {
+function wear(light: boolean) {
   const root = document.documentElement;
-  const light = root.classList.toggle("light-theme");
+  root.classList.toggle("light-theme", light);
   root.classList.toggle("dark", !light);
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", light ? "#f6f1e7" : "#08060d");
+}
+
+/** The saved theme once more, after React has settled: it also colours the phone's own bars, and the not-found page needs it. */
+export function keepTheme() {
+  try {
+    wear(localStorage.getItem("ezhil-theme") === "light");
+  } catch {
+    // Storage unavailable
+  }
+}
+
+function swap() {
+  const light = isDarkTheme();
+  wear(light);
   try {
     localStorage.setItem("ezhil-theme", light ? "light" : "dark");
   } catch {

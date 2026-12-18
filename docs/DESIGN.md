@@ -6,7 +6,7 @@ The curtain opens the show and is used nowhere else. After that every part has i
 | --- | --- | --- |
 | Opening | Pearl curtain | `components/ui/Preloader.tsx` |
 | Page change | Two curved sheets rise with the page name | `components/motion/RouteStage.tsx`, `.wave` in `cloth.css`, names in `lib/motion/route-names.ts` |
-| Navigation bar | Rides above the wave: the brass line stretches to the new link, labels roll, and on phones the page name rolls in | `NavMark` in `components/layout/SiteHeader.tsx`, `lib/motion/bar.ts` |
+| Navigation bar | Rides above the wave: the brass line stretches to the new link, and labels roll. On phones it is a capsule of crystal with the photo and ezhil.tech | `NavMark` in `components/layout/SiteHeader.tsx`, `lib/motion/bar.ts` |
 | Home projects | A stack of cards; each screen swings in from its own side (`WAYS`) | `components/views/ProjectScene.tsx` |
 | Home statement | Lights up word by word | `components/motion/Fill.tsx` |
 | Work pictures | Open from a small window | `Shot look="window"` |
@@ -14,7 +14,7 @@ The curtain opens the show and is used nowhere else. After that every part has i
 | Skills | A board of wires between skills and the work that proves them | `components/views/SkillMap.tsx`, links in `data/skill-proof.ts` |
 | Education | A road drawn by the scroll, as far as today | `components/views/EducationClient.tsx`, stops in `data/milestones.ts` |
 | Menu | Five columns in the stage light colour | `components/layout/SiteMenu.tsx` |
-| Bottom menu | A lamp whose beam swings to the chosen page; each icon has one moving part; More opens a sheet | `components/layout/MobileDock.tsx`, `styles/dock.css` |
+| Bottom menu | Crystal, like the top bar: smoky with white pictures on dark pages, clear with black ones on light pages. A capsule in the other colour glides to the chosen page; each picture has one moving part; More opens a sheet | `components/layout/MobileDock.tsx`, `styles/dock.css` |
 | Footer | A curve that flattens | `components/layout/Footer.tsx` |
 | Theme | A coder types the change | `lib/motion/coder-scene.ts` |
 | Chat | The same coder looks out of the button, then hosts the window: what you type appears on his screen, and answers come with cards | `components/chat/`, `lib/motion/chat-stage.ts`, `styles/chat.css` |
@@ -32,6 +32,7 @@ The curtain opens the show and is used nowhere else. After that every part has i
 | Stage light colours | `src/styles/cloth.css` (`data-light`), order in `src/lib/motion/light.ts` |
 | Theme change: typed lines, sky, timing | `src/lib/motion/coder-scene.ts` (`SCRIPT`, `DEPLOY`, `SWAP`, `LEAVE`, `END`); the coder is in `coder-figure.ts` (`TONE`) |
 | Bottom menu, and `--dock`, the height it takes | `src/styles/dock.css` |
+| The crystal of both bars on phones: tint, rim, capsule, for dark and light | `src/styles/glass.css` |
 | Project colours, short names, design notes | `src/data/project-visuals.ts` |
 | Which work proves which skill | `src/data/skill-proof.ts` |
 
@@ -50,13 +51,13 @@ The curtain opens the show and is used nowhere else. After that every part has i
 3. Headings are Noto Serif at width 87.5%. Do not go back to a font with hairlines: they vanish while letters move.
 4. Anything fixed to the bottom of the screen stands on `var(--dock)`.
 5. Nothing under 12 px. Project fields must keep ivory text at 7:1 or better; a test checks this.
-6. Blur belongs to the header only.
+6. Blur belongs to the two bars and the sheet of pages, never to content. It stays at 10px, in literal values and with the `-webkit-` line, or iPhones lose it. Words on the glass keep a contrast of 4.5.
 7. Never clip the observed element away completely: a browser reports it as not on screen and it would never appear. Clip a box inside it, as `stairs` does.
 
 ## Words
 
 - Every fact must be on the resume, on a certificate, or visible on the live site. `tests/honest.test.ts` checks some of this.
-- Ezhil is a developer who also designs his screens. Say "full-stack" on the first screen only. Marks and the LeetCode count belong to the resume.
+- Ezhil is a developer who also designs his screens. Say "full-stack" on the first screen only. Websites for businesses are "real-time projects", never "client" work. Marks and the LeetCode count belong to the resume.
 - Use short, plain sentences. Say what it does for the person using it, then how it works.
 - When the resume changes, replace `public/Ezhilarasan_M_Resume_General.pdf`, then update `src/data/general-resume.ts`.
 - When words or pictures change, update `UPDATED` in `src/app/sitemap.ts`.

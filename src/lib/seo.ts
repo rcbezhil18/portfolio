@@ -109,7 +109,7 @@ export const SITE_FAQS: FaqItem[] = [
   {
     question: "What has Ezhil built?",
     answer:
-      "Five live websites for clients: Alamaari Interiors, Annapoorna Mithai, Crackers Falls, RBK Agencies and Amirtham. He also built ExamSeat during his internship at AJ Solutions, the course feedback system FACES, the sign language app Signify, and Medflix, which won first prize at the RIT Project Expo 2026.",
+      "Five real-time projects for businesses, all live: Alamaari Interiors, Annapoorna Mithai, Crackers Falls, RBK Agencies and Amirtham. He also built ExamSeat during his internship at AJ Solutions, the course feedback system FACES, the sign language app Signify, and Medflix, which won first prize at the RIT Project Expo 2026.",
   },
   {
     question: "What does he work with?",

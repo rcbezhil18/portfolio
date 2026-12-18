@@ -69,7 +69,7 @@ const intents: IntentPattern[] = [
   {
     keywords: ["who is ezhil", "who is ezhilarasan", "who is he", "about ezhil", "about ezhilarasan", "about him", "tell me about ezhil"],
     response:
-      "**Ezhilarasan**, or Ezhil, is a developer from Sivakasi, Tamil Nadu, in his third year of Computer Science at Ramco Institute of Technology. He has built five live websites for clients, and his project Medflix won first prize at the RIT Project Expo 2026.",
+      "**Ezhilarasan**, or Ezhil, is a developer from Sivakasi, Tamil Nadu, in his third year of Computer Science at Ramco Institute of Technology. He has built five real-time projects for businesses, all live, and his project Medflix won first prize at the RIT Project Expo 2026.",
     card: { kind: "about" },
     prompts: ["Show me his projects", "What can he do?", "Is he free to hire?"],
     routeLink: { label: "About Ezhilarasan", href: "/about" },

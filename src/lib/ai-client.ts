@@ -235,7 +235,7 @@ function buildLocalJdMatch(jd: string): JdMatchResult {
     matchedSkills,
     matchedProjects,
     matchedCerts,
-    closingPitch: "Third-year Computer Science student with five live client websites, an internship at AJ Solutions and first prize at the RIT Project Expo 2026.",
+    closingPitch: "Third-year Computer Science student with five live websites for businesses, an internship at AJ Solutions and first prize at the RIT Project Expo 2026.",
   };
 }
 

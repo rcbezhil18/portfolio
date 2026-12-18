@@ -15,7 +15,7 @@ import { scrub } from "@/lib/motion/scrub";
 const LEADS = ["medflix", "alamaari-interiors", "signify"];
 
 const FACTS = [
-  { value: 5, what: "client websites", detail: "Shops and local businesses, all live today.", href: "/projects" },
+  { value: 5, what: "real-time projects", detail: "Built for real businesses, all live today.", href: "/projects" },
   { value: 2, what: "first prizes", detail: "RIT Project Expo and Cipher Carnival CTF, both in 2026.", href: "/education" },
   { value: CURATED_CERTIFICATES.length, what: "certificates", detail: "NPTEL, HackerRank, Cisco, Google and others.", href: "/certifications" },
 ];
@@ -85,7 +85,7 @@ function Hero() {
             Full-stack developer from Sivakasi, Tamil Nadu, and a third-year Computer Science student.
           </p>
           <div className="hero-do">
-            <Btn href="/projects" tone="brass" label="See my work" icon={<ArrowRight className="go" aria-hidden="true" />} />
+            <Btn href="/projects" tone="brass" label="See my projects" icon={<ArrowRight className="go" aria-hidden="true" />} />
             <Btn href="/resume" label="Resume" />
           </div>
         </div>

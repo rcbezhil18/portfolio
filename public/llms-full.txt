@@ -15,7 +15,7 @@
 
 ## Work
 
-1. Freelance web developer, September to December 2026. Five live client websites: alamaari.com, annapoornamithai.in, crackersfalls.in, rbksivakasi.in and amirthamdoc.in.
+1. Freelance web developer, September to December 2026. Five real-time projects for businesses, all live: alamaari.com, annapoornamithai.in, crackersfalls.in, rbksivakasi.in and amirthamdoc.in.
 2. Intern, AJ Solutions, Sivakasi, June 2026. Built ExamSeat, https://exam-seating-allocation-system.vercel.app
 
 ## Projects

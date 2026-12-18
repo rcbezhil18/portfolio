@@ -47,13 +47,13 @@ const DOTS = (
     <rect x="6" y="6" width="6" height="6" rx="1.8" />
     <rect x="16" y="6" width="6" height="6" rx="1.8" />
     <rect x="6" y="16" width="6" height="6" rx="1.8" />
-    <rect className="gold" x="16" y="16" width="6" height="6" rx="1.8" />
+    <rect x="16" y="16" width="6" height="6" rx="1.8" />
   </g>
 );
 
 const TABS = [
   { label: "Home", href: "/", art: HOUSE },
-  { label: "Work", href: "/projects", art: SCREEN },
+  { label: "Projects", href: "/projects", art: SCREEN },
   { label: "About", href: "/about", art: PERSON },
   { label: "Contact", href: "/contact", art: LETTER },
 ];
@@ -73,9 +73,9 @@ const Art = ({ children }: { children: ReactNode }) => (
 );
 
 /**
- * The bottom menu on phones and tablets. A small lamp hangs on the bar; its beam swings to the page
- * that was chosen. Links go through the same page change as everywhere else (RouteStage), and the bar
- * stays in front of it.
+ * The bottom menu on phones and tablets: a black bar with white pictures. A white capsule glides to the
+ * page that was chosen, stretching on the way. Links go through the same page change as everywhere else
+ * (RouteStage), and the bar stays in front of it.
  */
 export default function MobileDock() {
   const pathname = usePathname() || "/";
@@ -165,7 +165,7 @@ export default function MobileDock() {
       </AnimatePresence>
 
       <nav className="dock" aria-label="Main pages">
-        <i className="dock-lamp" style={{ "--at": Math.max(0, at) } as CSSProperties} data-off={at < 0 || undefined} aria-hidden="true">
+        <i className="dock-here" style={{ "--at": Math.max(0, at) } as CSSProperties} data-off={at < 0 || undefined} aria-hidden="true">
           <b key={at} />
         </i>
         <ul>

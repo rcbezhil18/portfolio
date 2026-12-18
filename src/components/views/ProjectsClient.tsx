@@ -15,7 +15,7 @@ import Tabs from "@/components/motion/Tabs";
 
 const SHORT: Record<string, string> = {
   "AI and Machine Learning": "AI",
-  "Client Websites": "Client websites",
+  "Real-Time Projects": "Real-time projects",
   "College Software": "For colleges",
 };
 
@@ -61,8 +61,8 @@ export default function ProjectsClient({
   return (
     <>
       <PageHead
-        title="My work"
-        lede="Client websites, college software and AI projects. All of them are live, so you can try them yourself."
+        title="Projects"
+        lede="Real-time projects, college software and AI. All of them are live, so you can try them yourself."
       />
 
       <div className="wrap filter-row">

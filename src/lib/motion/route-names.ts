@@ -1,7 +1,7 @@
 /** The word shown while one page gives way to the next. */
 const NAMES: Record<string, string> = {
   "/": "Home",
-  "/projects": "Work",
+  "/projects": "Projects",
   "/design": "Design",
   "/skills": "Skills",
   "/about": "About",

@@ -2,6 +2,23 @@
 
 All notable changes to this portfolio follow [Semantic Versioning](https://semver.org/).
 
+## [4.2.0] - 2026-12-18
+### Changed
+- On phones and tablets both bars, and the sheet under More, are crystal: the page shows through, blurred and richer in colour, with a bright rim. Smoky on dark pages, clear on light ones.
+- The top bar shows the photo and ezhil.tech only, on every screen.
+- The colours of the glass are in one file, `src/styles/glass.css`. Browsers that cannot blur, and people who ask for less transparency, get plain bars.
+### Fixed
+- The saved light theme also applies to a wrong address under /projects, and to the colour of the phone's own bars after a reload.
+
+## [4.1.0] - 2026-12-18
+### Changed
+- The bottom menu is deep black with white pictures. A white capsule glides to the chosen page and stretches on the way.
+- On phones the top bar is a matching black capsule with the photo, the name, and a second line that says ezhil.tech or the page. On a computer the name has ezhil.tech under it.
+- "Work" is now "Projects" everywhere. Websites built for businesses are called real-time projects.
+- The assistant speaks about what a project's tools do, without naming the AI service.
+### Fixed
+- The cookie card no longer covers the pages under More.
+
 ## [4.0.0] - 2026-12-18
 ### Added
 - A bottom menu on phones and tablets: Home, Work, About, Contact, and More for the other six pages. A lamp hangs on the bar and its beam swings to the page that was chosen. The three-line menu in the top bar stays.

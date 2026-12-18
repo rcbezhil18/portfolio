@@ -130,7 +130,7 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
   },
 };
 
-/** Client sites that have no case study. They appear on the Design page only. */
+/** Live sites that have no case study. They appear on the Design page only. */
 export const DESIGN_ONLY: { id: string; image: string; liveUrl: string }[] = [
   { id: "amirtham-doc", image: "/projects/amirtham-doc.webp", liveUrl: "https://amirthamdoc.in" },
   { id: "rbk-agencies", image: "/projects/rbk-agencies.webp", liveUrl: "https://rbksivakasi.in" },
@@ -138,7 +138,7 @@ export const DESIGN_ONLY: { id: string; image: string; liveUrl: string }[] = [
 
 /** What one project is, in a few words. */
 export const kindOf = (category: string) =>
-  ({ "Client Websites": "Client website", "AI and Machine Learning": "AI project", "College Software": "College software" })[category] ?? category;
+  ({ "Real-Time Projects": "Real-time project", "AI and Machine Learning": "AI project", "College Software": "College software" })[category] ?? category;
 
 /** A "Code" button needs a repository; most projects only have the profile address. */
 export const hasRepo = (url?: string) => /^https:\/\/github\.com\/[^/]+\/[^/]+/.test(url ?? "");

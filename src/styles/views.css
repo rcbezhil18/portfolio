@@ -32,11 +32,15 @@ html[data-wave] .site-head:is(*, .away)::before { opacity: 0; transition: none; 
 html[data-wave] .site-head { transition-duration: 0.45s, 0.1s; }
 html[data-wave="bright"] .site-head:is(*, .away) { --color-ink: #1b1238; --color-stage: #f6f2ff; --color-line: #1b123850; }
 html[data-wave="ink"] .site-head:is(*, .away) { --color-ink: #f9f5ec; --color-stage: #1a0e36; --color-line: #f9f5ec40; }
-.brand-now { display: grid; overflow: hidden; line-height: 1.5; }
-.brand-now > span { grid-area: 1 / 1; white-space: nowrap; }
-.brand-link { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; font-size: 1.05rem; }
-.brand-link img { width: 38px; height: 38px; border-radius: 50%; transition: rotate 0.8s var(--ease-soft); }
-.brand-link:hover img { rotate: 360deg; }
+.brand-link { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-site { font-weight: 700; font-size: 1.12rem; letter-spacing: -0.012em; line-height: 1.2; }
+.brand-site i { font-style: normal; font-weight: 500; opacity: 0.84; }
+/* The photo in a thin ring of white and gold. */
+.brand-face { position: relative; flex: none; display: block; width: 44px; height: 44px; padding: 3.5px; }
+.brand-face::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 200deg, #fff, #e2bd57 26%, #77602a 48%, #f5e6b8 70%, #fff); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); transition: rotate 0.9s var(--ease-soft); }
+.light-theme .brand-face::before { background: conic-gradient(from 200deg, #1d1229, #c9a227 30%, #7a5d12 52%, #c9a227 74%, #1d1229); }
+.brand-face img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.brand-link:hover .brand-face::before { rotate: 360deg; }
 .nav-link { position: relative; display: inline-flex; align-items: center; height: 44px; font-weight: 600; font-size: 0.97rem; }
 .nav-mark { position: absolute; left: 0; bottom: 5px; width: 1px; height: 2px; transform-origin: 0 50%; transform: scaleX(0); background: var(--color-brass); pointer-events: none; }
 .burger { gap: 0; }
@@ -45,6 +49,19 @@ html[data-wave="ink"] .site-head:is(*, .away) { --color-ink: #f9f5ec; --color-st
 .burger span:last-child { transform: translateY(3.5px); }
 .burger:hover span:first-child { transform: translateY(-3.5px) scaleX(0.6); }
 .burger:hover span:last-child { transform: translateY(3.5px) scaleX(1.1); }
+
+/* On phones and tablets the bar is a capsule of crystal that floats over the page, like the menu at the bottom
+   (glass.css). :is() only lends enough weight to win over the states above: it is the same on every page. */
+@media (max-width: 1023px) {
+  :root { --head: calc(78px + env(safe-area-inset-top)); }
+  .site-head:is(*, .on-field:not(.solid)), html[data-wave] .site-head:is(*, .away) { --color-ink: var(--g-ink); --color-line: transparent; color: var(--g-ink); }
+  .site-head { inset: calc(8px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) auto max(10px, env(safe-area-inset-left)); height: 60px; border-radius: 30px; }
+  .site-head.away:not(:focus-within) { transform: translateY(calc(-100% - 24px - env(safe-area-inset-top))); }
+  .site-head > .wrap { padding-inline: 8px 9px; gap: 10px; }
+  .site-head .brand-site { text-shadow: var(--g-glow); }
+  .site-head .icon-btn { width: 41px; height: 41px; background: var(--g-drop); border-color: transparent; box-shadow: var(--g-drop-edge); color: var(--g-ink); }
+  .site-head .icon-btn:active { background: var(--g-press); }
+}
 
 .site-menu {
   position: fixed;
@@ -159,10 +176,13 @@ html.motion:not([data-stage="closed"]) .hero-do { transition-delay: 0.66s; }
   /* While the cookie card is open it stands between the buttons and the bottom menu. */
   html:has([data-cookie-banner="true"]) .hero-foot { padding-bottom: calc(var(--dock) + 108px); }
 }
+@media (max-width: 389px) { .hero-do { grid-template-columns: 1.7fr 1fr; } .hero-do .btn { padding-inline: 0.5em; gap: 0.5em; } }
 @media (max-width: 350px) {
-  .brand-link { gap: 8px; font-size: 0.95rem; }
-  .hero-do { gap: 8px; }
-  .hero-do .btn { padding-inline: 0.5em; font-size: 0.95rem; }
+  .brand-link { gap: 8px; }
+  .site-head > .wrap { gap: 6px; padding-inline: 8px; }
+  .site-head .icon-btn { width: 38px; height: 38px; }
+  .hero-do { gap: 8px; grid-template-columns: 1.75fr 1fr; }
+  .hero-do .btn { padding-inline: 0.4em; gap: 0.45em; font-size: 0.94rem; }
 }
 /* A phone held sideways. */
 @media (max-width: 1023px) and (max-height: 480px) {
@@ -258,7 +278,6 @@ html.motion:not([data-stage="closed"]) .hero-do { transition-delay: 0.66s; }
 .foot-lead { display: grid; gap: 14px; justify-items: start; align-content: start; }
 .foot-lead p { color: var(--color-mute); max-width: 22rem; }
 .foot-brand { display: inline-flex; align-items: center; gap: 12px; }
-.foot-brand img { border-radius: 50%; }
 .foot-in h2 { font-weight: 600; margin-bottom: 8px; }
 .foot-in ul { display: grid; gap: 0; justify-items: start; color: var(--color-mute); }
 .foot-in ul .tl { min-height: 36px; min-width: 40px; }
@@ -402,6 +421,9 @@ html.motion .map-board[data-seen] .wire { stroke-dashoffset: 0; transition: stro
   .map-side { display: contents; }
   /* The answer stays in view under the bar while the board scrolls below it. */
   .map-read { position: sticky; z-index: 3; top: var(--head); min-height: 11.6rem; margin-inline: calc(var(--gutter) * -1); padding: 16px var(--gutter); background: var(--color-stage); border-bottom: 1px solid var(--color-line); transition: top 0.45s var(--ease-soft); }
+  /* Nothing shows between the top bar and the answer while the board runs under both. */
+  .map-side > .rise { position: relative; z-index: 4; }
+  .map-read { box-shadow: 0 calc(var(--head) * -0.5) 0 var(--color-stage); }
   html[data-reading] .map-read { top: 0; }
   .map-card { gap: 6px; }
   .map-board { padding-top: 18px; }
@@ -580,3 +602,5 @@ html[data-stage="closed"] .cookie-card { visibility: hidden; }
   -webkit-mask-image: linear-gradient(#000 30%, transparent);
   mask-image: linear-gradient(#000 30%, transparent);
 }
+/* On a phone the light fades out within the heading, before the next part begins. */
+@media (max-width: 900px) { .page-head::before { height: min(620px, 100%); } }

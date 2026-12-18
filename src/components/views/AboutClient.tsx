@@ -102,7 +102,7 @@ export default function AboutClient({
   const [opening, ...rest] = bio.biography.split(/\n\s*\n/);
   const stats = [
     { value: projectsCount + DESIGN_ONLY.length, label: "live projects" },
-    { value: 5, label: "of them for clients" },
+    { value: 5, label: "for real businesses" },
     { value: 2, label: "first prizes" },
     { value: certsCount, label: "certificates" },
   ];

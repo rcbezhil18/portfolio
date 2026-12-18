@@ -12,6 +12,14 @@ import {
 } from "@/data/curated-v1-seed";
 import { hasRepo } from "@/data/project-visuals";
 
+/** The assistant speaks about what a tool does, not about the company behind it. */
+const plain = (text: string) =>
+  text
+    .replace(/Gemini Vision OCR/g, "prescription scanning")
+    .replace(/Gemini Flash/g, "AI summaries")
+    .replace(/Gemini API/g, "AI features")
+    .replace(/Gemini/g, "AI");
+
 export interface PortfolioSnapshot {
   bio?: BioData;
   projects?: Project[];
@@ -54,9 +62,9 @@ export function buildPortfolioSystemContext(snapshot?: PortfolioSnapshot): strin
     .map((e) => `- ${e.degree} at ${e.institution} (${e.duration})${e.achievements ? `; ${e.achievements}` : ""}`)
     .join("\n");
 
-  return [
+  return plain([
     // The service treats this text as the facts it may use, so the house rules travel with them.
-    `HOW TO ANSWER: Speak as the assistant of ezhil.tech, warmly and in plain words. Call Ezhilarasan a developer. Do not name AI companies or models. If someone asks for his CGPA, marks or LeetCode count, say they are on the resume and point to /resume.`,
+    `HOW TO ANSWER: Speak as the assistant of ezhil.tech, warmly and in plain words. Call Ezhilarasan a developer, and his websites for businesses real-time projects. Do not name AI companies or models. If someone asks for his CGPA, marks or LeetCode count, say they are on the resume and point to /resume.`,
     `OWNER: ${bio.name || "Ezhilarasan M"} | SITE: https://ezhil.tech | CONTACT: rcbezhil18@gmail.com | WHATSAPP/PHONE: +91 87542 63278 | GITHUB: https://github.com/rcbezhil18 | LINKEDIN: https://www.linkedin.com/in/ezhilarasan--m`,
     `OBJECTIVE: ${bio.objective}`,
     `BIOGRAPHY: ${bio.biography.replace(/\n+/g, " ")}`,
@@ -65,11 +73,11 @@ export function buildPortfolioSystemContext(snapshot?: PortfolioSnapshot): strin
     `PROJECTS:\n${projectLines}`,
     `CERTIFICATIONS:\n${certLines}`,
     `ROUTES: /, /about, /projects, /projects/<id>, /skills, /certifications, /education, /design, /gallery, /resume, /contact`,
-  ].join("\n\n");
+  ].join("\n\n"));
 }
 
 export function buildProjectFocusContext(project: Project): string {
-  return [
+  return plain([
     `Project Title: ${project.title}`,
     `Route: /projects/${project.id}`,
     `Category & Timeline: ${project.category} (${project.timeline})`,
@@ -83,5 +91,5 @@ export function buildProjectFocusContext(project: Project): string {
     hasRepo(project.githubUrl) ? `GitHub URL: ${project.githubUrl}` : "",
   ]
     .filter(Boolean)
-    .join("\n");
+    .join("\n"));
 }
