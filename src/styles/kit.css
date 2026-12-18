@@ -4,23 +4,22 @@
 .display {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: -0.022em;
-  line-height: 0.98;
+  /* A little narrower than normal. No stroke is thin enough to vanish while the letters move. */
+  font-stretch: 87.5%;
+  letter-spacing: -0.018em;
+  line-height: 1.08;
   text-wrap: balance;
-  /* Sturdier hairlines than the face would pick for itself at these sizes. */
-  font-variation-settings: "opsz" 22;
 }
-.d1 { font-size: clamp(3rem, 10.5vw, 9.5rem); line-height: 0.9; letter-spacing: -0.03em; }
-.d2 { font-size: clamp(2.4rem, 6vw, 5.25rem); }
-.d3 { font-size: clamp(1.75rem, 3.3vw, 2.9rem); line-height: 1.06; }
-.d3 { font-variation-settings: "opsz" 17; }
-.d4 { font-variation-settings: "opsz" 12; font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.18; letter-spacing: -0.012em; }
+.d1 { font-size: clamp(2.35rem, 1.15rem + 6vw, 7rem); line-height: 1.04; letter-spacing: -0.026em; }
+.d2 { font-size: clamp(1.9rem, 1.15rem + 3.2vw, 4rem); }
+.d3 { font-size: clamp(1.45rem, 1.15rem + 1.35vw, 2.35rem); line-height: 1.16; }
+.d4 { font-size: clamp(1.15rem, 1.05rem + 0.42vw, 1.45rem); line-height: 1.3; letter-spacing: -0.008em; }
 .lede { font-size: clamp(1.06rem, 1.45vw, 1.3rem); line-height: 1.6; color: var(--color-mute); text-wrap: pretty; }
 .small { font-size: 0.9rem; color: var(--color-mute); }
 
 .wrap { width: 100%; max-width: 1480px; margin-inline: auto; padding-inline: var(--gutter); }
-.band { padding-block: clamp(72px, 11vw, 168px); }
-.page-top { padding-top: calc(var(--head) + clamp(48px, 9vw, 128px)); }
+.band { padding-block: clamp(64px, 8.5vw, 128px); }
+.page-top { padding-top: calc(var(--head) + clamp(36px, 6vw, 88px)); }
 .rule { height: 1px; background: var(--color-line); border: 0; transform-origin: 0 50%; }
 
 /* ---------- buttons ---------- */
@@ -313,7 +312,7 @@ html.motion:not([data-stage="closed"]) .shot[data-in] .settle { transform: none;
 }
 .cursor.hot i { scale: 0.56; background: #c9a22726; }
 .cursor.down i { scale: 0.28; }
-.cursor.say i { scale: 1; background: #c9a227; }
+.cursor.say i { scale: 0.8; background: #c9a227; }
 .cursor.say b { opacity: 1; transform: translate(-50%, -50%); }
 @media (hover: none), (pointer: coarse) { .cursor { display: none; } }
 

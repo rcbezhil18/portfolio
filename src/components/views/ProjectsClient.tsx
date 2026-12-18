@@ -7,15 +7,15 @@ import { ArrowRight, ExternalLink, Search } from "lucide-react";
 import { Github } from "@/components/ui/BrandIcons";
 import { getProjects, getProjectDetailHref, type Project } from "@/lib/supabase";
 import { CURATED_PROJECTS } from "@/data/curated-v1-seed";
-import { hasRepo, shotOf, visualOf } from "@/data/project-visuals";
+import { hasRepo, kindOf, shotOf, visualOf } from "@/data/project-visuals";
 import { EmptyState } from "@/components/ui/EmptyState";
 import PageHead from "@/components/motion/PageHead";
 import { Shot } from "@/components/motion/Reveal";
 import Tabs from "@/components/motion/Tabs";
 
 const SHORT: Record<string, string> = {
-  "AI and Machine Learning": "AI and ML",
-  "Full Stack Development": "Full stack",
+  "AI and Machine Learning": "AI",
+  "Client Websites": "Client websites",
   "College Software": "For colleges",
 };
 
@@ -61,8 +61,8 @@ export default function ProjectsClient({
   return (
     <>
       <PageHead
-        title="Projects and case studies"
-        lede="Client websites, college software and AI projects by Ezhilarasan M (Ezhil). All of them are live, so you can try them."
+        title="My work"
+        lede="Client websites, college software and AI projects. All of them are live, so you can try them yourself."
       />
 
       <div className="wrap filter-row">
@@ -81,7 +81,7 @@ export default function ProjectsClient({
           <input
             id="project-search"
             type="text"
-            placeholder="Search projects or tech..."
+            placeholder="Search projects or tools"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -125,7 +125,7 @@ export default function ProjectsClient({
                   </Link>
                   <div className="work-text">
                     <p className="small">
-                      {SHORT[project.category] ?? project.category}, {project.timeline}
+                      {kindOf(project.category)}, {project.timeline}
                     </p>
                     <h2 className="display d2">{v.name}</h2>
                     <p>{v.line}.</p>

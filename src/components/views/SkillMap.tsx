@@ -131,7 +131,7 @@ export default function SkillMap({ skills }: { skills: Skill[] }) {
   return (
     <section className="wrap map" aria-labelledby="map-heading">
       <div className="map-side">
-        <Rise id="map-heading" className="d3" text="Follow the wires" />
+        <Rise id="map-heading" className="d3" text="Where I used them" />
         <div className="map-read" aria-live="polite">
           <div key={on ?? "none"} className="map-card">
             {skill ? (

@@ -17,7 +17,7 @@ const TIMELINE = [
     title: "Freelance web developer",
     location: "Remote, India",
     description:
-      "Five live client websites: Alamaari Interiors, Annapoorna Mithai, Crackers Falls, RBK Agencies and Amirtham.",
+      "Built five live websites: Alamaari Interiors, Annapoorna Mithai, Crackers Falls, RBK Agencies and Amirtham.",
   },
   {
     year: "Jul and Sep 2026",
@@ -27,7 +27,7 @@ const TIMELINE = [
   },
   {
     year: "Jun 2026",
-    title: "Full-stack development intern, AJ Solutions",
+    title: "Intern, AJ Solutions",
     location: "Sivakasi, Tamil Nadu",
     description: "Built ExamSeat, which arranges exam hall seating and prints the charts and hall tickets.",
   },
@@ -35,13 +35,13 @@ const TIMELINE = [
     year: "2024 to 2028",
     title: "B.E. Computer Science and Engineering",
     location: "Ramco Institute of Technology, Rajapalayam",
-    description: "Now in the third year, with a CGPA of 7.57.",
+    description: "Now in my third year.",
   },
   {
     year: "2024",
     title: "Higher Secondary Certificate (HSC)",
     location: "Tamil Nadu State Board",
-    description: "Finished 12th standard with 84.5%.",
+    description: "Computer Science, Physics, Chemistry and Mathematics.",
   },
 ];
 
@@ -102,34 +102,33 @@ export default function AboutClient({
   const [opening, ...rest] = bio.biography.split(/\n\s*\n/);
   const stats = [
     { value: projectsCount + DESIGN_ONLY.length, label: "live projects" },
-    { value: 222, label: "LeetCode problems solved" },
-    { value: parseFloat(bio.gpaValue) || 7.57, label: "CGPA, third year" },
+    { value: 5, label: "of them for clients" },
+    { value: 2, label: "first prizes" },
     { value: certsCount, label: "certificates" },
   ];
 
   return (
     <>
       <section className="wrap page-top page-head about-top">
-        <div>
-          <Rise as="h1" className="d1" text="About Ezhilarasan" />
-          <Reveal as="p" className="lede about-open" delay={160}>
+        <div className="about-words">
+          <Rise as="h1" className="d1" text="About me" />
+          <Reveal as="p" className="lede" delay={160}>
             {opening}
           </Reveal>
+          {rest.map((p, i) => (
+            <Reveal as="p" key={p.slice(0, 24)} delay={240 + i * 80}>
+              {p}
+            </Reveal>
+          ))}
         </div>
         <Shot
           eager
           className="about-photo"
           src="/images/ezhilarasan-portrait.webp"
-          alt="Ezhilarasan M (Ezhil), full-stack developer, portrait"
+          srcSet="/images/ezhilarasan-portrait-900.webp 900w, /images/ezhilarasan-portrait.webp 1600w"
+          sizes="(max-width: 900px) 92vw, 48vw"
+          alt="Portrait of Ezhilarasan M (Ezhil)"
         />
-      </section>
-
-      <section className="wrap band about-story" aria-label="Biography">
-        {rest.map((p) => (
-          <Reveal as="p" key={p.slice(0, 24)}>
-            {p}
-          </Reveal>
-        ))}
       </section>
 
       <section className="stats on-velvet" aria-label="In numbers">
@@ -148,9 +147,9 @@ export default function AboutClient({
       <section className="wrap band" aria-labelledby="timeline-heading">
         <Rise id="timeline-heading" className="d2" text="How I got here" />
         <Timeline />
-        <Reveal className="flex flex-wrap gap-3 pt-14">
-          <Btn href="/resume" tone="brass" label="Read the resume" icon={<ArrowRight className="go" aria-hidden="true" />} />
-          <Btn href="/gallery" label="See the gallery" />
+        <Reveal className="flex flex-wrap gap-3 pt-12">
+          <Btn href="/resume" tone="brass" label="My resume" icon={<ArrowRight className="go" aria-hidden="true" />} />
+          <Btn href="/contact" label="Contact me" />
         </Reveal>
       </section>
     </>

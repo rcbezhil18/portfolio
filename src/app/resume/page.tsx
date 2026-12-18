@@ -5,9 +5,9 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { CURATED_BIO } from "@/data/curated-v1-seed";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Resume of Ezhilarasan M, Full-Stack Developer",
+  title: "Resume of Ezhilarasan M (Ezhil)",
   description:
-    "Read or download the resume of Ezhilarasan M (Ezhil): full-stack developer, five live client websites, internship at AJ Solutions and NPTEL certificates.",
+    "Read or download the resume of Ezhilarasan M (Ezhil): five live client websites, an internship at AJ Solutions, first prize at the RIT Project Expo and NPTEL certificates.",
   path: "/resume",
   keywords: ["Ezhilarasan M resume", "Ezhil resume", "Full Stack Developer resume"],
 });

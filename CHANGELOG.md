@@ -2,6 +2,31 @@
 
 All notable changes to this portfolio follow [Semantic Versioning](https://semver.org/).
 
+## [4.0.0] - 2026-12-18
+### Added
+- A bottom menu on phones and tablets: Home, Work, About, Contact, and More for the other six pages. A lamp hangs on the bar and its beam swings to the page that was chosen. The three-line menu in the top bar stays.
+- `tests/dock.test.tsx`, and checks in `tests/honest.test.ts` for the points below.
+### Changed
+- Headings use Noto Serif. The thin strokes of the old font could vanish while letters moved.
+- The photo is twice as large and sharper, resampled from the same original. Nothing in it was retouched.
+- Home is shorter: one line, two buttons, three projects, three numbers. The common questions are on the Contact page.
+- The words present a developer first. "Full-stack" is said once on the first screen and in the search title, not on every page.
+- About, Skills, Certificates, Design and Gallery have new layouts, with less scrolling on phones. The first screen fits any height.
+- The footer is smaller, without the large name.
+### Removed
+- CGPA, school marks and the LeetCode count, everywhere except the resume.
+- The name of the AI service from the chat and the terminal. The privacy page says which services answer questions.
+
+## [3.9.0] - 2026-12-17
+### Changed
+- The chat, from the button to the last answer. The coder from the theme change now hosts it: he looks out of a round window, smiles and waves when pointed at, and offers help that fits the page.
+- The window grows out of the button. On its stage he types while you type, and your question appears on his screen. He looks the answer up, says it word by word, and throws his arms up for good news.
+- On phones the chat fills the screen and follows the keyboard.
+### Added
+- Answer cards: project with picture and links, all projects, certificates with verify links, skills, WhatsApp and email, resume download, studies, and a portrait. They work for Gemini's answers too.
+- Lists in answers are shown as lists.
+- `tests/chat.test.tsx`.
+
 ## [3.8.0] - 2026-12-17
 ### Removed
 - The articles: pages, menu links, home section, search entries, data and database rules. Their old addresses now lead to the projects.

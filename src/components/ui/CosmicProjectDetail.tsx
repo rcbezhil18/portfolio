@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Sparkles } from "lucide-react";
 import { Github } from "@/components/ui/BrandIcons";
 import { getProjectById, getProjectDetailHref, type Project } from "@/lib/supabase";
 import { CURATED_GALLERY, CURATED_PROJECTS } from "@/data/curated-v1-seed";
-import { hasRepo, shotOf, visualOf } from "@/data/project-visuals";
+import { hasRepo, kindOf, shotOf, visualOf } from "@/data/project-visuals";
 import { buildProjectFocusContext } from "@/lib/ai-context";
 import { ProjectDetailSkeleton } from "@/components/ui/Skeleton";
 import Btn from "@/components/motion/Btn";
@@ -88,7 +88,7 @@ export default function CosmicProjectDetail({
             </Reveal>
             <Reveal delay={240} className="case-do">
               <p className="small">
-                {project.category}, {project.timeline}
+                {kindOf(project.category)}, {project.timeline}
               </p>
               <div className="flex flex-wrap gap-3">
                 {project.liveUrl && (

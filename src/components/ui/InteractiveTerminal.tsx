@@ -63,7 +63,7 @@ export default function InteractiveTerminal({
       try {
         const res = await askPortfolioAssistant({ query: prompt });
         const cleanReply = res.message.replace(/\*\*/g, "");
-        const tag = res.source === "gemini" ? "[Gemini AI]" : "[ezhil.tech]";
+        const tag = res.source === "gemini" ? "[assistant]" : "[ezhil.tech]";
         setHistory((prev) => [
           ...prev,
           { command: cmd, output: `${tag}\n${cleanReply}` },
@@ -81,7 +81,7 @@ export default function InteractiveTerminal({
   projects        - Projects with case studies
   skills          - Languages, frameworks and tools
   certs           - Certificates
-  education       - College and CGPA
+  education       - College and school
   contact         - Email, WhatsApp and links
   ask <question>  - Ask the assistant
   clear           - Clear the screen
@@ -100,10 +100,7 @@ export default function InteractiveTerminal({
         output = CURATED_CERTIFICATES.map((c) => `- ${c.title}, ${c.issuer}${c.scoreOrLevel ? ` (${c.scoreOrLevel})` : ""}`).join("\n");
         break;
       case "education":
-        output = CURATED_EDUCATION.map((e) => `${e.degree}\n${e.institution}, ${e.duration}\n${e.score}`).join("\n\n");
-        break;
-      case "gpa":
-        output = "Current CGPA: 7.57 — Ramco Institute of Technology (Autonomous)";
+        output = CURATED_EDUCATION.map((e) => `${e.degree}\n${e.institution}, ${e.duration}`).join("\n\n");
         break;
       case "contact":
         output =

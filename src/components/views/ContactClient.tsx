@@ -9,6 +9,7 @@ import { captureUtmFromUrl, getStoredUtm } from "@/lib/utm";
 import { ContactPayloadSchema } from "@/lib/validation";
 import { useToast } from "@/components/ui/ToastProvider";
 import Btn from "@/components/motion/Btn";
+import Faq from "@/components/views/Faq";
 import PageHead from "@/components/motion/PageHead";
 import { Reveal } from "@/components/motion/Reveal";
 
@@ -216,7 +217,7 @@ export default function ContactClient() {
     <>
       <PageHead
         title="Contact"
-        lede="Hiring, offering an internship, or want a website built? Send me a message here, or email or WhatsApp me directly."
+        lede="Have a role, an internship or a website in mind? Write to me here, or reach me by email or WhatsApp."
       />
 
       <div className="wrap contact">
@@ -484,6 +485,7 @@ export default function ContactClient() {
           )}
         </form>
       </div>
+      <Faq />
     </>
   );
 }

@@ -8,7 +8,7 @@ import { visualOf } from "@/data/project-visuals";
 export const metadata: Metadata = buildPageMetadata({
   title: "Projects by Ezhilarasan M: React, Next.js and AI",
   description:
-    "Live projects by full-stack developer Ezhilarasan M (Ezhil): Alamaari Interiors, Medflix, Signify, Annapoorna Mithai, FACES, ExamSeat and Crackers Falls.",
+    "Live websites and software built by Ezhilarasan M (Ezhil): Alamaari Interiors, Medflix, Signify, Annapoorna Mithai, FACES, ExamSeat and Crackers Falls.",
   path: "/projects",
   keywords: ["React projects", "Next.js projects", "Firebase projects", "Medflix", "Signify", "ExamSeat"],
 });

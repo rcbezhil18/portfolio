@@ -1,49 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Btn from "@/components/motion/Btn";
-import { Reveal, Rise, Rule } from "@/components/motion/Reveal";
+import CountUp from "@/components/motion/CountUp";
+import { Reveal, Rise } from "@/components/motion/Reveal";
 import Fill from "@/components/motion/Fill";
-import TechRun from "@/components/motion/TechRun";
 import ProjectScene from "@/components/views/ProjectScene";
-import { CURATED_PROJECTS } from "@/data/curated-v1-seed";
-import { HOME_FAQS } from "@/lib/seo";
+import { CURATED_CERTIFICATES, CURATED_PROJECTS } from "@/data/curated-v1-seed";
 import { hasFinePointer, prefersStill } from "@/lib/motion/env";
-import { flipBelow } from "@/lib/motion/flip";
 import { scrub } from "@/lib/motion/scrub";
 
-const LEADS = ["medflix", "signify", "alamaari-interiors", "annapoorna-mithai"];
+const LEADS = ["medflix", "alamaari-interiors", "signify"];
 
-/** Everything the projects are built with, once each. */
-const TECH = Array.from(new Set(CURATED_PROJECTS.flatMap((p) => p.techStack.map((t) => t.replace(/^(React|Next\.js) \d+$/, "$1")))));
-
-const RESULTS = [
-  {
-    figure: "1st prize",
-    what: "Medflix, RIT Project Expo 2026",
-    detail: "An online pharmacy where a pharmacist approves every scanned prescription.",
-    href: "/projects/medflix",
-  },
-  {
-    figure: "28.5 fps",
-    what: "Signify, inside a browser tab",
-    detail: "97.07% accuracy on Indian signs and 99.24% on American signs, with no server.",
-    href: "/projects/signify",
-  },
-  {
-    figure: "3 reports",
-    what: "ExamSeat, AJ Solutions internship",
-    detail: "Seating grids, invigilator charts and hall tickets, printed from one database.",
-    href: "/projects/examseat-internship",
-  },
-  {
-    figure: "222",
-    what: "LeetCode problems solved",
-    detail: "70 easy, 112 medium and 40 hard, along with NPTEL certificates in Java.",
-    href: "/certifications",
-  },
+const FACTS = [
+  { value: 5, what: "client websites", detail: "Shops and local businesses, all live today.", href: "/projects" },
+  { value: 2, what: "first prizes", detail: "RIT Project Expo and Cipher Carnival CTF, both in 2026.", href: "/education" },
+  { value: CURATED_CERTIFICATES.length, what: "certificates", detail: "NPTEL, HackerRank, Cisco, Google and others.", href: "/certifications" },
 ];
 
 function Hero() {
@@ -83,75 +57,38 @@ function Hero() {
 
   return (
     <section ref={ref} className="hero" aria-label="Introduction">
-      <div className="hero-beam" aria-hidden="true" />
-      <div className="hero-floor" aria-hidden="true" />
-      <div className="hero-man">
-        <img
-          src="/stage/ezhil-cutout.webp"
-          srcSet="/stage/ezhil-cutout-520.webp 520w, /stage/ezhil-cutout.webp 805w"
-          sizes="(max-width: 700px) 96vw, 62vh"
-          alt="Ezhilarasan M (Ezhil), full-stack developer from Sivakasi, Tamil Nadu"
-          width={805}
-          height={867}
-          loading="eager"
-          fetchPriority="high"
-        />
-      </div>
-      <h1 className="hero-name">
-        <span className="sr-only">Ezhilarasan M (Ezhil), full-stack developer</span>
-        <span className="hero-cut" aria-hidden="true">
-          <span>Ezhilarasan</span>
-        </span>
-      </h1>
-      <div className="wrap hero-foot">
-        <p className="hero-role">
-          Full-stack developer from Sivakasi, Tamil Nadu. I study Computer Science at Ramco Institute of Technology and
-          build live products with React, Next.js and Firebase.
-        </p>
-        <div className="hero-do">
-          <Btn href="/projects" tone="brass" label="See the work" icon={<ArrowRight className="go" aria-hidden="true" />} />
-          <Btn href="/contact?intent=hire" label="Hire me" />
-          <Btn href="/resume" label="Resume" />
+      <div className="hero-stage">
+        <div className="hero-beam" aria-hidden="true" />
+        <div className="hero-floor" aria-hidden="true" />
+        <div className="hero-man">
+          <img
+            src="/stage/ezhil-cutout.webp"
+            srcSet="/stage/ezhil-cutout-520.webp 520w, /stage/ezhil-cutout.webp 1080w, /stage/ezhil-cutout-1610.webp 1610w"
+            sizes="(max-width: 1023px) 92vw, 68vh"
+            alt="Ezhilarasan M (Ezhil), developer from Sivakasi, Tamil Nadu"
+            width={1610}
+            height={1734}
+            loading="eager"
+            fetchPriority="high"
+          />
         </div>
+        <h1 className="hero-name">
+          <span className="sr-only">Ezhilarasan M (Ezhil), full-stack developer</span>
+          <span className="hero-cut" aria-hidden="true">
+            <span>Ezhilarasan</span>
+          </span>
+        </h1>
       </div>
-    </section>
-  );
-}
-
-function Faq() {
-  const [open, setOpen] = useState<number | null>(0);
-  return (
-    <section id="faq" aria-labelledby="faq-heading" className="wrap band faq">
-      <Rise id="faq-heading" className="d2" text="Questions people ask" />
-      <div className="faq-list">
-        {HOME_FAQS.map((item, i) => {
-          const isOpen = open === i;
-          return (
-            <div key={item.question} className={`faq-item ${isOpen ? "open" : ""}`}>
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={`faq-panel-${i}`}
-                aria-label={item.question}
-                onClick={(e) => {
-                  const row = e.currentTarget.parentElement;
-                  const change = () => setOpen(isOpen ? null : i);
-                  // Glide from the first row that changes size.
-                  const rows = row?.parentElement?.children;
-                  const first = rows && open !== null && open < i ? (rows[open] as HTMLElement) : row;
-                  if (first) flipBelow(first, change);
-                  else change();
-                }}
-              >
-                <span className="d4 display">{item.question}</span>
-                <Plus aria-hidden="true" />
-              </button>
-              <div id={`faq-panel-${i}`} hidden={!isOpen} className="faq-a">
-                <p>{item.answer}</p>
-              </div>
-            </div>
-          );
-        })}
+      <div className="hero-foot">
+        <div className="wrap">
+          <p className="hero-role">
+            Full-stack developer from Sivakasi, Tamil Nadu, and a third-year Computer Science student.
+          </p>
+          <div className="hero-do">
+            <Btn href="/projects" tone="brass" label="See my work" icon={<ArrowRight className="go" aria-hidden="true" />} />
+            <Btn href="/resume" label="Resume" />
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -167,63 +104,50 @@ export default function HomeClient() {
       <section className="wrap band" aria-label="What I do">
         <Fill
           className="display d3 statement"
-          text="I design and build whole products: shops that take real orders, an online pharmacy that won first prize, and sign language AI that runs inside your browser."
+          text="I build websites and software for businesses and colleges: online shops, an exam seating system, and an online pharmacy that won first prize."
         />
       </section>
 
       <section aria-label="Selected projects">
         {leads.map((project, i) => (
-          <ProjectScene key={project.id} project={project} index={i} light={[0, 2, 1, 4][i % 4]} last={i === leads.length - 1} />
+          <ProjectScene key={project.id} project={project} index={i} light={[0, 1, 2][i % 3]} last={i === leads.length - 1} />
         ))}
-        <div className="wrap scenes-end">
-          <Btn href="/projects" label="All projects" icon={<ArrowRight className="go" aria-hidden="true" />} />
-          <Btn href="/design" label="See them as design work" />
-        </div>
       </section>
 
-      <TechRun items={TECH} />
-
-      <section className="wrap band" aria-labelledby="proof-heading">
-        <Rise id="proof-heading" className="d2" text="Results" />
-        <div className="results">
-          {RESULTS.map((r) => (
-            <div key={r.figure}>
-              <Rule />
-              <Reveal>
-                <Link href={r.href} className="result">
-                  <span className="display d2 result-fig">{r.figure}</span>
-                  <span>
-                    <b>{r.what}</b>
-                    <span>{r.detail}</span>
-                  </span>
+      <section className="wrap band" aria-label="In numbers">
+        <div className="facts">
+          {FACTS.map((f, i) => (
+            <Reveal key={f.what} delay={i * 90}>
+              <Link href={f.href} className="fact">
+                <span className="display fact-n">
+                  <CountUp value={f.value} />
+                </span>
+                <b>
+                  {f.what}
                   <ArrowUpRight aria-hidden="true" />
-                </Link>
-              </Reveal>
-            </div>
+                </b>
+                <span>{f.detail}</span>
+              </Link>
+            </Reveal>
           ))}
-          <Rule />
         </div>
+        <Reveal className="facts-end">
+          <Btn href="/projects" label="See all projects" icon={<ArrowRight className="go" aria-hidden="true" />} />
+        </Reveal>
       </section>
-
-      <Faq />
 
       <section className="closing on-velvet" aria-labelledby="close-heading">
-        <div className="wrap">
-          <Rise id="close-heading" className="d1" text="Work with me" />
-          <div className="closing-row">
+        <div className="wrap closing-in">
+          <div>
+            <Rise id="close-heading" className="d2" text="Let's work together" />
             <Reveal as="p" className="lede">
-              Open to software engineering roles, internships and freelance builds.
-            </Reveal>
-            <Reveal delay={100} className="flex flex-wrap gap-3">
-              <Btn
-                href="/contact"
-                tone="brass"
-                label="Start a conversation"
-                icon={<ArrowRight className="go" aria-hidden="true" />}
-              />
-              <Btn href="https://wa.me/918754263278" target="_blank" rel="noopener noreferrer" label="WhatsApp" />
+              I am open to software engineering roles, internships and freelance work.
             </Reveal>
           </div>
+          <Reveal delay={100} className="closing-do">
+            <Btn href="/contact" tone="brass" label="Contact me" icon={<ArrowRight className="go" aria-hidden="true" />} />
+            <Btn href="https://wa.me/918754263278" target="_blank" rel="noopener noreferrer" label="WhatsApp" />
+          </Reveal>
         </div>
       </section>
     </>

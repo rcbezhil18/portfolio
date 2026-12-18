@@ -4,7 +4,7 @@ import "@fontsource/plus-jakarta-sans/400.css";
 import "@fontsource/plus-jakarta-sans/500.css";
 import "@fontsource/plus-jakarta-sans/600.css";
 import "@fontsource/plus-jakarta-sans/700.css";
-import "@fontsource-variable/bodoni-moda/opsz.css";
+import "@fontsource-variable/noto-serif/wdth.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "./globals.css";
 import ClientLayout from "@/components/layout/ClientLayout";
@@ -12,7 +12,7 @@ import JsonLd from "@/components/ui/JsonLd";
 
 const SITE_TITLE = "Ezhilarasan M (Ezhil) | Full-Stack Developer in Tamil Nadu";
 const SITE_TEXT =
-  "Ezhilarasan M (Ezhil) is a full-stack developer from Sivakasi, Tamil Nadu. See his live projects in React, Next.js, Firebase and PostgreSQL, his resume and contact details.";
+  "Ezhilarasan M (Ezhil) is a full-stack developer from Sivakasi, Tamil Nadu. See the websites and software he has built, his resume and how to reach him.";
 
 /** One record of who the site is about. Every page points to it by `@id`. */
 const GLOBAL_JSON_LD: Record<string, unknown> = {
@@ -27,7 +27,7 @@ const GLOBAL_JSON_LD: Record<string, unknown> = {
       image: "https://ezhil.tech/images/ezhilarasan-portrait.jpg",
       jobTitle: "Full-Stack Developer",
       description:
-        "Full-stack developer from Sivakasi, Tamil Nadu, India, and a third-year Computer Science and Engineering student at Ramco Institute of Technology.",
+        "Developer from Sivakasi, Tamil Nadu, India, and a third-year Computer Science and Engineering student at Ramco Institute of Technology.",
       email: "mailto:rcbezhil18@gmail.com",
       telephone: "+91-87542-63278",
       address: {
@@ -48,7 +48,7 @@ const GLOBAL_JSON_LD: Record<string, unknown> = {
       ],
       knowsLanguage: ["ta", "en", "te"],
       knowsAbout: [
-        "Full-stack web development",
+        "Web development",
         "React",
         "Next.js",
         "TypeScript",
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     template: "%s | Ezhilarasan M (Ezhil)",
   },
   description: SITE_TEXT,
-  keywords: ["Ezhilarasan M", "Ezhil", "Ezhilarasan", "Full Stack Developer", "Full Stack Developer Tamil Nadu", "Full Stack Developer Sivakasi"],
+  keywords: ["Ezhilarasan M", "Ezhil", "Ezhilarasan", "Full Stack Developer", "Web Developer Sivakasi"],
   authors: [{ name: "Ezhilarasan M (Ezhil)", url: "https://ezhil.tech" }],
   creator: "Ezhilarasan M",
   publisher: "Ezhilarasan M",

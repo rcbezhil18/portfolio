@@ -69,4 +69,20 @@ describe("what the site says", () => {
       else process.env.NEXT_PUBLIC_AI_GATEWAY_URL = prevGateway;
     }
   });
+
+  it("keeps marks and the LeetCode count on the resume only, and does not repeat a job title everywhere", () => {
+    const resumeOrAdmin = /general-resume\.ts|app.admin|lib.(supabase|validation|ai-context|chatbot)\.ts/;
+    for (const [file, text] of words) if (!resumeOrAdmin.test(file)) expect(/cgpa|leetcode|7\.57|84\.5/i.test(text), file).toBe(false);
+    const pages = words.filter(([f]) => /components.(views|layout)/.test(f)).map(([, t]) => t).join("\n");
+    // Once for people on the first screen, and once for screen readers beside it.
+    expect(pages.match(/full[- ]stack/gi)?.length).toBe(2);
+  });
+
+  it("never names the AI service in the chat", () => {
+    for (const q of ["Tell me about Medflix", "Tell me about FACES", "What can he do?", "who are you", "what is his cgpa"]) {
+      const a = getChatbotResponse(q);
+      expect(`${a.message} ${a.short ?? ""}`, q).not.toMatch(/gemini|google ai/i);
+    }
+    expect(getChatbotResponse("what is his cgpa").card).toEqual({ kind: "resume" });
+  });
 });

@@ -11,15 +11,15 @@ import { lockScroll } from "@/lib/motion/scroll";
 const MAIN = [
   { label: "Home", href: "/" },
   { label: "Work", href: "/projects" },
-  { label: "Design", href: "/design" },
   { label: "Skills", href: "/skills" },
   { label: "About", href: "/about" },
+  { label: "Resume", href: "/resume" },
   { label: "Contact", href: "/contact" },
 ];
 const MORE = [
-  { label: "Resume", href: "/resume" },
-  { label: "Certifications", href: "/certifications" },
+  { label: "Certificates", href: "/certifications" },
   { label: "Education", href: "/education" },
+  { label: "Design", href: "/design" },
   { label: "Gallery", href: "/gallery" },
 ];
 

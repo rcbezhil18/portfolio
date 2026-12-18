@@ -42,8 +42,8 @@ vi.mock("@/lib/supabase", () => ({
   saveEnquiry: (...args: unknown[]) => mockSaveEnquiry(...args),
 }));
 
-import HomeClient from "@/components/views/HomeClient";
-import { HOME_FAQS, buildProfileJsonLd } from "@/lib/seo";
+import Faq from "@/components/views/Faq";
+import { SITE_FAQS, buildProfileJsonLd } from "@/lib/seo";
 import ContactClient from "@/components/views/ContactClient";
 import CookieBanner from "@/components/ui/CookieBanner";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -104,11 +104,11 @@ afterEach(() => {
 });
 
 describe("SEO, India DPDP Compliance, and UX Interactions", () => {
-  it("toggles HOME_FAQS accordion items with accurate aria-expanded state", () => {
-    render(<HomeClient />);
+  it("toggles SITE_FAQS accordion items with accurate aria-expanded state", () => {
+    render(<Faq />);
 
-    const firstQuestion = screen.getByRole("button", { name: HOME_FAQS[0].question });
-    const secondQuestion = screen.getByRole("button", { name: HOME_FAQS[1].question });
+    const firstQuestion = screen.getByRole("button", { name: SITE_FAQS[0].question });
+    const secondQuestion = screen.getByRole("button", { name: SITE_FAQS[1].question });
 
     expect(firstQuestion.getAttribute("aria-expanded")).toBe("true");
     expect(secondQuestion.getAttribute("aria-expanded")).toBe("false");
@@ -116,7 +116,7 @@ describe("SEO, India DPDP Compliance, and UX Interactions", () => {
     fireEvent.click(secondQuestion);
     expect(secondQuestion.getAttribute("aria-expanded")).toBe("true");
     expect(firstQuestion.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.getByText(HOME_FAQS[1].answer)).toBeDefined();
+    expect(screen.getByText(SITE_FAQS[1].answer)).toBeDefined();
 
     fireEvent.click(secondQuestion);
     expect(secondQuestion.getAttribute("aria-expanded")).toBe("false");

@@ -309,3 +309,31 @@ export function coder(c: Ctx, p: Pose) {
   head(c, j, p);
   arm(c, on(0.252, -0.012), j.near, true, p.cheer);
 }
+
+/** Head and shoulders only, for the chat button's picture (scripts/generate-chat-host.mjs). */
+export function bust(c: Ctx, p: Pose) {
+  const j = skeleton(p);
+  const on = j.on;
+  const shirt: P[] = [on(0.302, 0.012), on(0.296, 0.07), on(0.262, 0.118), on(0.16, 0.14), on(0.06, 0.15), on(0.06, -0.13), on(0.16, -0.118), on(0.244, -0.094), on(0.284, -0.05)];
+  shape(c, shirt, sheen(c, on(0.15, -0.12), on(0.13, 0.13), TONE.shirt, TONE.shirtDark), 0.7);
+  c.save();
+  curve(c, shirt, true, 0.7);
+  c.clip();
+  checks(c, on(0.12, 0.02), j.lean, 0.85);
+  c.restore();
+  shape(c, [on(0.312, -0.012), on(0.305, 0.04), on(0.262, 0.028), on(0.2, -0.03), on(0.262, -0.062)], "#ffffff", 0.35);
+  // The smile comes without the raised arms.
+  head(c, j, p);
+}
+
+/** One raised hand, its wrist at 0, 0. */
+export function wave(c: Ctx) {
+  limb(c, [[0.012, 0.16], [0.004, 0.07], [0, 0]], [0.034, 0.028, 0.02], TONE.skin, TONE.skinDark);
+  c.beginPath();
+  bone(c, [0.014, 0.19], [0.008, 0.1], 0.043, 0.037);
+  c.fillStyle = TONE.shirt;
+  c.fill();
+  dot(c, 0, -0.018, 0.027, TONE.skin, 0.026);
+  for (const [x, y, r] of [[-0.024, -0.062, 0.0078], [-0.009, -0.073, 0.0084], [0.007, -0.072, 0.0084], [0.021, -0.061, 0.0078]] as const) stroke(c, [[x * 0.62, -0.022], [x, y]], r * 2, TONE.skin, 0);
+  stroke(c, [[0.016, -0.004], [0.036, -0.03]], 0.0165, TONE.skin, 0);
+}

@@ -41,7 +41,7 @@ export default function GalleryClient({
 
   return (
     <>
-      <PageHead title="Gallery" lede="Photos, certificates and screens from my projects." />
+      <PageHead title="Gallery" lede="Prizes, certificates and screens from my projects." />
       <div className="wrap filter-row">
         <Tabs id="gallery" label="Filter gallery" items={TABS} value={category} onChange={setCategory} />
       </div>

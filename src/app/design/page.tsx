@@ -5,9 +5,9 @@ import { buildBreadcrumbJsonLd, buildPageMetadata, SITE_URL } from "@/lib/seo";
 import { CURATED_PROJECTS } from "@/data/curated-v1-seed";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Website and app design by Ezhilarasan M",
+  title: "Website designs by Ezhilarasan M (Ezhil)",
   description:
-    "Nine live websites and apps designed by Ezhilarasan M (Ezhil), with the screens, colours and lettering of each, from Alamaari Interiors to RBK Agencies.",
+    "How the websites and apps built by Ezhilarasan M (Ezhil) look: nine live screens and the colours each one uses, from Alamaari Interiors to RBK Agencies.",
   path: "/design",
   keywords: ["Website design Sivakasi", "Web design Tamil Nadu"],
 });
@@ -15,7 +15,7 @@ export const metadata: Metadata = buildPageMetadata({
 const DESIGN_JSON_LD: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "Design Work by Ezhilarasan M (Ezhil)",
+  name: "Website designs by Ezhilarasan M (Ezhil)",
   url: `${SITE_URL}/design`,
   hasPart: CURATED_PROJECTS.map((p) => ({
     "@type": "CreativeWork",

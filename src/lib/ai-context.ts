@@ -51,10 +51,12 @@ export function buildPortfolioSystemContext(snapshot?: PortfolioSnapshot): strin
     .join("\n");
 
   const eduLines = edus
-    .map((e) => `- ${e.degree} at ${e.institution} (${e.duration}) — ${e.score}${e.achievements ? `; ${e.achievements}` : ""}`)
+    .map((e) => `- ${e.degree} at ${e.institution} (${e.duration})${e.achievements ? `; ${e.achievements}` : ""}`)
     .join("\n");
 
   return [
+    // The service treats this text as the facts it may use, so the house rules travel with them.
+    `HOW TO ANSWER: Speak as the assistant of ezhil.tech, warmly and in plain words. Call Ezhilarasan a developer. Do not name AI companies or models. If someone asks for his CGPA, marks or LeetCode count, say they are on the resume and point to /resume.`,
     `OWNER: ${bio.name || "Ezhilarasan M"} | SITE: https://ezhil.tech | CONTACT: rcbezhil18@gmail.com | WHATSAPP/PHONE: +91 87542 63278 | GITHUB: https://github.com/rcbezhil18 | LINKEDIN: https://www.linkedin.com/in/ezhilarasan--m`,
     `OBJECTIVE: ${bio.objective}`,
     `BIOGRAPHY: ${bio.biography.replace(/\n+/g, " ")}`,

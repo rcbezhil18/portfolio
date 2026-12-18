@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { Github, Linkedin } from "@/components/ui/BrandIcons";
@@ -14,19 +14,18 @@ const GROUPS = [
     title: "Work",
     links: [
       { label: "Projects", href: "/projects" },
-      { label: "Design", href: "/design" },
       { label: "Skills", href: "/skills" },
-      { label: "Certifications", href: "/certifications" },
-      { label: "Education", href: "/education" },
+      { label: "Certificates", href: "/certifications" },
+      { label: "Design", href: "/design" },
     ],
   },
   {
-    title: "Profile",
+    title: "Me",
     links: [
       { label: "About", href: "/about" },
-      { label: "Gallery", href: "/gallery" },
       { label: "Resume", href: "/resume" },
-      { label: "Contact", href: "/contact" },
+      { label: "Education", href: "/education" },
+      { label: "Gallery", href: "/gallery" },
     ],
   },
 ];
@@ -37,7 +36,7 @@ const LEGAL = [
   { label: "Refund Policy", href: "/refund-policy" },
 ];
 
-/** The last wave: a curved edge that flattens, links that rise, and the name letter by letter. */
+/** The last wave: a curved edge that flattens, and links that rise. */
 export default function Footer() {
   const ref = useRef<HTMLElement>(null);
 
@@ -57,10 +56,7 @@ export default function Footer() {
             <img src="/avatar-ring-132.webp" alt="Ezhilarasan M (Ezhil)" width={44} height={44} loading="lazy" />
             <span className="display d4">Ezhilarasan M</span>
           </Link>
-          <p>
-            Full-stack developer from Sivakasi, Tamil Nadu. Third-year Computer Science student at Ramco Institute of
-            Technology, Rajapalayam.
-          </p>
+          <p>Developer from Sivakasi, Tamil Nadu. Open to roles, internships and freelance work.</p>
           <div className="flex flex-wrap gap-2">
             <a
               href="https://github.com/rcbezhil18"
@@ -85,7 +81,7 @@ export default function Footer() {
         </div>
 
         {GROUPS.map((group) => (
-          <div key={group.title}>
+          <div key={group.title} className="foot-pages">
             <h2>{group.title}</h2>
             <ul>
               {group.links.map((l) => (
@@ -112,11 +108,16 @@ export default function Footer() {
                 +91 87542 63278
               </a>
             </li>
+            <li>
+              <Link href="/contact" className="tl">
+                Send a message
+              </Link>
+            </li>
           </ul>
         </div>
 
         <div className="foot-legal">
-          <p suppressHydrationWarning>© {new Date().getFullYear()} ezhil.tech · Ezhilarasan M (Ezhil). All rights reserved.</p>
+          <p suppressHydrationWarning>© {new Date().getFullYear()} ezhil.tech</p>
           <ul>
             {LEGAL.map((l) => (
               <li key={l.href}>
@@ -136,13 +137,6 @@ export default function Footer() {
             </li>
           </ul>
         </div>
-      </div>
-      <div className="foot-name display" aria-hidden="true">
-        {Array.from("Ezhilarasan", (ch, i) => (
-          <span key={i} style={{ "--i": i } as CSSProperties}>
-            {ch}
-          </span>
-        ))}
       </div>
       </div>
     </footer>

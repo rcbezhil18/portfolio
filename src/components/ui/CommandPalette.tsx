@@ -52,7 +52,7 @@ export default function CommandPalette({
       action: () => { navigateTo("/projects"); onClose(); },
     },
     {
-      title: "Go to Design Work",
+      title: "Go to Design",
       category: "Navigation",
       icon: Sparkles,
       action: () => { navigateTo("/design"); onClose(); },
@@ -64,7 +64,7 @@ export default function CommandPalette({
       action: () => { navigateTo("/skills"); onClose(); },
     },
     {
-      title: "Go to Certifications",
+      title: "Go to Certificates",
       category: "Navigation",
       icon: Award,
       action: () => { navigateTo("/certifications"); onClose(); },

@@ -27,8 +27,6 @@ function startOf(duration: string) {
 }
 
 interface Stop extends Milestone {
-  figure?: string;
-  figureLabel?: string;
   subjects?: string[];
   points?: string[];
 }
@@ -40,8 +38,6 @@ function stopsOf(education: EducationItem[]): Stop[] {
     title: e.degree,
     place: `${e.institution}, ${e.location}`,
     text: "",
-    figure: e.score,
-    figureLabel: e.scoreLabel,
     subjects: list(e.coursework),
     // The contest and the expo have stops of their own.
     points: list(e.achievements).filter((a) => !/\bCTF\b|Project Expo/.test(a)),
@@ -155,11 +151,6 @@ function Path({ stops }: { stops: Stop[] }) {
                   {s.place}
                 </Reveal>
               )}
-              {s.figure && (
-                <Reveal as="p" className="stop-figure">
-                  <span className="display">{s.figure}</span> <span className="small">{s.figureLabel}</span>
-                </Reveal>
-              )}
               {s.text && <Reveal as="p">{s.text}</Reveal>}
               {s.image && <Shot look="stairs" className="stop-pic" src={s.image} alt={s.alt} />}
               {!!s.subjects?.length && (
@@ -228,7 +219,7 @@ export default function EducationClient({
     <>
       <PageHead
         title="Education"
-        lede="Computer Science and Engineering at Ramco Institute of Technology, Rajapalayam, and what happened along the way."
+        lede="Computer Science at Ramco Institute of Technology, and what I did along the way."
       />
       <Path stops={stops} />
     </>

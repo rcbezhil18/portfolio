@@ -98,7 +98,7 @@ export default function ProjectScene({
             </Reveal>
             <Reveal delay={240}>
               <Link href={href} data-morph={project.id} className="btn">
-                <Roll>Read the case study</Roll>
+                <Roll>See the project</Roll>
                 <ArrowRight className="go" aria-hidden="true" />
               </Link>
             </Reveal>

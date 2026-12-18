@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { MessageSquare } from "lucide-react";
 import Preloader from "../ui/Preloader";
 import ScrollProgressBar from "../ui/ScrollProgressBar";
 import CookieBanner from "../ui/CookieBanner";
@@ -13,18 +12,33 @@ import RouteStage from "../motion/RouteStage";
 import SmoothScroll from "../motion/SmoothScroll";
 import SiteHeader from "./SiteHeader";
 import Footer from "./Footer";
+import MobileDock from "./MobileDock";
 import { captureUtmFromUrl } from "@/lib/utm";
-import type { OpenAiEventDetail } from "../ui/AiChatbot";
+import ChatButton from "../chat/ChatButton";
+import type { OpenAiEventDetail } from "../chat/AiChatbot";
 
 // Loaded the first time someone opens them.
 const CommandPalette = dynamic(() => import("../ui/CommandPalette"), { ssr: false });
 const InteractiveTerminal = dynamic(() => import("../ui/InteractiveTerminal"), { ssr: false });
-const AiChatbot = dynamic(() => import("../ui/AiChatbot"), { ssr: false });
+/** Kept in state rather than in `dynamic`, which would hold its first appearance back for 0.3 s. */
+const loadChat = () => import("../chat/AiChatbot");
+
+type ChatView = Awaited<ReturnType<typeof loadChat>>["default"];
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const [terminal, setTerminal] = useState<{ used: boolean; open: boolean }>({ used: false, open: false });
   const [palette, setPalette] = useState<{ used: boolean; open: boolean }>({ used: false, open: false });
-  const [chat, setChat] = useState<OpenAiEventDetail | null>(null);
+  const [chat, setChat] = useState<{ View?: ChatView; first?: OpenAiEventDetail; open: boolean }>({ open: false });
+  /** The button stays until the window is there to take over. */
+  const openChat = useCallback((detail: OpenAiEventDetail = {}) => {
+    loadChat().then(
+      (m) => setChat((now) => ({ View: m.default, first: now.first ?? detail, open: true })),
+      () => {
+        // No connection just now; the button is still there to try again.
+      }
+    );
+  }, []);
+  const closeChat = useCallback(() => setChat((now) => ({ ...now, open: false })), []);
 
   const openTerminal = () => setTerminal({ used: true, open: true });
   const openPalette = () => setPalette({ used: true, open: true });
@@ -37,16 +51,19 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         setPalette((p) => ({ used: true, open: !p.open }));
       }
     };
-    // The assistant listens for itself once it has loaded; this only wakes it.
-    const onAsk = (e: Event) =>
-      setChat((now) => now ?? ((e as CustomEvent<OpenAiEventDetail>).detail || {}));
+    // The assistant listens for questions itself once it has loaded; this wakes it and opens it.
+    const onAsk = (e: Event) => openChat((e as CustomEvent<OpenAiEventDetail>).detail || {});
+    // Fetched once the page has settled, so that the first tap opens it at once.
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const early = saving ? undefined : setTimeout(() => void loadChat(), 6000);
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("ezhil:open-ai", onAsk);
     return () => {
+      clearTimeout(early);
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("ezhil:open-ai", onAsk);
     };
-  }, []);
+  }, [openChat]);
 
   return (
     <ToastProvider>
@@ -71,21 +88,10 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
       <Footer />
 
+      <MobileDock />
       <CookieBanner />
-      {chat ? (
-        <AiChatbot startWith={chat} />
-      ) : (
-        <button
-          type="button"
-          data-floating-utility="true"
-          aria-label="Open AI assistant chat"
-          title="Ask the assistant"
-          onClick={() => setChat({})}
-          className="icon-btn chat-open"
-        >
-          <MessageSquare aria-hidden="true" />
-        </button>
-      )}
+      <ChatButton open={chat.open} onOpen={() => openChat()} onNear={() => void loadChat()} />
+      {chat.View && <chat.View open={chat.open} onClose={closeChat} startWith={chat.first} />}
       {terminal.used && (
         <InteractiveTerminal isOpen={terminal.open} onClose={() => setTerminal({ used: true, open: false })} />
       )}

@@ -33,7 +33,7 @@ export default function CertificationsPage() {
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "Certifications", path: "/certifications" },
+          { name: "Certificates", path: "/certifications" },
         ])}
       />
       <CertificationsClient initialCerts={CURATED_CERTIFICATES} />

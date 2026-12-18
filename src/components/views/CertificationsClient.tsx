@@ -44,8 +44,8 @@ export default function CertificationsClient({
   return (
     <>
       <PageHead
-        title="Certifications"
-        lede="Exams, courses and my internship. Open any certificate to read it, or check it on the issuer's own site."
+        title="Certificates"
+        lede="Exams, courses and my internship. Tap a certificate to read it, or verify it on the issuer's site."
       />
       <div className="wrap certs">
         {certs.map((cert, i) => {
@@ -61,7 +61,7 @@ export default function CertificationsClient({
                   aria-label={`View ${cert.title}`}
                   onClick={() => setViewing(at)}
                 >
-                  <Shot look="stairs" src={cert.previewUrl} alt={`${cert.title}, ${cert.issuer}`} delay={(i % 2) * 90} eager={i < 2} />
+                  <Shot look="stairs" src={cert.previewUrl} alt={`${cert.title}, ${cert.issuer}`} delay={(i % 3) * 80} eager={i < 3} />
                 </button>
               ) : (
                 <a href={cert.downloadUrl} target="_blank" rel="noopener noreferrer" className="tile cert-pdf">
@@ -75,9 +75,9 @@ export default function CertificationsClient({
                   {cert.issuer}. {cert.date}
                   {cert.scoreOrLevel ? `. ${cert.scoreOrLevel}` : ""}
                 </p>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                <div className="cert-go">
                   <a href={cert.downloadUrl} target="_blank" rel="noopener noreferrer" className="tl tl-on">
-                    <Download aria-hidden="true" /> Original
+                    <Download aria-hidden="true" /> Open
                   </a>
                   {cert.verifyUrl && cert.verifyUrl !== cert.downloadUrl && (
                     <a
@@ -90,7 +90,7 @@ export default function CertificationsClient({
                       <ExternalLink aria-hidden="true" /> Verify
                     </a>
                   )}
-                  {cert.credentialId && (
+                  {cert.credentialId && !cert.verifyUrl && (
                     <button type="button" className="tl" onClick={() => void copyId(cert.credentialId!)}>
                       <Copy aria-hidden="true" /> Copy ID
                     </button>

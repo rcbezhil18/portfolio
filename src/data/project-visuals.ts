@@ -1,18 +1,13 @@
 import type { Project } from "./curated-v1-seed";
 
-/**
- * How each project is presented. Colours are sampled from its own screenshot;
- * `detail` is the part of the 1280x800 screenshot that shows its lettering.
- */
+/** How each project is presented. Colours are sampled from its own screenshot. */
 export interface ProjectVisual {
   name: string;
   line: string;
   /** Deep field behind the picture, always paired with ivory text. */
   field: string;
   swatches: { name: string; hex: string }[];
-  detail: { x: number; y: number; w: number; h: number };
   colourNote: string;
-  typeNote: string;
 }
 
 export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
@@ -27,9 +22,7 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
       { name: "Stone", hex: "#e1d2c3" },
       { name: "Plaster", hex: "#fbf7f4" },
     ],
-    detail: { x: 24, y: 172, w: 470, h: 322 },
     colourNote: "Burgundy belongs to the brand. Everything else is taken from wood, stone and plaster, so the room photographs stay in front.",
-    typeNote: "A sturdy serif for the headings and a light sans for the details.",
   },
   medflix: {
     name: "Medflix",
@@ -42,9 +35,7 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
       { name: "Linen", hex: "#f4efe6" },
       { name: "Cream", hex: "#fffcf7" },
     ],
-    detail: { x: 14, y: 164, w: 520, h: 240 },
     colourNote: "Warm linen in place of hospital white. Claret is kept for the actions that matter: register, verify, pay.",
-    typeNote: "A bold serif for the headings, like the sign over an old pharmacy.",
   },
   signify: {
     name: "Signify",
@@ -57,9 +48,7 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
       { name: "Black", hex: "#000000" },
       { name: "White", hex: "#f9f9f9" },
     ],
-    detail: { x: 296, y: 76, w: 470, h: 132 },
     colourNote: "Black keeps the camera view as the brightest thing on screen. Green means one thing only: live and ready.",
-    typeNote: "One rounded sans, large enough to read from a distance.",
   },
   "annapoorna-mithai": {
     name: "Annapoorna Mithai",
@@ -72,9 +61,7 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
       { name: "Saffron milk", hex: "#f8f2e6" },
       { name: "Sugar", hex: "#fbf8f2" },
     ],
-    detail: { x: 158, y: 232, w: 480, h: 222 },
     colourNote: "Maroon and gold, like a festival sweet box, on a pale background so the food stands out.",
-    typeNote: "Serif names for the sweets, plain numerals for the price, and one clear button.",
   },
   "faces-analytics": {
     name: "FACES",
@@ -87,9 +74,7 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
       { name: "Mist", hex: "#eaeef3" },
       { name: "White", hex: "#ffffff" },
     ],
-    detail: { x: 20, y: 440, w: 700, h: 124 },
     colourNote: "Navy and mist, close to official stationery, because students need to trust that their feedback is anonymous.",
-    typeNote: "One serif throughout, so the screens and the printed reports match.",
   },
   "examseat-internship": {
     name: "ExamSeat",
@@ -102,9 +87,7 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
       { name: "Panel", hex: "#2b3246" },
       { name: "Indigo", hex: "#211548" },
     ],
-    detail: { x: 168, y: 228, w: 440, h: 338 },
     colourNote: "Dark blue, for checking a timetable the night before. Green marks the next step.",
-    typeNote: "A plain sans with wide line spacing, easy to read in a hurry.",
   },
   "crackers-falls": {
     name: "Crackers Falls",
@@ -117,9 +100,7 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
       { name: "Smoke", hex: "#26170b" },
       { name: "Night", hex: "#080502" },
     ],
-    detail: { x: 240, y: 500, w: 800, h: 92 },
     colourNote: "Dark like a night sky, with orange and gold kept for the buttons that matter.",
-    typeNote: "Heavy serif headings over the photographs, like a festival banner.",
   },
   "amirtham-doc": {
     name: "Amirtham",
@@ -132,9 +113,7 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
       { name: "Enquiry green", hex: "#03a14a" },
       { name: "Paper", hex: "#fdfcfa" },
     ],
-    detail: { x: 70, y: 272, w: 800, h: 152 },
     colourNote: "Navy and gold come from the seal, maroon from the logo. Green appears on one thing, the WhatsApp button.",
-    typeNote: "A classical serif, close to the printing on a deed, with a plain sans for the details.",
   },
   "rbk-agencies": {
     name: "RBK Agencies",
@@ -147,9 +126,7 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
       { name: "Sand", hex: "#f3e7db" },
       { name: "Ivory", hex: "#f9f3eb" },
     ],
-    detail: { x: 380, y: 176, w: 520, h: 100 },
     colourNote: "A light background, with the red and orange printed on a cracker box.",
-    typeNote: "Round, heavy capitals for the name, so it still reads on a small phone in bright sun.",
   },
 };
 
@@ -158,6 +135,10 @@ export const DESIGN_ONLY: { id: string; image: string; liveUrl: string }[] = [
   { id: "amirtham-doc", image: "/projects/amirtham-doc.webp", liveUrl: "https://amirthamdoc.in" },
   { id: "rbk-agencies", image: "/projects/rbk-agencies.webp", liveUrl: "https://rbksivakasi.in" },
 ];
+
+/** What one project is, in a few words. */
+export const kindOf = (category: string) =>
+  ({ "Client Websites": "Client website", "AI and Machine Learning": "AI project", "College Software": "College software" })[category] ?? category;
 
 /** A "Code" button needs a repository; most projects only have the profile address. */
 export const hasRepo = (url?: string) => /^https:\/\/github\.com\/[^/]+\/[^/]+/.test(url ?? "");
@@ -174,9 +155,7 @@ export function visualOf(project: Pick<Project, "id" | "title" | "description">)
     line: line || project.description,
     field: "#1e1036",
     swatches: [],
-    detail: { x: 0, y: 0, w: 1280, h: 800 },
     colourNote: "",
-    typeNote: "",
   };
 }
 

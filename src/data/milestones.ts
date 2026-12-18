@@ -29,7 +29,7 @@ export const MILESTONES: Milestone[] = [
   {
     at: "2026-06",
     when: "5 to 25 Jun 2026",
-    title: "Full-stack intern at AJ Solutions",
+    title: "Intern at AJ Solutions",
     place: "Sivakasi, Tamil Nadu",
     text: "Three weeks building ExamSeat: seating, fee checks and printed charts for exam halls.",
     image: "/evidence/aj-solutions-internship.webp",
@@ -74,7 +74,7 @@ export const MILESTONES: Milestone[] = [
     at: "2028-05",
     when: "2028",
     title: "Graduation",
-    text: "Until then: open to software engineering roles, internships and freelance builds.",
+    text: "Until then, I am open to software engineering roles, internships and freelance work.",
     ahead: true,
   },
 ];

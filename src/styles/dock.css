@@ -1,0 +1,131 @@
+/* The bottom menu on phones and tablets (components/layout/MobileDock.tsx).
+   `--dock` is the height it takes from the screen; other things at the bottom stand on top of it. */
+:root { --dock: 0px; }
+.dock-box { display: none; }
+
+@media (max-width: 1023px) {
+  :root { --dock: calc(82px + env(safe-area-inset-bottom) * 0.6); }
+  .dock-box { display: block; }
+}
+
+.dock-box { position: relative; z-index: 47; }
+/* In front of the page change from its first moment. */
+.dock-box[data-ride] { z-index: 9986; }
+
+.dock {
+  position: fixed;
+  z-index: 2;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  bottom: calc(8px + env(safe-area-inset-bottom) * 0.6);
+  max-width: 460px;
+  height: 66px;
+  margin-inline: auto;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(#24134a, #170b33);
+  box-shadow: inset 0 0 0 1px rgb(249 245 236 / 0.14), 0 16px 36px -10px rgb(6 2 18 / 0.75);
+  color: #cfc4e2;
+  transition: transform 0.55s var(--ease-soft);
+}
+.dock ul { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 100%; }
+
+/* Below the stage until the curtain opens, and out of the way of a keyboard. */
+html.motion[data-stage="closed"]:not([data-wave]) .dock-box:not([data-ride]) .dock { transform: translateY(150%); }
+@media (pointer: coarse) {
+  html:has(:is(textarea, input:not([type="checkbox"], [type="radio"])):focus) .dock { transform: translateY(150%); }
+}
+
+/* ---------- the lamp ---------- */
+.dock-lamp { position: absolute; left: 0; top: 0; width: 20%; height: 100%; transform: translateX(calc(var(--at) * 100%)); transition: transform 0.62s cubic-bezier(0.62, 0, 0.12, 1), opacity 0.3s; pointer-events: none; }
+.dock-lamp[data-off] { opacity: 0; }
+.dock-lamp::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 0; width: 26px; height: 5px; margin-left: -13px; border-radius: 0 0 7px 7px; background: #ecc95c; box-shadow: 0 0 12px 2px color-mix(in srgb, var(--light) 65%, transparent); }
+.dock-lamp b {
+  position: absolute;
+  inset: 0 -4px;
+  transform-origin: 50% 0;
+  background:
+    radial-gradient(ellipse 46% 15% at 50% 92%, color-mix(in srgb, var(--light) 62%, transparent), transparent),
+    linear-gradient(color-mix(in srgb, var(--light) 52%, transparent), color-mix(in srgb, var(--light) 14%, transparent) 88%);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  animation: lampSwing 1.15s var(--ease-soft) both;
+}
+@keyframes lampSwing {
+  0% { transform: rotate(0); }
+  28% { transform: rotate(13deg); }
+  56% { transform: rotate(-7deg); }
+  78% { transform: rotate(3deg); }
+}
+
+/* ---------- the buttons ---------- */
+.dock-btn { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.75rem; font-weight: 600; line-height: 1.2; -webkit-tap-highlight-color: transparent; transition: color 0.3s; }
+.dock-btn svg { width: 27px; height: 27px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease-spring); }
+.dock-btn:active svg { transform: scale(0.84); transition-duration: 0.1s; }
+.dock-btn[data-here] { color: #fff; }
+.dock-btn[data-here] svg { transform: translateY(-1px) scale(1.08); }
+.dock-btn:focus-visible { outline: 2px solid #ecc95c; outline-offset: -5px; border-radius: 18px; }
+.dock-btn :is(.door, .code, .cups, .flap, .note, .head, .dots, .dots rect) { transition: transform 0.55s var(--ease-spring), fill 0.3s, stroke 0.3s, opacity 0.3s; }
+
+.dock .door { transform-origin: 11.4px 20px; }
+[data-here] .door { transform: scaleX(0.5); fill: #ecc95c; stroke: #ecc95c; }
+.dock .code { stroke-dasharray: 1; }
+[data-here] .code { stroke: #ecc95c; animation: dockType 0.5s ease-out 0.25s backwards; }
+[data-here] .code + .code { animation-delay: 0.6s; }
+@keyframes dockType { from { stroke-dashoffset: 1; } }
+.dock .head { transform-origin: 14px 15px; }
+.dock .cups { stroke-width: 3.2; }
+[data-here] .cups { stroke: #ecc95c; }
+[data-here] .head { animation: dockNod 0.8s ease-in-out 0.25s; }
+@keyframes dockNod { 25%, 70% { transform: translateY(1.6px) rotate(5deg); } 48% { transform: translateY(-0.4px) rotate(-2deg); } }
+.dock .flap { transform-origin: 14px 8.4px; }
+[data-here] .flap { transform: scaleY(-0.62); }
+.dock .note { transform: translateY(3px); opacity: 0; }
+[data-here] .note { transform: none; opacity: 1; stroke: #ecc95c; transition-delay: 0.22s; }
+.dock .dots { transform-origin: 14px 14px; }
+.dock .dots .gold { stroke: #ecc95c; }
+.dock .dots rect { transform-box: fill-box; transform-origin: center; }
+[data-here] .dots .gold { fill: #ecc95c; }
+[data-open] .dots { transform: rotate(45deg) scale(0.86); }
+[data-open] .dots rect { fill: currentColor; }
+[data-open] .dots .gold { fill: #ecc95c; }
+
+/* ---------- more pages ---------- */
+.dock-shade { position: fixed; inset: 0; z-index: 0; background: rgb(6 3 12 / 0.6); }
+.dock-sheet {
+  position: fixed;
+  z-index: 1;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  bottom: var(--dock);
+  max-width: 460px;
+  margin-inline: auto;
+  padding: 10px;
+  border-radius: 24px;
+  background: linear-gradient(#24134a, #170b33);
+  box-shadow: inset 0 0 0 1px rgb(249 245 236 / 0.14), 0 24px 60px -12px rgb(6 2 18 / 0.85);
+  color: #f9f5ec;
+  transform-origin: 90% 100%;
+  animation: sheetUp 0.5s var(--ease-soft);
+}
+@keyframes sheetUp { from { clip-path: circle(20px at 90% 100%); transform: translateY(30px); } to { clip-path: circle(150% at 90% 100%); } }
+.dock-sheet ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dock-sheet li { animation: sheetItem 0.5s var(--ease-soft) calc(0.08s + var(--i) * 45ms) backwards; }
+@keyframes sheetItem { from { opacity: 0; transform: translateY(26px); } }
+.dock-sheet a { display: grid; justify-items: center; align-content: center; gap: 9px; height: 92px; border-radius: 16px; background: rgb(249 245 236 / 0.07); font-size: 0.875rem; font-weight: 600; transition: background-color 0.25s, scale 0.35s var(--ease-spring); }
+.dock-sheet a:active { scale: 0.95; background: rgb(249 245 236 / 0.16); }
+.dock-sheet a:focus-visible { outline: 2px solid #ecc95c; outline-offset: -2px; }
+.dock-sheet svg { width: 25px; height: 25px; stroke-width: 1.7; color: #ecc95c; }
+.dock-sheet a[aria-current] { background: #ecc95c; color: #170b33; }
+.dock-sheet a[aria-current] svg { color: #170b33; }
+
+/* A phone held sideways: pictures only, so that the page keeps its height. */
+@media (max-width: 1023px) and (max-height: 480px) {
+  :root { --dock: calc(58px + env(safe-area-inset-bottom) * 0.6); }
+  .dock { height: 46px; bottom: calc(6px + env(safe-area-inset-bottom) * 0.6); border-radius: 18px; }
+  .dock-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dock-sheet ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dock-sheet { max-width: 640px; }
+  .dock-sheet a { height: 74px; }
+}
+
+@media print { .dock-box { display: none !important; } }

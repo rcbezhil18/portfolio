@@ -5,7 +5,7 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { CURATED_SKILLS } from "@/data/curated-v1-seed";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Full-Stack Skills",
+  title: "Skills",
   description:
     "What Ezhilarasan M (Ezhil) works with: React, Next.js, TypeScript, Node.js, Firebase, PostgreSQL, Java, Python and SQL, linked to the projects that use them.",
   path: "/skills",

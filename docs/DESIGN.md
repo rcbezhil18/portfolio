@@ -9,14 +9,15 @@ The curtain opens the show and is used nowhere else. After that every part has i
 | Navigation bar | Rides above the wave: the brass line stretches to the new link, labels roll, and on phones the page name rolls in | `NavMark` in `components/layout/SiteHeader.tsx`, `lib/motion/bar.ts` |
 | Home projects | A stack of cards; each screen swings in from its own side (`WAYS`) | `components/views/ProjectScene.tsx` |
 | Home statement | Lights up word by word | `components/motion/Fill.tsx` |
-| Tools | Two lines slide past each other with the scroll | `components/motion/TechRun.tsx` |
 | Work pictures | Open from a small window | `Shot look="window"` |
 | Gallery, certificates, proofs | Uncover in steps | `Shot look="stairs"` |
 | Skills | A board of wires between skills and the work that proves them | `components/views/SkillMap.tsx`, links in `data/skill-proof.ts` |
 | Education | A road drawn by the scroll, as far as today | `components/views/EducationClient.tsx`, stops in `data/milestones.ts` |
 | Menu | Five columns in the stage light colour | `components/layout/SiteMenu.tsx` |
-| Footer | A curve that flattens, then the name letter by letter | `components/layout/Footer.tsx` |
+| Bottom menu | A lamp whose beam swings to the chosen page; each icon has one moving part; More opens a sheet | `components/layout/MobileDock.tsx`, `styles/dock.css` |
+| Footer | A curve that flattens | `components/layout/Footer.tsx` |
 | Theme | A coder types the change | `lib/motion/coder-scene.ts` |
+| Chat | The same coder looks out of the button, then hosts the window: what you type appears on his screen, and answers come with cards | `components/chat/`, `lib/motion/chat-stage.ts`, `styles/chat.css` |
 
 ## Where things live
 
@@ -30,6 +31,7 @@ The curtain opens the show and is used nowhere else. After that every part has i
 | Closed curtain shown while loading | `public/stage/pearl-l.webp` and `pearl-s.webp`, placed by `src/styles/cloth.css` |
 | Stage light colours | `src/styles/cloth.css` (`data-light`), order in `src/lib/motion/light.ts` |
 | Theme change: typed lines, sky, timing | `src/lib/motion/coder-scene.ts` (`SCRIPT`, `DEPLOY`, `SWAP`, `LEAVE`, `END`); the coder is in `coder-figure.ts` (`TONE`) |
+| Bottom menu, and `--dock`, the height it takes | `src/styles/dock.css` |
 | Project colours, short names, design notes | `src/data/project-visuals.ts` |
 | Which work proves which skill | `src/data/skill-proof.ts` |
 
@@ -45,13 +47,16 @@ The curtain opens the show and is used nowhere else. After that every part has i
 
 1. Animate `transform`, `opacity` and `clip-path` only.
 2. Text must be in the HTML. Hidden start states are scoped to `html.motion`, so the page reads without JavaScript and with reduced motion.
-3. Nothing under 12 px. Project fields must keep ivory text at 7:1 or better; a test checks this.
-4. Blur belongs to the header only.
-5. Never clip the observed element away completely: a browser reports it as not on screen and it would never appear. Clip a box inside it, as `stairs` does.
+3. Headings are Noto Serif at width 87.5%. Do not go back to a font with hairlines: they vanish while letters move.
+4. Anything fixed to the bottom of the screen stands on `var(--dock)`.
+5. Nothing under 12 px. Project fields must keep ivory text at 7:1 or better; a test checks this.
+6. Blur belongs to the header only.
+7. Never clip the observed element away completely: a browser reports it as not on screen and it would never appear. Clip a box inside it, as `stairs` does.
 
 ## Words
 
 - Every fact must be on the resume, on a certificate, or visible on the live site. `tests/honest.test.ts` checks some of this.
+- Ezhil is a developer who also designs his screens. Say "full-stack" on the first screen only. Marks and the LeetCode count belong to the resume.
 - Use short, plain sentences. Say what it does for the person using it, then how it works.
 - When the resume changes, replace `public/Ezhilarasan_M_Resume_General.pdf`, then update `src/data/general-resume.ts`.
 - When words or pictures change, update `UPDATED` in `src/app/sitemap.ts`.
@@ -69,6 +74,15 @@ The curtain opens the show and is used nowhere else. After that every part has i
 - A certificate goes in `CURATED_CERTIFICATES` with the title, date and ID printed on it. Give it a WebP picture about 1100 px wide, and the issuer's own page as `verifyUrl`. Leave the ID out if the certificate has none.
 - A new stop on the education road goes in `data/milestones.ts`. Use the date printed on the certificate, and a picture of that same certificate.
 - A skill joins the board when its words in `STACK_WORDS` match a project's stack, or a certificate matches in `CERT_WORDS`.
+
+## The chat
+
+- `ChatButton.tsx` is on every page. It is one small picture moved by CSS; the rest loads when someone points at it or opens it. `offerFor` holds what the coder says on each page. He says it by himself once per visit.
+- `AiChatbot.tsx` holds the conversation. `HostStage.tsx` is the coder and his screen; his moods are `idle`, `listen`, `think` and `say`, plus `cheer()`.
+- `AnswerCard.tsx` draws what comes under an answer. An answer gets its card from `card` in `lib/chatbot.ts`. Answers from the AI service get one from `cardFor`: by the question, or by the page they link to.
+- The chat does not name the AI service: `toolName` in `lib/chatbot.ts` replaces it, and `HOW TO ANSWER` in `lib/ai-context.ts` tells the service the same.
+- A new kind of answer needs an entry in `intents`, and a card only if there is something to see or press.
+- To redraw the button's picture after changing the coder: `npm i --no-save playwright esbuild && npx playwright install chromium && node scripts/generate-chat-host.mjs`.
 
 ## The curtain
 

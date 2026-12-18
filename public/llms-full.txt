@@ -4,8 +4,8 @@
 
 - Name: Ezhilarasan M. Also known as Ezhil or Ezhilarasan.
 - Work: full-stack developer, with an interest in applied AI
-- College: Ramco Institute of Technology (Autonomous), Rajapalayam, Tamil Nadu. B.E. Computer Science and Engineering, 2024 to 2028, third year, CGPA 7.57
-- School: Higher Secondary Certificate (HSC), 84.5%, 2024
+- College: Ramco Institute of Technology (Autonomous), Rajapalayam, Tamil Nadu. B.E. Computer Science and Engineering, 2024 to 2028, third year
+- School: Higher Secondary Certificate (HSC), 2024
 - Place: Sivakasi, Tamil Nadu, India. Open to remote work and relocation
 - Website: https://ezhil.tech
 - Email: rcbezhil18@gmail.com
@@ -15,8 +15,8 @@
 
 ## Work
 
-1. Freelance full-stack web developer, September to December 2026. Five live client websites: alamaari.com, annapoornamithai.in, crackersfalls.in, rbksivakasi.in and amirthamdoc.in.
-2. Full-stack development intern, AJ Solutions, Sivakasi, June 2026. Built ExamSeat, https://exam-seating-allocation-system.vercel.app
+1. Freelance web developer, September to December 2026. Five live client websites: alamaari.com, annapoornamithai.in, crackersfalls.in, rbksivakasi.in and amirthamdoc.in.
+2. Intern, AJ Solutions, Sivakasi, June 2026. Built ExamSeat, https://exam-seating-allocation-system.vercel.app
 
 ## Projects
 

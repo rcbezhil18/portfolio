@@ -97,7 +97,7 @@ export const CURATED_PROJECTS: Project[] = [
   {
     id: "alamaari-interiors",
     title: "Alamaari Interiors : Interior design website",
-    category: "Full Stack Development",
+    category: "Client Websites",
     tags: ["Next.js 16", "React 19", "TypeScript", "Firebase", "Tailwind CSS"],
     image: "/projects/alamaari-interiors.png",
     gallery: ["/projects/alamaari-interiors.png"],
@@ -192,7 +192,7 @@ export const CURATED_PROJECTS: Project[] = [
   {
     id: "annapoorna-mithai",
     title: "Annapoorna Mithai : Online sweet shop",
-    category: "Full Stack Development",
+    category: "Client Websites",
     tags: ["React 19", "TanStack Start", "Shopify", "Firebase", "WhatsApp"],
     image: "/projects/annapoorna-mithai.png",
     gallery: ["/projects/annapoorna-mithai.png"],
@@ -260,7 +260,7 @@ export const CURATED_PROJECTS: Project[] = [
     image: "/projects/examseat-internship.png",
     gallery: ["/projects/examseat-internship.png", "/evidence/aj-solutions-internship.webp"],
     description:
-      "Exam seating software built during a full-stack internship at AJ Solutions, Sivakasi. It arranges the seats, checks exam fees and prints what each hall needs.",
+      "Exam seating software, built during an internship at AJ Solutions in Sivakasi. It arranges the seats, checks exam fees and prints what each hall needs.",
     problem: "College exam offices can spend days arranging seats in Excel by hand, then formatting hall charts and tickets.",
     solution:
       "Upload the student list, and ExamSeat seats the departments alternately, so neighbours write different papers. It then prints the documents for every hall.",
@@ -286,7 +286,7 @@ export const CURATED_PROJECTS: Project[] = [
   {
     id: "crackers-falls",
     title: "Crackers Falls : Fireworks shop in Sivakasi",
-    category: "Full Stack Development",
+    category: "Client Websites",
     tags: ["React", "Three.js", "jsPDF", "WhatsApp", "Tailwind CSS"],
     image: "/projects/crackers-falls.png",
     gallery: ["/projects/crackers-falls.png"],
@@ -504,11 +504,11 @@ export const CURATED_EDUCATION: EducationItem[] = [
     institution: "Ramco Institute of Technology (Autonomous)",
     location: "Rajapalayam, Tamil Nadu",
     duration: "2024 - 2028",
-    score: "7.57 CGPA",
-    scoreLabel: "Third year",
+    score: "Third year",
+    scoreLabel: "Now",
     coursework: "Data Structures, Algorithms, OOP, DBMS, Operating Systems, Computer Networks",
     achievements:
-      "222 LeetCode problems solved, IEEE and IEEE Computer Society student member, Student coordinator for Code Sprint 2026 and Rapid Fire Debugging, Technical support at the national WebXR workshop",
+      "IEEE and IEEE Computer Society student member, Student coordinator for Code Sprint 2026 and Rapid Fire Debugging, Technical support at the national WebXR workshop",
     sortOrder: 1,
   },
   {
@@ -517,7 +517,7 @@ export const CURATED_EDUCATION: EducationItem[] = [
     institution: "Tamil Nadu State Board",
     location: "Sivakasi, Tamil Nadu",
     duration: "2022 - 2024",
-    score: "84.5%",
+    score: "Completed",
     scoreLabel: "12th standard",
     coursework: "Computer Science, Physics, Chemistry, Mathematics",
     achievements: "",
@@ -531,8 +531,8 @@ export const CURATED_BIO: BioData = {
   objective:
     "Aspiring Software Engineer in full-stack development and applied AI, aiming to build reliable, user-centric software systems while growing into a versatile systems architect who drives scalable, impactful engineering solutions.",
   biography:
-    "I'm Ezhilarasan M (Ezhil), a full-stack developer from Sivakasi, Tamil Nadu, and a third-year Computer Science student at Ramco Institute of Technology.\n\nIn 2026 I delivered five live websites for clients: Alamaari Interiors, Annapoorna Mithai, Crackers Falls, RBK Agencies and Amirtham. Before that I was a full-stack intern at AJ Solutions, where I built ExamSeat, a system that arranges exam hall seating. Medflix, my online pharmacy project, won first prize at the RIT Project Expo.\n\nI work on the whole product, from the first screen to the database behind it. I want to build software people can rely on, and to grow into designing whole systems.",
-  gpaValue: "7.57",
+    "I'm Ezhilarasan, and you can call me Ezhil. I'm a developer from Sivakasi, Tamil Nadu, in my third year of Computer Science at Ramco Institute of Technology.\n\nIn 2026 I built and launched five websites for clients: an interiors company, a sweet shop, two fireworks sellers and a document writing office. Before that I was an intern at AJ Solutions, where I built ExamSeat, software that arranges exam hall seating. Medflix, my online pharmacy project, won first prize at the RIT Project Expo.\n\nI work on both sides of a product: the screens people use, and the server and database behind them. I want to build software people can rely on, and to learn how larger systems are put together.",
+  gpaValue: "On the resume",
 };
 
 export const CURATED_GALLERY: GalleryItem[] = [

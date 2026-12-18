@@ -2,6 +2,8 @@
 @import "../styles/kit.css" layer(components);
 @import "../styles/cloth.css" layer(components);
 @import "../styles/views.css" layer(components);
+@import "../styles/chat.css" layer(components);
+@import "../styles/dock.css" layer(components);
 
 /* ------------------------------------------------------------------
    Colour tokens. Every Tailwind colour the older components use is
@@ -43,7 +45,7 @@
   --color-cyan-950: #1e1433;
 
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, "Times New Roman", serif;
+  --font-display: "Noto Serif Variable", "Noto Serif", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 
   --ease-soft: cubic-bezier(0.16, 0.84, 0.24, 1);

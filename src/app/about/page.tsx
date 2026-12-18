@@ -9,9 +9,9 @@ import {
 } from "@/data/curated-v1-seed";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "About Ezhilarasan M (Ezhil), Full-Stack Developer",
+  title: "About Ezhilarasan M (Ezhil)",
   description:
-    "Who Ezhilarasan M (Ezhil) is: a full-stack developer from Sivakasi and a third-year Computer Science student at Ramco Institute of Technology, Rajapalayam.",
+    "Ezhilarasan M (Ezhil) is a developer from Sivakasi and a third-year Computer Science student at Ramco Institute of Technology. What he has built, and how he got here.",
   path: "/about",
   type: "profile",
   keywords: ["Ramco Institute of Technology", "RIT Rajapalayam", "Sivakasi"],

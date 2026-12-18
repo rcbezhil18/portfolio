@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
         <h2 className="display d4">1. Who runs this site</h2>
         <p>
           This portfolio website (<strong className="text-white">https://ezhil.tech</strong>) is operated by{" "}
-          <strong className="text-white">Ezhilarasan M (Ezhil)</strong>, a full-stack developer based in Sivakasi, Tamil Nadu, India.
+          <strong className="text-white">Ezhilarasan M (Ezhil)</strong>, a developer based in Sivakasi, Tamil Nadu, India.
         </p>
       </section>
 
@@ -60,7 +60,7 @@ export default function PrivacyPolicyPage() {
         <h2 className="display d4">4. Services used</h2>
         <ul className="list-disc pl-5 space-y-1">
           <li><strong className="text-white">Google Firebase Hosting &amp; Cloud Firestore:</strong> Serves the site and stores the messages sent through the form.</li>
-          <li><strong className="text-white">Cloudflare Workers AI Gateway:</strong> Answers questions you type to the AI assistant or the role check. Chats are not stored.</li>
+          <li><strong className="text-white">Cloudflare and Google AI:</strong> Questions you type to the AI assistant, the role check or &quot;Tidy my message&quot; pass through Cloudflare to Google&apos;s AI service, which writes the answer. This site does not store your chats.</li>
           <li><strong className="text-white">Web3Forms:</strong> Sends a copy of your message to Ezhilarasan by email.</li>
           <li><strong className="text-white">Consent-Gated Firebase Analytics:</strong> Loads only if you allow it on the banner or in{" "}
             <Link href="/cookies" className="text-violet-300 underline">Cookie Settings</Link>.

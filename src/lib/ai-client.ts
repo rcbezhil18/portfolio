@@ -6,7 +6,7 @@ import {
 import { visualOf } from "@/data/project-visuals";
 import { splitName } from "@/data/skill-proof";
 import { buildPortfolioSystemContext } from "./ai-context";
-import { getChatbotResponse, type ChatbotResponse, type ChatbotRouteLink } from "./chatbot";
+import { cardFor, getChatbotResponse, type ChatbotResponse, type ChatbotRouteLink } from "./chatbot";
 
 export interface ChatTurn {
   sender: "bot" | "user";
@@ -82,7 +82,7 @@ const ROUTE_LABELS: Record<string, string> = {
   "/": "Go to the home page",
   "/about": "About Ezhilarasan",
   "/projects": "See all projects",
-  "/design": "See the design work",
+  "/design": "See the designs",
   "/skills": "See the skills page",
   "/certifications": "See the certificates",
   "/education": "See his education",
@@ -166,11 +166,13 @@ export async function askPortfolioAssistant(params: {
         portfolioContext: buildPortfolioSystemContext(),
       });
 
+      const routeLink = sanitizeInternalRouteLink(data.actionRoute);
       return {
+        ...cardFor(cleanQuery, routeLink?.href),
         message: data.reply,
         suggestedPrompts:
-          data.suggestedPrompts?.slice(0, 3) || ["Top projects?", "Technical skills", "Contact Info"],
-        routeLink: sanitizeInternalRouteLink(data.actionRoute),
+          data.suggestedPrompts?.slice(0, 3) || ["Show me his projects", "What can he do?", "How do I contact him?"],
+        routeLink,
         source: "gemini",
       };
     } catch {

@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 
 /** Change this when the words or pictures of the site change. Google uses it only while it stays true. */
-const UPDATED = new Date("2026-12-17");
+const UPDATED = new Date("2026-12-18");
 
 const at = (path: string) => `${SITE_URL}${path}`;
 const webp = (image: string) => image.replace(/\.png$/, ".webp");

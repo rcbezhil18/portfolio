@@ -37,7 +37,7 @@ export function buildPageMetadata({
   return {
     title: pageTitle(title),
     description,
-    keywords: ["Ezhilarasan M", "Ezhil", "Ezhilarasan", "Full Stack Developer", ...keywords],
+    keywords: ["Ezhilarasan M", "Ezhil", "Ezhilarasan", ...keywords],
     alternates: {
       canonical: canonicalUrl,
     },
@@ -94,17 +94,17 @@ export function buildBreadcrumbJsonLd(
   };
 }
 
-export interface HomeFaqItem {
+export interface FaqItem {
   question: string;
   answer: string;
 }
 
-/** Shown on the home page, and given to search engines word for word. */
-export const HOME_FAQS: HomeFaqItem[] = [
+/** Shown on the contact page, and given to search engines word for word. */
+export const SITE_FAQS: FaqItem[] = [
   {
     question: "Who is Ezhilarasan M (Ezhil)?",
     answer:
-      "Ezhilarasan M, also known as Ezhil, is a full-stack developer from Sivakasi, Tamil Nadu, India. He is in the third year of B.E. Computer Science and Engineering at Ramco Institute of Technology, Rajapalayam (2024 to 2028), with a CGPA of 7.57.",
+      "Ezhilarasan M, also known as Ezhil, is a full-stack developer from Sivakasi, Tamil Nadu, India. He is in the third year of B.E. Computer Science and Engineering at Ramco Institute of Technology, Rajapalayam.",
   },
   {
     question: "What has Ezhil built?",
@@ -112,9 +112,9 @@ export const HOME_FAQS: HomeFaqItem[] = [
       "Five live websites for clients: Alamaari Interiors, Annapoorna Mithai, Crackers Falls, RBK Agencies and Amirtham. He also built ExamSeat during his internship at AJ Solutions, the course feedback system FACES, the sign language app Signify, and Medflix, which won first prize at the RIT Project Expo 2026.",
   },
   {
-    question: "Which technologies does he work with?",
+    question: "What does he work with?",
     answer:
-      "React, Next.js, TypeScript and Tailwind CSS for the screens. Node.js, Express, Firebase and PostgreSQL behind them. Gemini, MediaPipe and Scikit-Learn for AI features. He also writes Java, Python, C and SQL.",
+      "React, Next.js and TypeScript for the screens. Node.js, Express, Firebase and PostgreSQL for the server and the data. MediaPipe and Scikit-Learn for AI features. He also writes Java, Python, C and SQL.",
   },
   {
     question: "Which certificates does he have?",
@@ -128,7 +128,7 @@ export const HOME_FAQS: HomeFaqItem[] = [
   },
 ];
 
-const DATES = { dateModified: "2026-12-17T20:30:00+05:30" };
+const DATES = { dateModified: "2026-12-18T20:30:00+05:30" };
 
 /** Tells search engines that this page is about one person, and who that is. */
 export function buildProfileJsonLd(path: string, name: string): Record<string, unknown> {

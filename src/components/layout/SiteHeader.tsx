@@ -13,7 +13,6 @@ import { isDarkTheme, toggleTheme } from "@/lib/theme";
 
 const LINKS = [
   { label: "Work", href: "/projects" },
-  { label: "Design", href: "/design" },
   { label: "Skills", href: "/skills" },
   { label: "About", href: "/about" },
   { label: "Resume", href: "/resume" },

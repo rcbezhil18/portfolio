@@ -7,7 +7,7 @@ import { CURATED_EDUCATION } from "@/data/curated-v1-seed";
 export const metadata: Metadata = buildPageMetadata({
   title: "Education",
   description:
-    "Ezhilarasan M (Ezhil) studies B.E. Computer Science and Engineering at Ramco Institute of Technology, Rajapalayam (2024 to 2028), with a CGPA of 7.57.",
+    "Ezhilarasan M (Ezhil) studies B.E. Computer Science and Engineering at Ramco Institute of Technology, Rajapalayam, from 2024 to 2028. Courses, prizes and certificates along the way.",
   path: "/education",
   keywords: ["Ramco Institute of Technology", "RIT Rajapalayam", "B.E. CSE"],
 });

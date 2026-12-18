@@ -13,7 +13,6 @@ import {
   Sparkles,
   ArrowUpRight,
   ExternalLink,
-  FileText,
   Copy,
 } from "lucide-react";
 import { matchResumeToJd, type JdMatchResult } from "@/lib/ai-client";
@@ -129,7 +128,7 @@ export default function ResumeClient({
         <Rise as="h1" className="d1" text="Resume" />
         <div className="page-head-row">
           <Reveal as="p" className="lede" delay={160}>
-            Read it here, print it, or download the PDF. Updated on 17 December 2026.
+            Read it here, or take the PDF with you. Updated on 17 December 2026.
           </Reveal>
           <Reveal className="flex flex-wrap gap-3" delay={240}>
             <Btn
@@ -147,13 +146,6 @@ export default function ResumeClient({
               onClick={() => setShowJdMatcher((prev) => !prev)}
             />
             <Btn label="Print" icon={<Printer aria-hidden="true" />} onClick={handlePrint} />
-            <Btn
-              href={GENERAL_RESUME_PDF_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-              label="Open PDF"
-              icon={<FileText aria-hidden="true" />}
-            />
           </Reveal>
         </div>
       </header>
@@ -225,7 +217,7 @@ export default function ResumeClient({
                 ))}
               </ul>
               <p className="text-mute text-sm">
-                {jdMatch.source === "gemini" ? "Written by Gemini from the information on this site." : "Compared with the information on this site."}
+                {jdMatch.source === "gemini" ? "Written by AI from the information on this site." : "Compared with the information on this site."}
               </p>
             </div>
           )}
